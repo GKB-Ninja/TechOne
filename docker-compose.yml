@@ -1,0 +1,36 @@
+# SETUP-03: starts the app and its database with one command: docker compose up
+# Settings come from the .env file. Copy .env.example to .env first.
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${DB_NAME:-techone}
+      POSTGRES_USER: ${DB_USER:-techone}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Copy .env.example to .env first}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      # The first start creates the database, which can take a minute on a slow disk
+      start_period: 90s
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-techone}
+      DB_USER: ${DB_USER:-techone}
+      DB_PASSWORD: ${DB_PASSWORD:?Copy .env.example to .env first}
+      PORT: ${PORT:-4567}
+    ports:
+      - "${PORT:-4567}:${PORT:-4567}"
+
+volumes:
+  # Keeps the database between restarts. docker compose down -v deletes it.
+  db-data:
