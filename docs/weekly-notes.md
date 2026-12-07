@@ -1,14 +1,14 @@
 # Weekly notes
 
-Every Tuesday, 45 minutes. Newest week on top.
+Every Tuesday. Newest week on top. Copy the template at the bottom of this file for each new week.
 
 ## Week 2, 2026-12-01
 
-Attendees: Beytullah, Gökhan Koray, Kerem Özakça
+Attendees: Beytullah Arslan, Gökhan Koray Bülbül, Kerem Özakça
 
 What each of us did this week:
 - Beytullah: added cards to the Backlog and Ready columns on the GitHub board
-- Gökhan Koray: reorganized the project tasks
+- Gökhan: reorganized the project tasks
 - Kerem: tested the current system
 
 Numbers:
@@ -32,3 +32,37 @@ Moved to Ready:
 Board during the meeting, before the new cards were moved to Ready:
 
 ![TechOne Kanban board on 2026-12-01](meeting-2026-12-01.jpeg)
+
+<!-- Template: copy everything between the lines below for a new week, newest week on top.
+
+## Week N, YYYY-MM-DD
+
+Attendees:
+
+What each of us did this week (card IDs):
+- Beytullah:
+- Gökhan:
+- Kerem:
+
+Numbers:
+- cards done this week (card IDs):
+- average cycle time:
+- oldest card in In Progress or Review, and how many days:
+- did we go over a WIP limit, and why:
+
+Blocked cards and what they wait for:
+
+Rule breaches noticed (card or PR, which rule, action):
+
+Top risks (from docs/risks.md), anything changed:
+
+Client feedback this week (link to docs/client-log.md), open questions still waiting:
+
+Last week's decision(s), owner, carried out?, did it work:
+
+Problem(s) this week:
+
+Decision(s):
+
+Moved to Ready:
+-->
