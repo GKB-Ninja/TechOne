@@ -1,0 +1,21 @@
+# Defect log
+
+Add a row when we find a defect that affects behaviour, a requirement, the build or the deployment, and for every controlled exercise we run on purpose (a deliberate CI failure, fault injection, a diagnostic drill). Typos and failures fixed before the first push don't need a row. Repeated error messages from the same cause are one defect.
+
+**Kind:** `defect` (found, not planned) or `exercise` (planned and run on purpose). The assignment asks us to label exercises accurately, so an exercise is never recorded as a defect.
+**Categories:** requirement ambiguity, logic, boundary, integration, configuration, concurrency.
+**Severity:** critical (blocks the main workflow or loses store data), major (a rule is wrong), minor (everything else).
+
+For an exercise, "How found" is "planned exercise", "Root cause" is the fault we introduced, and "Fix" is how we restored it.
+
+**Links:** if a row has a CI run, link it in the last column; the CI evidence log in `docs/ci.md` points back with this row's ID. An exercise run locally links its saved output instead. A defect found outside CI (in review, manual testing or the acceptance run) links the CI run of its fix PR as regression evidence.
+
+| ID | Kind | Date | Symptom | How found | Affected behaviour / requirement | Category | Severity | Root cause | Fix (PR) | Regression test | CI run or saved output |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| D-01 | exercise | 2026-11-28 | Build and test check failed, Test results named `testsRunOnJava21OrNewer`, merge was blocked | planned exercise per SETUP-02's criteria (row added 2026-12-06) | a failing test is visible and blocks the merge | configuration (CI merge gate) | n/a (exercise) | `BuildSetupTest` changed on purpose to require Java 99 | reverted in the next commit on PR #24; PR closed without merging | `testsRunOnJava21OrNewer` passes again | [failed run](https://github.com/GKB-Ninja/TechOne/actions/runs/46081071299), [restored run](https://github.com/GKB-Ninja/TechOne/actions/runs/46083477894) |
+
+## Analysis (TEST-02)
+
+TEST-02 analyses at least three significant defects or exercises, in this section.
+
+<!-- For each analysed row: what happened, why, what we changed so it doesn't happen again (a test, a policy, a requirement or the pipeline), and the evidence. Label exercises as exercises. -->
