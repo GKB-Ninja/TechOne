@@ -12,7 +12,7 @@ For an exercise, "How found" is "planned exercise", "Root cause" is the fault we
 
 | ID | Kind | Date | Symptom | How found | Affected behaviour / requirement | Category | Severity | Root cause | Fix (PR) | Regression test | CI run or saved output |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| D-01 | exercise | 2026-11-28 | Build and test check failed, Test results named `testsRunOnJava21OrNewer`, merge was blocked | planned exercise per SETUP-02's criteria (row added 2026-12-06) | a failing test is visible and blocks the merge | configuration (CI merge gate) | n/a (exercise) | `BuildSetupTest` changed on purpose to require Java 99 | reverted in the next commit on PR #24; PR closed without merging | `testsRunOnJava21OrNewer` passes again | [failed run](https://github.com/GKB-Ninja/TechOne/actions/runs/46081071299), [restored run](https://github.com/GKB-Ninja/TechOne/actions/runs/46083477894) |
+| D-01 | exercise | 2026-11-28 | Build and test check failed, Test results named `testsRunOnJava21OrNewer`, merge was blocked | planned exercise per SETUP-02's criteria (row added 2026-12-08) | a failing test is visible and blocks the merge | configuration (CI merge gate) | n/a (exercise) | `BuildSetupTest` changed on purpose to require Java 99 | reverted in the next commit on PR #24; PR closed without merging | `testsRunOnJava21OrNewer` passes again | [failed run](https://github.com/GKB-Ninja/TechOne/actions/runs/46081071299), [restored run](https://github.com/GKB-Ninja/TechOne/actions/runs/46083477894) |
 
 ## Analysis (TEST-02)
 
