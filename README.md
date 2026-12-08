@@ -1,5 +1,5 @@
 # TechOne
-Lightweight tech retailer platform with strict stock management, category-specific return rules, staff authorization pipelines, and simulated fulfillment.
+Small online technology store: product catalogue, stock that can't be oversold, simulated orders, and return requests that only staff can approve and restock.
 
 ## Tech stack
 
@@ -59,8 +59,10 @@ Every pull request is built and tested automatically. A pull request can only be
 
 ## Project documents
 
-- [Working agreement](docs/working-agreement.md): board rules, WIP limits, Definition of Done
-- [Dependency map](docs/dependency-map.md)
-- [Weekly notes](docs/weekly-notes.md)
-- [AI usage log](docs/ai-usage.md)
-- [Continuous integration](docs/ci.md)
+- [Working agreement](docs/working-agreement.md): board rules, card format, WIP limits, Definition of Done, release readiness
+- [Dependency map](docs/dependency-map.md): which cards block which
+- [Weekly notes](docs/weekly-notes.md): flow numbers, problems and decisions from each Tuesday check
+- [AI usage log](docs/ai-usage.md): where AI output was used and what we checked or changed
+- [Continuous integration](docs/ci.md): automated build/test pipeline rules, failure troubleshooting, and CI run evidence log
+- [TDD log](docs/tdd-log.md): Red–Green–Refactor evidence for each Feature card
+- [Defect log](docs/defect-log.md): recorded defects or exercises, their root cause, fix and the test that now catches them

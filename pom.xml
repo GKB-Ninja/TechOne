@@ -15,7 +15,7 @@
     <packaging>jar</packaging>
 
     <name>TechOne</name>
-    <description>Lightweight tech retailer platform with strict stock management, category-specific return rules, staff authorization pipelines, and simulated fulfillment.</description>
+    <description>Small online technology store: product catalogue, stock that can't be oversold, simulated orders, and return requests that only staff can approve and restock.</description>
 
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
