@@ -4,7 +4,7 @@
 
 Columns: Backlog, Ready, In Progress, Review, Done.
 
-A card is about 1–2 days of work for one person. If it takes longer on the calendar because the assignee is busy, that's fine, but we note it in the weekly notes. If the work itself is bigger, we split it.
+A card is about 1–2 days of work for one person. If it takes longer on the calendar because the assignee is busy, that's fine, but we note it in the weekly notes. If the work itself is bigger, we split it before it moves to Ready.
 
 ## What a card looks like
 
@@ -33,7 +33,7 @@ The dependency map (`docs/dependency-map.md`) lists which cards block which. Kee
 ## When a card can move
 
 - **Backlog:** Anyone can add a card here. Cards are ordered by priority, the top one comes first.
-- **Ready:** The card has an ID and acceptance criteria, and every card it's blocked by is Done. We choose what goes into Ready together at our weekly check. If Ready gets empty during the week, anyone can move the top card from Backlog to Ready, as long as its blocking cards are Done, and informs the team.
+- **Ready:** The card has an ID and acceptance criteria, it is about 1–2 days of work (if not, we split it first), and every card it's blocked by is Done. We choose what goes into Ready together at our weekly check. If Ready gets empty during the week, anyone can move the top card from Backlog to Ready, as long as these conditions hold, and informs the team.
 - **In Progress:** You only pull cards from Ready, never from Backlog, except expedite cards (see below). After pulling a card, assign yourself and set the Start date. If the card changes files, open a branch named after the card ID. For Feature cards, write the failing test first. Task cards that only change documents don't need a test.
 - **Review:** The PR is open, CI is green and the card is waiting for another member's review.
 - **Done:** Everything in the Definition of Done is true. Set the Done date.
@@ -152,3 +152,4 @@ Rules sometimes get broken. We never hide it or tidy up the history afterwards.
 | 2026-12-05 | KANBAN-03 | Added the rules for changing a card's criteria and for numbered client assumptions. |
 | 2026-12-06 | KANBAN-03 | Added the `expedite` label and its fast-track rule. Better clarity on the approval comment rule; work with no PR is reviewed on the card. Added "When a rule is broken" and rule breaches as a recurring practice. Card size wording now separates effort from calendar time. Both pair members are assignees. Red commits stay on retained branches. Weekly check has no fixed length (was 45 minutes in KANBAN-01). Defect-related CI rows link to `docs/defect-log.md`. |
 | 2026-12-07 | KANBAN-03 | Card types are now Feature and Task, set in the sidebar with labels and "Blocked by"; no target week. Branch only when a card changes files. A card never closes before its PR is approved and merged; cards without a PR are reviewed and closed on the card. Requested changes are fixed before pulling a new card. Recurring updates use the `NOTES-<date>` prefix. Weekly check also looks at the next checkpoint. |
+| 2026-12-08 | KANBAN-03 | Ready now checks card size: a card bigger than 1–2 days of work is split before it moves to Ready. |
