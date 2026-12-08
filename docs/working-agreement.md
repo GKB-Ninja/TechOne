@@ -62,6 +62,7 @@ Add the `blocked` label and a comment saying what you're waiting for. The card s
 
 - Branch name and PR title start with the card ID, for example `ORDER-01-stock-check`.
 - Fill in the PR template. Once the requirements baseline exists, name the requirement IDs the PR implements.
+- The assignee ticks each acceptance criterion when it is met, linking the evidence (PR, commit, run or comment) where it isn't obvious. The reviewer checks that the ticked boxes are true before approving and says so in the review comment. Whoever closes the card checks that every box is ticked first. Some criteria, like "CI is green on main after the merge", only become true after the PR merges, so the last tick sometimes comes at closing time.
 - Someone other than the assignee(s) reviews and approves with a comment saying what they checked (behaviour, requirements, tests or maintainability). An approval with no comment doesn't count as a review. If the reviewer requests changes, the author fixes them before pulling a new card.
 - Work with no file changes, such as repository or board settings, is reviewed with a comment on the card saying what was checked.
 - Emergency exceptions are written in the PR and reviewed afterwards.
@@ -152,4 +153,4 @@ Rules sometimes get broken. We never hide it or tidy up the history afterwards.
 | 2026-12-05 | KANBAN-03 | Added the rules for changing a card's criteria and for numbered client assumptions. |
 | 2026-12-06 | KANBAN-03 | Added the `expedite` label and its fast-track rule. Better clarity on the approval comment rule; work with no PR is reviewed on the card. Added "When a rule is broken" and rule breaches as a recurring practice. Card size wording now separates effort from calendar time. Both pair members are assignees. Red commits stay on retained branches. Weekly check has no fixed length (was 45 minutes in KANBAN-01). Defect-related CI rows link to `docs/defect-log.md`. |
 | 2026-12-07 | KANBAN-03 | Card types are now Feature and Task, set in the sidebar with labels and "Blocked by"; no target week. Branch only when a card changes files. A card never closes before its PR is approved and merged; cards without a PR are reviewed and closed on the card. Requested changes are fixed before pulling a new card. Recurring updates use the `NOTES-<date>` prefix. Weekly check also looks at the next checkpoint. |
-| 2026-12-08 | KANBAN-03 | Ready now checks card size: a card bigger than 1–2 days of work is split before it moves to Ready. |
+| 2026-12-08 | KANBAN-03 | Ready now checks card size: a card bigger than 1–2 days of work is split before it moves to Ready. Checkboxes are ticked by assignee and verified by reviewers; sometimes a tick is valid after a merge |
