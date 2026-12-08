@@ -2,62 +2,95 @@
 
 An arrow means the card on the left has to be Done before the card on the right can go to Ready.
 
+Last updated by KANBAN-03 (2026-12-07). SETUP-01, KANBAN-01, KANBAN-02 and KANBAN-03 have no dependencies either way, so they aren't in the chart.
+
 ```mermaid
 flowchart LR
-  KANBAN01[KANBAN-01 Board rules]
-  DESIGN01[DESIGN-01 UML diagrams]
+  %% requirements and design
+  REQ01[REQUIREMENTS-01 Client and first interview] --> REQ03[REQUIREMENTS-03 Second technique and scenarios]
+  REQ01 --> REQ02[REQUIREMENTS-02 Requirements baseline]
+  REQ03 --> REQ02
+  SCOPE01[SCOPE-01 Scope, MVP, risks] --> REQ04[REQUIREMENTS-04 SRS, review, change log]
+  REQ02 --> REQ04
+  DES01[DESIGN-01 UML diagrams and architecture] --> REQ04
 
-  SETUP01[SETUP-01 Repo and branch rules]
-  SETUP02[SETUP-02 CI pipeline]
-  SETUP03[SETUP-03 Docker Compose]
-
-  REQ01[REQUIREMENTS-01 Client and first interview] --> REQ02[REQUIREMENTS-02 Requirements baseline]
-  REQ01 --> REQ03[REQUIREMENTS-03 Scenarios]
-
-  SETUP03 --> USER01[USER-01 Customer and staff accounts]
+  %% product
+  SETUP03[SETUP-03 Docker Compose] --> USER01[USER-01 Accounts and roles]
   SETUP03 --> CAT01[CATALOG-01 Product catalogue]
-
   CAT01 --> INV01[INVENTORY-01 Staff updates stock]
   USER01 --> INV01
+  CAT01 --> ORD01[ORDER-01 Order within stock]
+  USER01 --> ORD01
+  ORD01 --> ORD02[ORDER-02 Two orders for the last unit]
+  ORD01 --> ORD03[ORDER-03 Payment, delivery, order history]
+  ORD03 --> RET01[RETURN-01 Request a return]
+  REQ02 --> RET01
+  RET01 --> RET05[RETURN-05 Return lifecycle and tracking]
+  DES01 --> RET05
+  RET05 --> RET03[RETURN-03 Approve or reject]
+  RET03 --> RET04[RETURN-04 Restock]
+  RET01 --> RET06[RETURN-06 Category return rules - change]
+  REQ04 --> RET06
 
-  CAT01 --> ORD01[ORDER-01 Place order]
-  ORD01 --> ORD02[ORDER-02 Two orders for the last item]
-  ORD01 --> ORD03[ORDER-03 Payment and delivery]
+  %% delivery and testing
+  SETUP02[SETUP-02 CI build and test] --> SETUP04[SETUP-04 Coverage and versioned image]
+  SETUP03 --> SETUP04
+  SETUP04 --> SETUP05[SETUP-05 Deploy to test environment]
+  ORD01 --> TEST02[TEST-02 Defects and fault injection]
+  RET04 --> TEST01[TEST-01 Acceptance, integration, NFR checks]
+  ORD02 --> TEST01
+  SETUP05 --> TEST01
+  TEST01 --> REL01[RELEASE-01 Release, rollback, independent setup]
+  RET06 --> REL01
 
-  ORD03 --> RET01[RETURN-01 Return within 14 days]
-  RET01 --> RET02[RETURN-02 No repeated returns]
-  RET01 --> RET03[RETURN-03 Staff approve or reject]
-  USER01 --> RET03
-  RET03 --> RET04[RETURN-04 Restock approved returns]
-  RET04 --> RET05[RETURN-05 Return status steps]
+  %% reports
+  SCOPE01 --> REP01
+  REP01[REPORT-01 Week 3 report] --> REP02[REPORT-02 Final report and demo]
+  REL01 --> REP02
+  TEST02 --> REP02
 ```
 
 ## Same thing as a table
 
 | Card | Blocked by | Blocks |
 |---|---|---|
+| SETUP-01 | nothing | nothing |
+| SETUP-02 | nothing | SETUP-04 |
+| SETUP-03 | nothing | USER-01, CATALOG-01, SETUP-04 |
 | KANBAN-01 | nothing | nothing |
-| SETUP-01 | nothing, the repo already exists | nothing |
-| SETUP-02 | nothing, the repo already exists | nothing |
-| SETUP-03 | nothing, the repo already exists | USER-01, CATALOG-01 |
+| KANBAN-02 | nothing | nothing |
+| KANBAN-03 | nothing | nothing |
 | REQUIREMENTS-01 | nothing | REQUIREMENTS-02, REQUIREMENTS-03 |
-| REQUIREMENTS-02 | REQUIREMENTS-01 | nothing |
-| REQUIREMENTS-03 | REQUIREMENTS-01 | nothing |
-| DESIGN-01 | nothing, a first draft can start right away | nothing |
-| USER-01 | SETUP-03 | INVENTORY-01, RETURN-03 |
+| SCOPE-01 | nothing | REQUIREMENTS-04, REPORT-01 |
+| REQUIREMENTS-03 | REQUIREMENTS-01 | REQUIREMENTS-02 |
+| REQUIREMENTS-02 | REQUIREMENTS-01, REQUIREMENTS-03 | REQUIREMENTS-04, RETURN-01 |
+| DESIGN-01 | nothing | REQUIREMENTS-04, RETURN-05 |
+| REQUIREMENTS-04 | REQUIREMENTS-02, SCOPE-01, DESIGN-01 | RETURN-06 |
+| USER-01 | SETUP-03 | INVENTORY-01, ORDER-01 |
 | CATALOG-01 | SETUP-03 | INVENTORY-01, ORDER-01 |
 | INVENTORY-01 | CATALOG-01, USER-01 | nothing |
-| ORDER-01 | CATALOG-01 | ORDER-02, ORDER-03 |
-| ORDER-02 | ORDER-01 | nothing |
+| ORDER-01 | CATALOG-01, USER-01 | ORDER-02, ORDER-03, TEST-02 |
+| ORDER-02 | ORDER-01 | TEST-01 |
 | ORDER-03 | ORDER-01 | RETURN-01 |
-| RETURN-01 | ORDER-03 | RETURN-02, RETURN-03 |
-| RETURN-02 | RETURN-01 | nothing |
-| RETURN-03 | RETURN-01, USER-01 | RETURN-04 |
-| RETURN-04 | RETURN-03 | RETURN-05 |
-| RETURN-05 | RETURN-04 | nothing |
+| RETURN-01 | ORDER-03, REQUIREMENTS-02 | RETURN-05, RETURN-06 |
+| RETURN-05 | RETURN-01, DESIGN-01 | RETURN-03 |
+| RETURN-03 | RETURN-05 | RETURN-04 |
+| RETURN-04 | RETURN-03 | TEST-01 |
+| RETURN-06 | RETURN-01, REQUIREMENTS-04 | RELEASE-01 |
+| SETUP-04 | SETUP-02, SETUP-03 | SETUP-05 |
+| SETUP-05 | SETUP-04 | TEST-01 |
+| TEST-01 | RETURN-04, ORDER-02, SETUP-05 | RELEASE-01 |
+| TEST-02 | ORDER-01 | REPORT-02 |
+| RELEASE-01 | TEST-01, RETURN-06 | REPORT-02 |
+| REPORT-01 | SCOPE-01 | REPORT-02 |
+| REPORT-02 | RELEASE-01, TEST-02, REPORT-01 | nothing |
 
-## Can start right now
+RETURN-02 was merged into RETURN-01 on 2026-12-07 and is closed.
 
-KANBAN-01, SETUP-01, SETUP-02, SETUP-03, REQUIREMENTS-01, DESIGN-01
+## Critical path
+
+USER-01 → ORDER-01 → ORDER-03 → RETURN-01 → RETURN-05 → RETURN-03 → RETURN-04 → TEST-01 → RELEASE-01 → REPORT-02
+
+These 10 cards can only be done one after another, so if a slot opens up, they come first.
 
 The numbers in card IDs only show the order we created them in. They don't mean the cards have to be done in that order. This map does.
