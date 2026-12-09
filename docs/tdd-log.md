@@ -29,3 +29,24 @@ The Red failure has to come from the missing behaviour, not from the environment
   ```
 - Refactor: <commit link, or "none needed because …">
 -->
+
+## CATALOG-01 a product with no stock is shown as out of stock
+
+- Who: Beytullah Arslan
+- Requirement / card: CATALOG-01 (#6)
+- Test: `CatalogServiceTest.productWithNoStockIsOutOfStock` and `CatalogServiceTest.showsNameCategoryPriceAndStock`
+- Red: [72e0919](https://github.com/GKB-Ninja/TechOne/commit/72e091961accf11d5efa6e4aa0872cf17fde6c7a)
+  ```
+  [ERROR] CatalogServiceTest.productWithNoStockIsOutOfStock:45 expected: <3> but was: <0>
+  [ERROR] CatalogServiceTest.showsNameCategoryPriceAndStock:32 expected: <3> but was: <0>
+  [ERROR] Tests run: 6, Failures: 2, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other four tests passed. `CatalogService.catalogue()` still returned an empty list, so both tests failed on their assertions, not on the build or the environment.
+- Green: [0d644ad](https://github.com/GKB-Ninja/TechOne/commit/0d644ad1af8fd259a179ea8e13e4a732635f791e)
+  ```
+  [INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.catalog.CatalogServiceTest
+  [INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: none needed because the Green change is one short mapping from `Product` to `CatalogItem` with a single rule (stock 0 means out of stock), and there is no duplication to remove yet.
