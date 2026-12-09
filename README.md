@@ -66,3 +66,4 @@ Every pull request is built and tested automatically. A pull request can only be
 - [Continuous integration](docs/ci.md): automated build/test pipeline rules, failure troubleshooting, and CI run evidence log
 - [TDD log](docs/tdd-log.md): Red–Green–Refactor evidence for each Feature card
 - [Defect log](docs/defect-log.md): recorded defects or exercises, their root cause, fix and the test that now catches them
+- [Architecture note](docs/design/architecture-note.md): UML diagrams, layers, design decisions and open questions
