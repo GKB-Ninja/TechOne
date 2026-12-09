@@ -25,6 +25,7 @@ Requirements: Docker Desktop, or Docker Engine with Docker Compose. You don't ne
    docker compose up --build
    ```
 3. Open http://localhost:4567/health. It returns `{"status":"UP"}` when the app can reach the database.
+4. Open http://localhost:4567/products to see the product catalogue as JSON: name, category, price, available stock, and `outOfStock` for products with no stock. The products are synthetic seed data.
 
 Stop it with `Ctrl+C`, or with `docker compose down` from another terminal.
 
