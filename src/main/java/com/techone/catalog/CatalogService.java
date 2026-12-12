@@ -14,7 +14,7 @@ public final class CatalogService {
     public List<CatalogItem> catalogue() {
         return products.findAll().stream()
                 .map(p -> new CatalogItem(
-                        p.name(), p.category(), p.price(), p.availableStock(),
+                        p.id(), p.name(), p.category(), p.price(), p.availableStock(),
                         p.availableStock() == 0))
                 .toList();
     }

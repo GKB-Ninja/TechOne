@@ -54,7 +54,8 @@ public final class CatalogHandler implements HttpHandler {
 
     static String toJson(List<CatalogItem> items) {
         return items.stream()
-                .map(item -> "{\"name\":" + quote(item.name())
+                .map(item -> "{\"id\":" + item.id()
+                        + ",\"name\":" + quote(item.name())
                         + ",\"category\":" + quote(item.category())
                         + ",\"price\":" + item.price().toPlainString()
                         + ",\"availableStock\":" + item.availableStock()
