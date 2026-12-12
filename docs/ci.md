@@ -83,6 +83,9 @@ If a run is about a defect or a controlled exercise, put its defect-log ID & lin
 |---|---|---|---|---|---|---|
 | 2026-11-28 | [PR #24 run](https://github.com/GKB-Ninja/TechOne/actions/runs/46081071299) | e285157 | Failed | Controlled | Test deliberately changed to require Java 99, so testsRunOnJava21OrNewer failed. | Changed back to Java 21 in the next commit; see [D-01](defect-log.md) |
 | 2026-11-28 | [PR #24 run](https://github.com/GKB-Ninja/TechOne/actions/runs/46083477894) | 9ebc653 | Passed | Controlled | Undo of the deliberate failure | PR closed without merging; branch kept as evidence; see [D-01](defect-log.md) |
+| 2026-12-12 | [PR #41 run](https://github.com/GKB-Ninja/TechOne/actions/runs/49016270364) | 3f64504 | Failed | Genuine (TDD Red) | `returnsCatalogueAsJson` expected the product id, which `/products` didn't return yet; the expected JSON also had a dropped space | Space put back in 4596144; see [D-02](defect-log.md) |
+| 2026-12-12 | [PR #41 run](https://github.com/GKB-Ninja/TechOne/actions/runs/49016786022) | 4596144 | Failed | Genuine (TDD Red) | Same test, now failing only on the missing id | id added in 809e686; see [D-02](defect-log.md) |
+| 2026-12-12 | [PR #41 run](https://github.com/GKB-Ninja/TechOne/actions/runs/49016892671) | 809e686 | Passed | Genuine (TDD Green) | Fix for the missing id | see [D-02](defect-log.md) |
 
 ## Not in this pipeline yet
 
