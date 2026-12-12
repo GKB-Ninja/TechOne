@@ -47,4 +47,13 @@ class CatalogServiceTest {
         assertTrue(items.get(1).outOfStock(), "Wireless mouse has 0 in stock");
         assertFalse(items.get(2).outOfStock(), "27-inch monitor has 3 in stock");
     }
+
+    @Test
+    @DisplayName("CATALOG-01: a product with one left is not out of stock")
+    void productWithOneLeftIsNotOutOfStock() {
+        CatalogService oneLeft = new CatalogService(() -> List.of(
+                new Product(4, "HDMI cable", "Accessories", new BigDecimal("12.00"), 1)));
+
+        assertFalse(oneLeft.catalogue().get(0).outOfStock(), "HDMI cable has 1 in stock");
+    }
 }
