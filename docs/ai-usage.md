@@ -18,3 +18,4 @@ Tool: Claude, an AI assistant by Anthropic.
 | 2026-12-08 | Beytullah | DESIGN-01: drafts of the PR #29 review fixes (tools table, names, order states, return history) | Checked them against the cards; exported the diagrams ourselves |
 | 2026-12-09 | Gökhan Koray | Week 3 notes: checked the notes against the assignment (flow measures, risk review, checkpoint gaps) ; planned the next steps on the project | Facts taken from the board, PR and card comments. We rejected the AI's suggestion to put risk owners and mitigations in the notes; they belong in docs/risks.md (assignment section 2) |
 | 2026-12-09 | Beytullah | CATALOG-01: code and test drafts | Checked against the card's criteria; made the TDD commits ourselves |
+| 2026-12-12 | Beytullah | CATALOG-01 review fixes: conflict, stock-1 test, product id | Checked each change and its CI run |
