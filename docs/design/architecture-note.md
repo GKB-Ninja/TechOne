@@ -1,0 +1,114 @@
+# DESIGN-01 Architecture note
+
+Card: DESIGN-01. Status: v2, for team review.
+
+## Diagrams and cards
+
+| Page | Diagram | Cards |
+|---|---|---|
+| 1 | Use case | all product cards |
+| 2 | Class | ORDER-01 to ORDER-03, RETURN-01, RETURN-03 to RETURN-05 |
+| 3 | Sequence: place order, insufficient stock path | ORDER-01, ORDER-02, ORDER-03 |
+| 4 | Sequence: request return, repeated request and deadline paths | RETURN-01 |
+| 5 | State: ReturnRequest | RETURN-01, RETURN-03 to RETURN-05 |
+| 6 | Architecture overview | all |
+
+Card IDs will be replaced with requirement IDs in REQUIREMENTS-04. RETURN-02 was merged into RETURN-01, so it no longer appears.
+
+State names follow the cards:
+
+- Order (ORDER-03): Created → Paid → Shipped → Delivered
+- Return request (RETURN-05): Requested → Approved or Rejected, Approved → Restocked or Closed. Every change is saved as a `ReturnStatusChange` with its time and the user who made it.
+
+## Diagrams
+
+### Use case
+![Use case diagram](use-case.png)
+
+### Class
+![Class diagram](class.png)
+
+### Sequence: place order
+![Sequence diagram, place order](sequence-place-order.png)
+
+### Sequence: request return
+![Sequence diagram, request return](sequence-request-return.png)
+
+### State: ReturnRequest
+![State diagram, ReturnRequest](state-return-request.png)
+
+### Architecture overview
+![Architecture overview](architecture.png)
+
+The source of all six diagrams is `DESIGN-01-diagrams.drawio`. Edit that file, then export the PNG files again with a white background (draw.io light theme).
+
+## Responsibilities
+
+| Layer | Responsibility |
+|---|---|
+| HTTP handlers | Read the request, call one service method, return a status code and JSON. No business rules. |
+| Services | Stock, return eligibility, staff authorization, state changes. Tested without HTTP or a database. |
+| Repositories | SQL and transactions on PostgreSQL. |
+
+Services use three interfaces: `PaymentGateway`, `DeliveryGateway` and `Clock`. Payment and delivery have simulated implementations.
+
+## Decisions
+
+**D1. Stock is reserved with one conditional UPDATE.**
+The UPDATE only lowers the stock when enough stock is left. If no row changes, the order fails and the transaction is rolled back. Two orders for the last item cannot both succeed.
+Trade-off: this test needs a real database, so it is an integration test.
+
+**D2. Business rules live in services, handlers stay thin.**
+Rules can be tested with TDD without starting a server. A new endpoint cannot skip the staff check.
+Trade-off: more classes.
+
+**D3. Time comes from an injected Clock.**
+Day 14 and day 15 can be tested with a fixed clock.
+Trade-off: every service that needs the time takes a `Clock` in its constructor.
+
+**D4. One 14-day return rule in v1.**
+Different rules per category come with the change challenge (RETURN-06). Then a `ReturnPolicy` linked to `Category` is added, and pages 2, 4 and 5 are updated.
+Trade-off: a small refactor later instead of an unused structure now.
+
+**D5. Unique constraint on the order line in the return table.**
+If two return requests for the same item arrive at the same time, only one is saved.
+Trade-off: the second request fails in the database, and the service has to turn that error into the same "already requested" answer.
+
+## How our tools connect
+
+| Tool | What we use it for | How it connects |
+|---|---|---|
+| Git and GitHub | Source code, branches named after card IDs, pull requests, reviews | Every PR and every push to `main` starts GitHub Actions. `Closes #N` in a merged PR closes the card |
+| GitHub Projects board | Cards, columns, WIP limits, start and done dates | Each card is a GitHub issue; PRs link to their card |
+| GitHub Actions | CI: build and test on every PR and on `main` | Runs `mvn verify`; the `main` ruleset blocks a merge until **Build and test** is green |
+| Maven 3.9 | Build, dependencies, test runs, packaging | Runs JUnit 5 through Surefire; builds the jar that the Docker image runs |
+| JUnit 5 | Unit tests, later integration tests | Run by Maven locally and in CI; CI publishes the reports |
+| Java 21 (built-in `HttpServer`) | The application | Talks to PostgreSQL through JDBC; runs Flyway on start |
+| Flyway | Database schema changes | Applies `src/main/resources/db/migration` to PostgreSQL when the app starts |
+| PostgreSQL 17 | Store data | Runs as the `db` container in Docker Compose |
+| Docker and Docker Compose | Local run of the app and the database | The Dockerfile builds the app with Maven; settings come from `.env` |
+| draw.io | These diagrams | Source in `docs/design/DESIGN-01-diagrams.drawio`, exported to the PNG files |
+
+Planned: a coverage report and a versioned image in a registry (SETUP-04), and a deploy to the test environment (SETUP-05).
+
+## Open questions
+
+Each answer must come from the client or the instructor. Until then, the v1 assumption is used. REQUIREMENTS-01 logs them in `docs/client-log.md` as assumptions A-01 to A-08 (A-01 = Q1 … A-08 = Q8).
+
+| ID | Question | v1 assumption |
+|---|---|---|
+| Q1 | Is day 14 still allowed, and how are days counted? | Allowed up to 14 full days after delivery |
+| Q2 | After a rejection, can the customer request again for the same item? | No |
+| Q3 | Can every staff account approve and restock? | Yes |
+| Q4 | If payment fails, is the order cancelled and the stock released? | Payment always succeeds |
+| Q5 | Can part of an order line be returned? | No, the whole line |
+| Q6 | When does an order become DELIVERED? | The simulated delivery service sets it |
+| Q7 | Can visitors browse the catalogue without logging in? | Yes |
+| Q8 | Who decides that a returned item is fit for stock? | Staff, when restocking |
+
+## Change history
+
+| Version | Date | Change |
+|---|---|---|
+| v1 | 2026-12-02 | First version of all six pages |
+| v2 | 2026-12-08 | Light background (PR #29 review); names aligned with the cards after KANBAN-03: RETURN-02 removed, order states Created → Paid → Shipped → Delivered, return status history, "View my orders" and "View returns waiting for a decision" use cases; tools table; trade-offs for D3 and D5 |
