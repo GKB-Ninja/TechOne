@@ -44,9 +44,9 @@ class CatalogHandlerTest {
         assertEquals("application/json; charset=utf-8",
                 response.headers().firstValue("Content-Type").orElse(""));
         assertEquals("["
-                + "{\"name\":\"USB-C cable\",\"category\":\"Accessories\",\"price\":9.90,"
+                + "{\"id\":1,\"name\":\"USB-C cable\",\"category\":\"Accessories\",\"price\":9.90,"
                 + "\"availableStock\":12,\"outOfStock\":false},"
-                + "{\"name\":\"Wireless \\\"Pro\\\" mouse\",\"category\":\"Accessories\",\"price\":24.50,"
+                + "{\"id\":2,\"name\":\"Wireless\\\"Pro\\\" mouse\",\"category\":\"Accessories\",\"price\":24.50,"
                 + "\"availableStock\":0,\"outOfStock\":true}"
                 + "]", response.body());
     }
