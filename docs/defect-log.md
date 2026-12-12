@@ -13,6 +13,7 @@ For an exercise, "How found" is "planned exercise", "Root cause" is the fault we
 | ID | Kind | Date | Symptom | How found | Affected behaviour / requirement | Category | Severity | Root cause | Fix (PR) | Regression test | CI run or saved output |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | D-01 | exercise | 2026-11-28 | Build and test check failed, Test results named `testsRunOnJava21OrNewer`, merge was blocked | planned exercise per SETUP-02's criteria (row added 2026-12-08) | a failing test is visible and blocks the merge | configuration (CI merge gate) | n/a (exercise) | `BuildSetupTest` changed on purpose to require Java 99 | reverted in the next commit on PR #24; PR closed without merging | `testsRunOnJava21OrNewer` passes again | [failed run](https://github.com/GKB-Ninja/TechOne/actions/runs/46081071299), [restored run](https://github.com/GKB-Ninja/TechOne/actions/runs/46083477894) |
+| D-02 | defect | 2026-12-12 | `GET /products` returns no product id, so a client can't say which product to order | code review of PR #41 | CATALOG-01's API, which ORDER-01 and the customer pages use | integration | minor | CATALOG-01's criteria listed what the customer sees, not what later cards need from the API, and nobody checked the API against ORDER-01 | id added to the catalogue JSON in PR #41 | `CatalogHandlerTest.returnsCatalogueAsJson` now expects the id | [red run](https://github.com/GKB-Ninja/TechOne/actions/runs/49016270364), [green run](https://github.com/GKB-Ninja/TechOne/actions/runs/49016892671) |
 
 ## Analysis (TEST-02)
 
