@@ -1,6 +1,8 @@
 # TechOne
 Small online technology store: product catalogue, stock that can't be oversold, simulated orders, and return requests that only staff can approve and restock.
 
+What is in and out of scope, and why: [docs/scope.md](docs/scope.md).
+
 ## Tech stack
 
 | Part | Choice |
@@ -13,6 +15,7 @@ Small online technology store: product catalogue, stock that can't be oversold, 
 | Database | PostgreSQL 17 |
 | Database migrations | Flyway |
 | Web server | Java built-in HTTP server, no framework |
+| Browser pages | Plain HTML, CSS and JavaScript served by the app, no framework |
 | Packaging and local run | Docker and Docker Compose |
 
 ## Run the app with Docker
@@ -60,6 +63,9 @@ Every pull request is built and tested automatically. A pull request can only be
 
 ## Project documents
 
+- [Proposal](docs/proposal.md): team, method, client, MVP, stack, candidate requirements, how we get feedback, for scope approval
+- [Scope](docs/scope.md): problem, system boundary, interfaces, MVP, deferred and out-of-scope features, feasibility, instructor decisions
+- [Risk register](docs/risks.md): risks with owner, likelihood, impact and mitigation, reviewed at every weekly check
 - [Working agreement](docs/working-agreement.md): board rules, card format, WIP limits, Definition of Done, release readiness
 - [Dependency map](docs/dependency-map.md): which cards block which
 - [Weekly notes](docs/weekly-notes.md): flow numbers, problems and decisions from each Tuesday check
