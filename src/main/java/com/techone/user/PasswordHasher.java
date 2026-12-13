@@ -31,21 +31,15 @@ public final class PasswordHasher {
     public String hash(String password) {
         byte[] salt = new byte[SALT_BYTES];
         random.nextBytes(salt);
-        byte[] hash = pbkdf2(password, salt, ITERATIONS);
-        Base64.Encoder base64 = Base64.getEncoder();
-        return PREFIX + "$" + ITERATIONS + "$" + base64.encodeToString(salt) + "$" + base64.encodeToString(hash);
+        return new StoredHash(ITERATIONS, salt, pbkdf2(password, salt, ITERATIONS)).format();
     }
 
     /** Returns true only when the password is the one the stored hash was made from. */
     public boolean matches(String password, String storedHash) {
-        String[] parts = storedHash.split("\\$");
-        int iterations = Integer.parseInt(parts[1]);
-        Base64.Decoder base64 = Base64.getDecoder();
-        byte[] salt = base64.decode(parts[2]);
-        byte[] expected = base64.decode(parts[3]);
-        byte[] actual = pbkdf2(password, salt, iterations);
+        StoredHash stored = StoredHash.parse(storedHash);
+        byte[] actual = pbkdf2(password, stored.salt(), stored.iterations());
         // Compares in constant time, so the time taken does not reveal how much of the hash matched.
-        return MessageDigest.isEqual(expected, actual);
+        return MessageDigest.isEqual(stored.hash(), actual);
     }
 
     private static byte[] pbkdf2(String password, byte[] salt, int iterations) {
@@ -56,6 +50,21 @@ public final class PasswordHasher {
             throw new IllegalStateException("PBKDF2 is not available", e);
         } finally {
             spec.clearPassword();
+        }
+    }
+
+    /** The parts of a stored hash. Writing and reading the stored text happen only here. */
+    private record StoredHash(int iterations, byte[] salt, byte[] hash) {
+
+        String format() {
+            Base64.Encoder base64 = Base64.getEncoder();
+            return PREFIX + "$" + iterations + "$" + base64.encodeToString(salt) + "$" + base64.encodeToString(hash);
+        }
+
+        static StoredHash parse(String text) {
+            String[] parts = text.split("\\$");
+            Base64.Decoder base64 = Base64.getDecoder();
+            return new StoredHash(Integer.parseInt(parts[1]), base64.decode(parts[2]), base64.decode(parts[3]));
         }
     }
 }
