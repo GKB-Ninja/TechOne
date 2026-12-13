@@ -22,7 +22,9 @@ What is in and out of scope, and why: [docs/scope.md](docs/scope.md).
 
 Requirements: Docker Desktop, or Docker Engine with Docker Compose. You don't need Java or Maven for this.
 
-1. Copy `.env.example` to `.env`. The values in it work as they are for a local run.
+1. In the project folder, create your local settings file `.env` by copying `.env.example`. `.env` holds the database name, user and password and the app's port. Git ignores it, so it is never committed. The values in `.env.example` work as they are for a local run.
+   - Windows (PowerShell): `Copy-Item .env.example .env`
+   - macOS or Linux: `cp .env.example .env`
 2. Start the app and the database:
    ```
    docker compose up --build
@@ -43,11 +45,11 @@ docker compose up --build
 
 `down -v` deletes the database volume. On the next start Flyway creates the tables again from `src/main/resources/db/migration` and loads the seed data from `R__seed_data.sql`.
 
-### Database changes
+## For developers
 
-Every schema change is a new migration file, `V2__...sql`, `V3__...sql` and so on, in `src/main/resources/db/migration`. Flyway runs the ones that haven't run yet when the app starts. Never edit a migration that has already run, add a new one instead.
+You only need this part to change the code. Running the app needs only the steps above.
 
-## Build and run the tests
+### Build and run the tests
 
 Requirements: JDK 21 and Maven 3.9 or newer.
 
@@ -56,6 +58,18 @@ mvn verify
 ```
 
 This compiles the code and runs every test. CI runs exactly the same command on every pull request and on every push to `main`.
+
+Without Java and Maven, run the same command in a Docker container. In PowerShell, macOS or Linux, from the project folder:
+
+```
+docker run --rm -v "${PWD}:/app" -w /app maven:3.9-eclipse-temurin-21 mvn verify
+```
+
+The first run downloads the Maven dependencies, so it takes a minute or more. The build output goes to `target/`, which Git ignores.
+
+### Database changes
+
+Every schema change is a new migration file, `V2__...sql`, `V3__...sql` and so on, in `src/main/resources/db/migration`. Flyway runs the ones that haven't run yet when the app starts. Never edit a migration that has already run, add a new one instead.
 
 ## Continuous integration
 
