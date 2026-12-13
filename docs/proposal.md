@@ -1,10 +1,10 @@
 # Project proposal: TechOne
 
-Card: SCOPE-01 (#26). Version 1, 2026-12-13.
+Card: SCOPE-01 (#26). Version 2, 2026-12-13.
 
 Assignment asks each team to submit a concise proposal for scope approval. When the instructor replies, we record it in [scope.md](scope.md#instructor-decisions-that-affect-the-scope) and keep a copy of the messages in `docs/evidence/instructor/`. To keep this file short, the details live in the linked documents.
 
-Topic: Online Technology Store (assignment section 13, where it is numbered 14).
+Topic: Online Technology Store (assignment section 13, topic 14).
 
 ## Team and method
 
@@ -131,7 +131,7 @@ When two customers order the last unit at the same time, exactly one order is cr
 
 The topic's change challenge: a different return eligibility rule for one product category (RETURN-06). On 2026-12-09 the instructor said in person that no other change challenge will be given to the class mid-project.
 
-## How the topic meets section 14
+## How the topic meets the proposal rules (assignment section 14)
 
 | Section 14 asks the topic to have | TechOne |
 |---|---|
@@ -148,3 +148,4 @@ The topic's change challenge: a different return eligibility rule for one produc
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-13 | First version (SCOPE-01) |
+| 2 | 2026-12-13 | Better clarified the "How the topic meets the proposal rules" header and the topic name |
