@@ -26,7 +26,7 @@ Done when:
 | Feature | Behaviour a customer or staff member can see. The core business rules live here. | Write the failing test first and record the Red–Green–Refactor cycle in `docs/tdd-log.md` |
 | Task | Pipeline, deployment, test infrastructure, requirements, design, reports | If it changes code or the pipeline, show it works with an automated check or a CI run. If it only changes documents, no test is needed. It is always reviewed: through its PR, or on the card if it changes no files. |
 
-**Labels:** `process`, `requirements`, `design`, `devops`, `testing`, `users`, `catalog`, `orders`, `returns`, `blocked`, `expedite`
+**Labels:** `process`, `requirements`, `design`, `devops`, `testing`, `users`, `catalog`, `orders`, `returns`, `ui`, `blocked`, `expedite`
 
 The dependency map (`docs/dependency-map.md`) lists which cards block which. Keep it in step with the board.
 
@@ -49,7 +49,7 @@ If we ever go over a limit (including `expedite` labelled cards), we write it in
 
 ## Changing a card's criteria
 
-- **Before the requirements baseline is tagged (REQUIREMENTS-04):** Edit the card and add a comment saying what changed, why, and where it came from, for example an entry in `docs/client-log.md`. This is normal backlog refinement.
+- **Before the requirements baseline is tagged (REQUIREMENTS-04):** Edit the card and add a comment saying what changed, why, and where it came from, for example an entry in `docs/client-log.md`. This is normal backlog refinement. If the change adds, removes, splits or defers a capability, it is a scope change; also add a row to the change history in `docs/scope.md`.
 - **After the baseline:** A change to an agreed rule is a requirement change. Add it to `docs/change-log.md`, update the SRS and traceability, and comment on the card with the change ID. If the rule is already in the code, the PR names the tests it replaces and links a full regression run.
 - **Cards already in Done** are never edited quietly. Comment on the reworded criterion and explain why it still holds, or reopen the card.
 - **Values that wait on the client** are written as numbered assumptions (A-01, A-02, …) in `docs/client-log.md`. Cards use the assumed value explicitly until the client answers.
@@ -123,6 +123,7 @@ These run for the whole project. They aren't cards because they never finish.
 | Flow numbers and any WIP breach | weekly check | `docs/weekly-notes.md` |
 | Review of the top risks | weekly check | `docs/risks.md` and weekly notes |
 | Client feedback; unanswered questions are logged with the assumption we use meanwhile | about once a week | `docs/client-log.md` |
+| Instructor decisions that affect the scope, and the instructor's replies | when they happen | "Instructor decisions" in `docs/scope.md`, with a copy of the messages in `docs/evidence/instructor/` |
 | AI usage | whenever AI output ends up in our work | `docs/ai-usage.md` |
 | TDD evidence | during every Feature card | `docs/tdd-log.md` |
 | Defects and controlled exercises | when found or run | `docs/defect-log.md` |
@@ -154,3 +155,4 @@ Rules sometimes get broken. We never hide it or tidy up the history afterwards.
 | 2026-12-06 | KANBAN-03 | Added the `expedite` label and its fast-track rule. Better clarity on the approval comment rule; work with no PR is reviewed on the card. Added "When a rule is broken" and rule breaches as a recurring practice. Card size wording now separates effort from calendar time. Both pair members are assignees. Red commits stay on retained branches. Weekly check has no fixed length (was 45 minutes in KANBAN-01). Defect-related CI rows link to `docs/defect-log.md`. |
 | 2026-12-07 | KANBAN-03 | Card types are now Feature and Task, set in the sidebar with labels and "Blocked by"; no target week. Branch only when a card changes files. A card never closes before its PR is approved and merged; cards without a PR are reviewed and closed on the card. Requested changes are fixed before pulling a new card. Recurring updates use the `NOTES-<date>` prefix. Weekly check also looks at the next checkpoint. |
 | 2026-12-08 | KANBAN-03 | Ready now checks card size: a card bigger than 1–2 days of work is split before it moves to Ready. Checkboxes are ticked by assignee and verified by reviewers; sometimes a tick is valid after a merge |
+| 2026-12-13 | SCOPE-01 | Added the `ui` label for the browser page cards (UI-01, UI-02). Instructor decisions and replies are now a recurring practice, recorded in `docs/scope.md` with a link to the copy of the messages. Updated pre-baseline criterion change rules to require logging capability changes in `docs/scope.md`. |
