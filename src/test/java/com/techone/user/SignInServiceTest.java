@@ -49,6 +49,5 @@ class SignInServiceTest {
     void unknownEmailDoesNotSignIn() {
         assertEquals(Optional.empty(), service.signIn("nobody@techone.test", "customer-pass"));
     }
-    
 
 }

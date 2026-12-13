@@ -19,7 +19,7 @@ public final class SignInService {
      */
     public Optional<User> signIn(String email, String password) {
         return users.findByEmail(email)
-            .filter(account -> hasher.matches(password, account.passwordHash()))
-            .map(StoredUser::toUser);
+                .filter(account -> hasher.matches(password, account.passwordHash()))
+                .map(StoredUser::toUser);
     }
 }
