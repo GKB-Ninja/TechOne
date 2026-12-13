@@ -15,6 +15,11 @@ public final class Access {
      * @param user the signed-in user, or empty when nobody is signed in
      */
     public static void requireStaff(Optional<User> user) {
-        // Not implemented yet.
+        if (user.isEmpty()) {
+            throw new AccessDeniedException(AccessDeniedException.Reason.NOT_SIGNED_IN);
+        }
+        if (user.get().role() != Role.STAFF) {
+            throw new AccessDeniedException(AccessDeniedException.Reason.NOT_STAFF);
+        }
     }
 }
