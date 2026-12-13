@@ -18,7 +18,8 @@ public final class SignInService {
      * the email is unknown or the password is wrong.
      */
     public Optional<User> signIn(String email, String password) {
-        // Not implemented yet.
-        return Optional.empty();
+        return users.findByEmail(email)
+            .filter(account -> hasher.matches(password, account.passwordHash()))
+            .map(StoredUser::toUser);
     }
 }
