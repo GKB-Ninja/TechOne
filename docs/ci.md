@@ -50,6 +50,8 @@ You need **JDK 21** and **Maven 3.9 or newer**.
 mvn verify
 ```
 
+Without Java and Maven, run it in a Docker container instead, with the command in the README section [Build and run the tests](../README.md#build-and-run-the-tests).
+
 If this passes locally, CI should pass too. If CI fails but your machine passes, read the CI log first: the difference is usually a file that wasn't committed, or a test that depends on your machine (time zone, file paths, ordering).
 
 ## Reading a failed run
