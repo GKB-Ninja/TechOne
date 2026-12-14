@@ -46,17 +46,12 @@ public final class StaffOnly implements HttpHandler {
 
     private static void refuse(HttpExchange exchange, AccessDeniedException.Reason reason) throws IOException {
         try (exchange) {
-            int status;
-            String body;
             if (reason == AccessDeniedException.Reason.NOT_SIGNED_IN) {
-                status = 401;
-                body = "{\"error\":\"Sign in first\"}";
                 exchange.getResponseHeaders().set("WWW-Authenticate", "Bearer");
+                JsonResponse.error(exchange, 401, "Sign in first");
             } else {
-                status = 403;
-                body = "{\"error\":\"Only staff can do this\"}";
+                JsonResponse.error(exchange, 403, "Only staff can do this");
             }
-            JsonResponse.send(exchange, status, body);
         }
     }
 }

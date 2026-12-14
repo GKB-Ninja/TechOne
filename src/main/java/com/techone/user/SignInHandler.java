@@ -32,13 +32,13 @@ public final class SignInHandler implements HttpHandler {
         try (exchange) {
             Optional<SignInRequest> request = readRequest(exchange);
             if (request.isEmpty()) {
-                JsonResponse.send(exchange, 400, GSON.toJson(new ErrorAnswer("Send email and password as JSON")));
+                JsonResponse.error(exchange, 400, "Send email and password as JSON");
                 return;
             }
 
             Optional<User> user = signIn.signIn(request.get().email(), request.get().password());
             if (user.isEmpty()) {
-                JsonResponse.send(exchange, 401, GSON.toJson(new ErrorAnswer("Wrong email or password")));
+                JsonResponse.error(exchange, 401, "Wrong email or password");
                 return;
             }
 
@@ -66,8 +66,5 @@ public final class SignInHandler implements HttpHandler {
     }
 
     private record SignInAnswer(String token, String email, Role role) {
-    }
-
-    private record ErrorAnswer(String error) {
     }
 }
