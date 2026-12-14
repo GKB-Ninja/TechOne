@@ -27,6 +27,7 @@ services:
       DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-techone}
       DB_USER: ${DB_USER:-techone}
       DB_PASSWORD: ${DB_PASSWORD:?Copy .env.example to .env first}
+      SEED_PASSWORD: ${SEED_PASSWORD:?Add SEED_PASSWORD to .env, see .env.example}
       PORT: ${PORT:-4567}
     ports:
       - "${PORT:-4567}:${PORT:-4567}"
