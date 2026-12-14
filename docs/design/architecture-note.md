@@ -1,6 +1,6 @@
 # DESIGN-01 Architecture note
 
-Card: DESIGN-01. Status: v2, for team review.
+Card: DESIGN-01. Status: v3, for team review.
 
 ## Diagrams and cards
 
@@ -74,6 +74,18 @@ Trade-off: a small refactor later instead of an unused structure now.
 If two return requests for the same item arrive at the same time, only one is saved.
 Trade-off: the second request fails in the database, and the service has to turn that error into the same "already requested" answer.
 
+**D6. Gson reads and writes JSON.**
+Chosen by the team on USER-01 (#17), 2026-12-14. `/sign-in` is the first endpoint that reads a JSON body, and reading JSON by hand gets escapes and missing fields wrong. Answers written with Gson are escaped correctly too.
+Trade-off: one more dependency (Gson 2.15.0, Apache-2.0, which brings only `error_prone_annotations`). `CatalogHandler` still writes its JSON by hand until a card changes it.
+
+**D7. Sessions are kept in memory, behind a random token.**
+`/sign-in` answers with a random 32-byte token, and later requests send it as `Authorization: Bearer <token>`. `StaffOnly` wraps every staff-only handler: it answers 401 or 403 and never runs the action unless `Access.requireStaff` lets the user through. The rule itself is in `Access`, tested without HTTP (D2).
+Trade-off: sessions end when the app restarts, never expire and only work with one app instance. That is enough for the MVP, which runs one container.
+
+**D8. The seed accounts get their password from `.env`.**
+The repository holds no password or password hash (risk R-08). On start, the app saves a hash of `SEED_PASSWORD` for each account that has none yet: PBKDF2 with HMAC-SHA256, 600,000 iterations, its own random salt per account. Each environment can choose its own password.
+Trade-off: changing `SEED_PASSWORD` later needs a database reset (`docker compose down -v`).
+
 ## How our tools connect
 
 | Tool | What we use it for | How it connects |
@@ -112,3 +124,4 @@ Each answer must come from the client or the instructor. Until then, the v1 assu
 |---|---|---|
 | v1 | 2026-12-02 | First version of all six pages |
 | v2 | 2026-12-08 | Light background (PR #29 review); names aligned with the cards after KANBAN-03: RETURN-02 removed, order states Created → Paid → Shipped → Delivered, return status history, "View my orders" and "View returns waiting for a decision" use cases; tools table; trade-offs for D3 and D5 |
+| v3 | 2026-12-15 | D6 to D8 from USER-01: Gson, in-memory sessions and the staff-only wrapper, seed account passwords |
