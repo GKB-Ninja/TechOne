@@ -1,8 +1,13 @@
 package com.techone.user;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
+import com.techone.JsonResponse;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Optional;
 
 /**
  * Answers {@code POST /sign-in}. The request body is JSON with the email and password. When they
@@ -11,6 +16,8 @@ import java.io.IOException;
  * 401, and a body that isn't the expected JSON gets 400.
  */
 public final class SignInHandler implements HttpHandler {
+
+    private static final Gson GSON = new Gson();
 
     private final SignInService signIn;
     private final Sessions sessions;
@@ -23,8 +30,44 @@ public final class SignInHandler implements HttpHandler {
     @Override
     public void handle(HttpExchange exchange) throws IOException {
         try (exchange) {
-            // Not implemented yet.
-            exchange.sendResponseHeaders(501, -1);
+            Optional<SignInRequest> request = readRequest(exchange);
+            if (request.isEmpty()) {
+                JsonResponse.send(exchange, 400, GSON.toJson(new ErrorAnswer("Send email and password as JSON")));
+                return;
+            }
+
+            Optional<User> user = signIn.signIn(request.get().email(), request.get().password());
+            if (user.isEmpty()) {
+                JsonResponse.send(exchange, 401, GSON.toJson(new ErrorAnswer("Wrong email or password")));
+                return;
+            }
+
+            String token = sessions.start(user.get());
+            JsonResponse.send(exchange, 200,
+                    GSON.toJson(new SignInAnswer(token, user.get().email(), user.get().role())));
         }
+    }
+
+    /** The JSON request, or empty when the body isn't JSON or the email or password is missing. */
+    private static Optional<SignInRequest> readRequest(HttpExchange exchange) throws IOException {
+        String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+        try {
+            SignInRequest request = GSON.fromJson(body, SignInRequest.class);
+            if (request == null || request.email() == null || request.password() == null) {
+                return Optional.empty();
+            }
+            return Optional.of(request);
+        } catch (JsonParseException e) {
+            return Optional.empty();
+        }
+    }
+
+    private record SignInRequest(String email, String password) {
+    }
+
+    private record SignInAnswer(String token, String email, Role role) {
+    }
+
+    private record ErrorAnswer(String error) {
     }
 }
