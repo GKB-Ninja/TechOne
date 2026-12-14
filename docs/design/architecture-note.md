@@ -42,6 +42,8 @@ State names follow the cards:
 
 The source of all six diagrams is `DESIGN-01-diagrams.drawio`. Edit that file, then export the PNG files again with a white background (draw.io light theme).
 
+The diagrams don't show USER-01's names yet. In the code, `AccountHandler` is `SignInHandler` for `/sign-in` and `StaffOnly`, which wraps every staff-only handler (D7). `AccountService` is `SignInService`, with the staff rule in `Access`. `User` has no `name`: an account only needs an e-mail and a role (risk R-08). These names go into the diagrams at their next update.
+
 ## Responsibilities
 
 | Layer | Responsibility |
@@ -124,4 +126,4 @@ Each answer must come from the client or the instructor. Until then, the v1 assu
 |---|---|---|
 | v1 | 2026-12-02 | First version of all six pages |
 | v2 | 2026-12-08 | Light background (PR #29 review); names aligned with the cards after KANBAN-03: RETURN-02 removed, order states Created → Paid → Shipped → Delivered, return status history, "View my orders" and "View returns waiting for a decision" use cases; tools table; trade-offs for D3 and D5 |
-| v3 | 2026-12-15 | D6 to D8 from USER-01: Gson, in-memory sessions and the staff-only wrapper, seed account passwords |
+| v3 | 2026-12-15 | D6 to D8 from USER-01: Gson, in-memory sessions and the staff-only wrapper, seed account passwords; USER-01's class names and `User` without `name`, until the diagrams are updated |

@@ -22,7 +22,7 @@ What is in and out of scope, and why: [docs/scope.md](docs/scope.md).
 
 Requirements: Docker Desktop, or Docker Engine with Docker Compose. You don't need Java or Maven for this.
 
-1. In the project folder, create your local settings file `.env` by copying `.env.example`. `.env` holds the database name, user and password and the app's port. Git ignores it, so it is never committed. The values in `.env.example` work as they are for a local run.
+1. In the project folder, create your local settings file `.env` by copying `.env.example`. `.env` holds the database name, user and password, the password of the seed accounts and the app's port. Git ignores it, so it is never committed. The values in `.env.example` work as they are for a local run.
    - Windows (PowerShell): `Copy-Item .env.example .env`
    - macOS or Linux: `cp .env.example .env`
 2. Start the app and the database:
