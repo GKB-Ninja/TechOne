@@ -62,10 +62,10 @@ This compiles the code and runs every test. CI runs exactly the same command on 
 Without Java and Maven, run the same command in a Docker container. In PowerShell, macOS or Linux, from the project folder:
 
 ```
-docker run --rm -v "${PWD}:/app" -w /app maven:3.9-eclipse-temurin-21 mvn verify
+docker run --rm -v "${PWD}:/app" -v techone-m2:/root/.m2 -w /app maven:3.9-eclipse-temurin-21 mvn verify
 ```
 
-The first run downloads the Maven dependencies, so it takes a minute or more. The build output goes to `target/`, which Git ignores.
+The first run downloads the Maven dependencies, so it takes a minute or more. They are kept in the Docker volume `techone-m2`, so later runs reuse them; `docker volume rm techone-m2` deletes them. The build output goes to `target/`, which Git ignores.
 
 ### Database changes
 
