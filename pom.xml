@@ -26,6 +26,7 @@
         <junit.version>5.14.4</junit.version>
         <postgresql.version>42.7.14</postgresql.version>
         <flyway.version>13.12.2</flyway.version>
+        <gson.version>2.15.0</gson.version>
 
         <!-- Plugin versions are pinned so every machine and the CI runner build the same way -->
         <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
@@ -66,6 +67,12 @@
             <artifactId>postgresql</artifactId>
             <version>${postgresql.version}</version>
             <scope>runtime</scope>
+        </dependency>
+        <!-- USER-01: reads and writes JSON for /sign-in (architecture note D6) -->
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>${gson.version}</version>
         </dependency>
 
         <dependency>
