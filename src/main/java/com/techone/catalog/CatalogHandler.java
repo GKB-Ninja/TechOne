@@ -2,9 +2,8 @@ package com.techone.catalog;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
+import com.techone.JsonResponse;
 import java.io.IOException;
-import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
@@ -43,12 +42,7 @@ public final class CatalogHandler implements HttpHandler {
                 status = 503;
             }
 
-            byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
-            exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
-            exchange.sendResponseHeaders(status, bytes.length);
-            try (OutputStream out = exchange.getResponseBody()) {
-                out.write(bytes);
-            }
+            JsonResponse.send(exchange, status, body);
         }
     }
 
