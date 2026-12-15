@@ -22,7 +22,7 @@ What is in and out of scope, and why: [docs/scope.md](docs/scope.md).
 
 Requirements: Docker Desktop, or Docker Engine with Docker Compose. You don't need Java or Maven for this.
 
-1. In the project folder, create your local settings file `.env` by copying `.env.example`. `.env` holds the database name, user and password and the app's port. Git ignores it, so it is never committed. The values in `.env.example` work as they are for a local run.
+1. In the project folder, create your local settings file `.env` by copying `.env.example`. `.env` holds the database name, user and password, the password of the seed accounts and the app's port. Git ignores it, so it is never committed. The values in `.env.example` work as they are for a local run.
    - Windows (PowerShell): `Copy-Item .env.example .env`
    - macOS or Linux: `cp .env.example .env`
 2. Start the app and the database:
@@ -35,6 +35,25 @@ Requirements: Docker Desktop, or Docker Engine with Docker Compose. You don't ne
 Stop it with `Ctrl+C`, or with `docker compose down` from another terminal.
 
 The app listens on port 4567. If that port is busy on your machine, change `PORT` in `.env`.
+
+### Sign in
+
+The seed data has three synthetic accounts: `customer1@techone.test` and `customer2@techone.test` are customers, `staff1@techone.test` is staff. They all use the password in `SEED_PASSWORD` in `.env`, which is `change-me` unless you changed it. The repository holds no password or password hash: the first time the app starts on an empty database, it saves a hash of `SEED_PASSWORD` for each account.
+
+Sign in with a POST to `/sign-in`:
+
+- Windows (PowerShell):
+  ```
+  Invoke-RestMethod -Method Post -Uri http://localhost:4567/sign-in -ContentType "application/json" -Body '{"email":"staff1@techone.test","password":"change-me"}'
+  ```
+- macOS or Linux:
+  ```
+  curl -X POST http://localhost:4567/sign-in -H "Content-Type: application/json" -d '{"email":"staff1@techone.test","password":"change-me"}'
+  ```
+
+The answer has a `token` and the account's `role`, `CUSTOMER` or `STAFF`. A wrong email or password gets 401. Send the token as `Authorization: Bearer <token>` with later requests. Staff-only actions (INVENTORY-01, RETURN-03) answer 401 without a valid token and 403 to customers. Sessions are kept in memory, so they end when the app restarts.
+
+If you change `SEED_PASSWORD` later, the accounts keep the password they already have. Reset the database (below) to use the new one.
 
 ### Reset the database to the seed data
 

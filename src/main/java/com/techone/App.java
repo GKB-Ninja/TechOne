@@ -4,6 +4,11 @@ import com.sun.net.httpserver.HttpServer;
 import com.techone.catalog.CatalogHandler;
 import com.techone.catalog.CatalogService;
 import com.techone.catalog.JdbcProductRepository;
+import com.techone.user.JdbcUserRepository;
+import com.techone.user.PasswordHasher;
+import com.techone.user.Sessions;
+import com.techone.user.SignInHandler;
+import com.techone.user.SignInService;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.sql.Connection;
@@ -17,7 +22,7 @@ import org.flywaydb.core.Flyway;
  * Starts TechOne: reads its settings from environment variables, brings the database
  * schema up to date with Flyway, then starts the HTTP server.
  *
- * <p>Settings: DB_URL, DB_USER, DB_PASSWORD, and PORT (default 4567).
+ * <p>Settings: DB_URL, DB_USER, DB_PASSWORD, SEED_PASSWORD, and PORT (default 4567).
  */
 public final class App {
 
@@ -30,10 +35,20 @@ public final class App {
         String url = required("DB_URL");
         String user = required("DB_USER");
         String password = required("DB_PASSWORD");
+        String seedPassword = required("SEED_PASSWORD");
         int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "4567"));
 
         // Runs every migration in src/main/resources/db/migration that hasn't run yet.
         Flyway.configure().dataSource(url, user, password).load().migrate();
+
+        // USER-01: the seed accounts come without a password. Each one that has none yet gets a
+        // hash of SEED_PASSWORD, so the repository never holds a password or a hash.
+        PasswordHasher hasher = new PasswordHasher();
+        JdbcUserRepository users = new JdbcUserRepository(url, user, password);
+        int accounts = users.setMissingPasswords(seedPassword, hasher);
+        if (accounts > 0) {
+            LOG.info("Set the password of " + accounts + " seed account(s) from SEED_PASSWORD");
+        }
 
         // The health check must answer quickly, so it gives up on the database after 2 seconds.
         Properties connectionSettings = new Properties();
@@ -54,6 +69,8 @@ public final class App {
         server.createContext("/health", new HealthHandler(database));
         server.createContext("/products", new CatalogHandler(
                 new CatalogService(new JdbcProductRepository(url, user, password))));
+        server.createContext("/sign-in", new SignInHandler(
+                new SignInService(users, hasher), new Sessions()));
         server.start();
         LOG.info("TechOne is listening on port " + port);
     }
