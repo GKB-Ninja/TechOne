@@ -1,6 +1,6 @@
 # DESIGN-01 Architecture note
 
-Card: DESIGN-01. Status: v3, for team review.
+Card: DESIGN-01. Status: v4, for team review.
 
 ## Diagrams and cards
 
@@ -107,11 +107,11 @@ Planned: a coverage report and a versioned image in a registry (SETUP-04), and a
 
 ## Open questions
 
-Each answer must come from the client or the instructor. Until then, the v1 assumption is used. REQUIREMENTS-01 logs them in `docs/client-log.md` as assumptions A-01 to A-08 (A-01 = Q1 … A-08 = Q8).
+Each answer must come from the client or the instructor. The simulated client confirmed all eight v1 assumptions in session 1 (2026-12-15); Q4 and Q5 only for the first version. They are A-01 to A-08 in the [client log](../client-log.md#assumptions) (A-01 = Q1 … A-08 = Q8).
 
 | ID | Question | v1 assumption |
 |---|---|---|
-| Q1 | Is day 14 still allowed, and how are days counted? | Allowed up to 14 full days after delivery |
+| Q1 | Is day 14 still allowed, and how are days counted? | Yes. The delivery day is day 0 and day 14 is the last day |
 | Q2 | After a rejection, can the customer request again for the same item? | No |
 | Q3 | Can every staff account approve and restock? | Yes |
 | Q4 | If payment fails, is the order cancelled and the stock released? | Payment always succeeds |
@@ -127,3 +127,4 @@ Each answer must come from the client or the instructor. Until then, the v1 assu
 | v1 | 2026-12-02 | First version of all six pages |
 | v2 | 2026-12-08 | Light background (PR #29 review); names aligned with the cards after KANBAN-03: RETURN-02 removed, order states Created → Paid → Shipped → Delivered, return status history, "View my orders" and "View returns waiting for a decision" use cases; tools table; trade-offs for D3 and D5 |
 | v3 | 2026-12-15 | D6 to D8 from USER-01: Gson, in-memory sessions and the staff-only wrapper, seed account passwords; USER-01's class names and `User` without `name`, until the diagrams are updated |
+| v4 | 2026-12-16 | REQUIREMENTS-01: Q1–Q8 confirmed by the simulated client. Q1's assumption reworded to match A-01 in the client log and RETURN-01's dates; the rule is the same. |
