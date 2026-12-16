@@ -40,6 +40,26 @@ jobs:
       - name: Build and run all tests
         run: mvn --batch-mode --no-transfer-progress verify
 
+      # SETUP-04: mvn verify also writes a JaCoCo coverage report (target/site/jacoco/).
+      # This step shows the line coverage on the run's Summary page. What is counted: docs/ci.md, "Coverage".
+      - name: Report line coverage
+        run: |
+          awk -F, 'NR > 1 { missed += $8; covered += $9 }
+            END {
+              total = missed + covered
+              pct = total ? 100 * covered / total : 0
+              printf "## Line coverage: %.1f %% (%d of %d lines)\n\n", pct, covered, total
+              printf "Target: at least 80 %%. Counted: every class except start-up wiring (`App`) and the database adapters (`Jdbc*`).\n"
+              printf "Full report: the `coverage-report-<commit>` artifact of this run (open `index.html`).\n"
+            }' target/site/jacoco/jacoco.csv | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v6
+        with:
+          name: coverage-report-${{ github.sha }}
+          path: target/site/jacoco/
+          retention-days: 90
+
       # The steps below run even if the build or a test failed (but not if the run was cancelled).
       - name: Publish test results
         if: ${{ !cancelled() }}
