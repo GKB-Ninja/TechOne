@@ -138,6 +138,7 @@ Proposed, to be agreed at the weekly check on 2026-12-15:
 | 2026-12-09 | A team member may play the client; no outside role-player is needed | in person, on campus | none | Kerem Özakça plays the client instead of the outside role-player named in the Week 3 notes. |
 | 2026-12-09 | No different change challenge will be given to the class mid-project | in person, on campus | none | RETURN-06, the topic's category return rule, is our requirement change. |
 | seen by 2026-12-12 | The final delivery is due on 2027-01-01 | MS Teams assignment | MS Teams | The time check above. |
+| seen by 2026-12-16 | Scope approved (our reading: he liked our approval request and asked for no changes) | like (👍) on our MS Teams message, no written reply | [MS Teams, message of 2026-12-13](evidence/instructor/2026-12-16-scope-approval.md) | No change |
 
 When the instructor replies, or makes another decision that affects the scope:
 
