@@ -77,7 +77,9 @@ jobs:
           name: test-reports-${{ github.sha }}
           path: "**/target/surefire-reports/"
           if-no-files-found: warn
-          retention-days: 30
+          # SETUP-04: kept 90 days, the most GitHub allows for a public repository,
+          # so the reports of this term's runs are still there at final delivery
+          retention-days: 90
 
       # SETUP-04: .gitattributes makes Git store text files with LF. A file committed with CRLF
       # (for example with a filter turned off) fails the job, so it can't be merged.
