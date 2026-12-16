@@ -94,16 +94,17 @@ Trade-off: changing `SEED_PASSWORD` later needs a database reset (`docker compos
 |---|---|---|
 | Git and GitHub | Source code, branches named after card IDs, pull requests, reviews | Every PR and every push to `main` starts GitHub Actions. `Closes #N` in a merged PR closes the card |
 | GitHub Projects board | Cards, columns, WIP limits, start and done dates | Each card is a GitHub issue; PRs link to their card |
-| GitHub Actions | CI: build and test on every PR and on `main` | Runs `mvn verify`; the `main` ruleset blocks a merge until **Build and test** is green |
+| GitHub Actions | CI: build and test on every PR and on `main`, line coverage, Docker image | Runs `mvn verify`; the `main` ruleset blocks a merge until **Build and test** is green. After a green build of `main` it pushes the image to GitHub Container Registry, tagged with the commit hash (SETUP-04) |
 | Maven 3.9 | Build, dependencies, test runs, packaging | Runs JUnit 5 through Surefire; builds the jar that the Docker image runs |
 | JUnit 5 | Unit tests, later integration tests | Run by Maven locally and in CI; CI publishes the reports |
 | Java 21 (built-in `HttpServer`) | The application | Talks to PostgreSQL through JDBC; runs Flyway on start |
 | Flyway | Database schema changes | Applies `src/main/resources/db/migration` to PostgreSQL when the app starts |
 | PostgreSQL 17 | Store data | Runs as the `db` container in Docker Compose |
-| Docker and Docker Compose | Local run of the app and the database | The Dockerfile builds the app with Maven; settings come from `.env` |
+| Docker and Docker Compose | Local run of the app and the database; the image CI builds | The Dockerfile builds the app with Maven; settings come from `.env` |
 | draw.io | These diagrams | Source in `docs/design/DESIGN-01-diagrams.drawio`, exported to the PNG files |
+| JaCoCo | Line coverage of the business logic | Runs inside `mvn verify`; CI shows the number on each run's Summary page (SETUP-04, `docs/ci.md`) |
 
-Planned: a coverage report and a versioned image in a registry (SETUP-04), and a deploy to the test environment (SETUP-05).
+Planned: a deploy to the test environment (SETUP-05).
 
 ## Open questions
 

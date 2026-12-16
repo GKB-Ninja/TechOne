@@ -1,6 +1,6 @@
 # Continuous integration (CI)
 
-Card: **SETUP-02 — CI pipeline: build + test on every PR**
+Cards: **SETUP-02 — CI pipeline: build + test on every PR**, **SETUP-04 — CI reports coverage and builds a versioned image**
 
 ## What CI does for us
 
@@ -15,7 +15,12 @@ Every time someone opens a pull request (PR), pushes new commits to a PR, or som
 | Run history | GitHub → **Actions** tab → workflow **CI** |
 | Result on a PR | bottom of the PR page ("Checks") and the PR's **Checks** tab |
 | Test results per run | the **Test results** check, plus the run's **Summary** page |
-| Raw test reports (XML) | the run's **Summary** page → *Artifacts* → `test-reports-<commit>` (kept 30 days) |
+| Raw test reports (XML) | the run's **Summary** page → *Artifacts* → `test-reports-<commit>` (kept 90 days) |
+| Line coverage | the run's **Summary** page, under "Line coverage" |
+| Coverage report (HTML) | the run's **Summary** page → *Artifacts* → `coverage-report-<commit>`, open `index.html` (kept 90 days) |
+| Docker image of a `main` build | GitHub Container Registry: `ghcr.io/gkb-ninja/techone:<commit hash>`, also listed under the repository's **Packages** |
+| Test reports of older evidence runs | [docs/evidence/ci-reports/](evidence/ci-reports/) (saved before their 30 days ran out) |
+| Line-ending rule | `.gitattributes` |
 
 ## When it runs
 
@@ -30,13 +35,59 @@ If you push twice quickly to the same PR, the older run is cancelled and only th
 
 ## What it does
 
-The single job is called **Build and test**. Its steps are:
+There are two jobs. The first is called **Build and test**. Its steps are:
 
 1. **Check out the code** — the exact commit being checked.
 2. **Set up Java 21** — Eclipse Temurin JDK 21. Downloaded Maven dependencies are cached between runs to make builds faster.
-3. **Build and run all tests** — `mvn --batch-mode --no-transfer-progress verify`. This compiles the code, runs every test under `src/test/java`, and packages the jar. Any compile error or failing test makes this step, and therefore the job, fail. The build also fails if no tests are found, so a green run always means tests actually ran.
-4. **Publish test results** — runs even if step 3 failed. Adds a **Test results** check listing every test (passed and failed), with the failure message shown next to the failing test.
-5. **Upload raw test reports** — runs even if step 3 failed. Saves the Surefire XML reports as a downloadable artifact named after the commit hash, so a result can always be tied to an exact source revision.
+3. **Build and run all tests** — `mvn --batch-mode --no-transfer-progress verify`. This compiles the code, runs every test under `src/test/java`, packages the jar and writes a coverage report. Any compile error or failing test makes this step, and therefore the job, fail. The build also fails if no tests are found, so a green run always means tests actually ran.
+4. **Report line coverage** — writes the line coverage to the run's **Summary** page (see [Coverage](#coverage)).
+5. **Upload coverage report** — saves the HTML coverage report as the artifact `coverage-report-<commit>`, kept 90 days.
+6. **Publish test results** — runs even if step 3 failed. Adds a **Test results** check listing every test (passed and failed), with the failure message shown next to the failing test.
+7. **Upload raw test reports** — runs even if step 3 failed. Saves the Surefire XML reports as a downloadable artifact named after the commit hash, so a result can always be tied to an exact source revision. They are kept 90 days, the most GitHub allows for a public repository, so this term's reports are still there at final delivery.
+8. **Check line endings** — runs even if step 3 failed. Fails the job if a committed text file is stored with CRLF line endings (see [Line endings](#line-endings)).
+
+The second job, **Build image**, only starts when **Build and test** succeeded. It builds the Docker image from the `Dockerfile`, tagged with the commit hash. On a PR the image is only built, to show the Dockerfile still works. On `main` it is also pushed to the registry (see [Docker image](#docker-image)).
+
+## Coverage
+
+JaCoCo (`jacoco-maven-plugin` in `pom.xml`) records which lines the tests run. `mvn verify` writes the report to `target/site/jacoco/` (open `index.html`), both in CI and on your own computer.
+
+**What is counted:** every class in `src/main/java`, except the two kinds below. That is the business logic in the services (architecture note D2) and the classes around it that have their own unit tests: handlers, `StaffOnly`, `PasswordHasher`, `Sessions`, records and enums.
+
+**What is excluded, and why:**
+
+| Excluded | Why |
+|---|---|
+| `App` | Start-up wiring: reads the settings, runs Flyway, opens the database and starts the server. It holds no business rule, and it needs a running database. |
+| `Jdbc*` (the database adapters, such as `JdbcProductRepository`) | They need a real PostgreSQL, and CI has no database yet. The integration tests that bring one are planned in ORDER-02 and TEST-01; when they run in CI, these classes are counted again. |
+
+The exclusions are only these two, and only for the reasons above. They are never widened to raise the number (the assignment, section 7, asks us not to manipulate exclusions).
+
+**Target:** at least 80 % line coverage of the counted classes (assignment section 7). The number is reported on every run; it doesn't fail the build. If it drops below 80 %, the PR's review should ask for tests before approving. The percentage alone proves little: what matters more is that the critical rules have tests. On the SETUP-04 branch it was 97.2 % (171 of 176 lines, `mvn verify` run locally).
+
+## Docker image
+
+Every good build of `main` is packaged as a Docker image and stored in GitHub Container Registry (GHCR):
+
+```
+ghcr.io/gkb-ninja/techone:<commit hash>
+```
+
+The tag is the full commit hash of the `main` commit it was built from, the same hash as in the run's artifact names. So an image always points to one exact source revision, and the run that tested it.
+
+- **No image without green tests:** the **Build image** job has `needs: build-and-test`. If the build, a test or the line-ending check fails, the job doesn't start and no image is built or pushed.
+- **Only from `main`:** PR runs build the image but don't push it, so the registry only holds images of merged, reviewed code.
+- **Pull it:** `docker pull ghcr.io/gkb-ninja/techone:<commit hash>`. The hash is on the run's **Summary** page under "Docker image". To start it, it still needs a database and the settings in `.env`, as in the README.
+
+CI logs in to GHCR with the run's own `GITHUB_TOKEN` (permission `packages: write`), so no password is stored anywhere.
+
+## Line endings
+
+Windows and Linux end text lines differently (CRLF and LF). Before SETUP-04 a file saved with CRLF showed up in a diff as if every line had changed (PRs #23 and #28).
+
+- `.gitattributes` tells Git to store every text file with LF, whatever your editor or your `core.autocrlf` setting does. Your editor can still show the file however it likes.
+- The existing files were converted once in a separate commit ("renormalize line endings to LF"), so that commit holds no other change.
+- CI's **Check line endings** step fails if a committed text file is still stored with CRLF, and names the file. Fix it with `git add --renormalize <file>` and commit.
 
 ## How a failing test blocks a merge
 
@@ -75,28 +126,40 @@ The assignment asks us to show at least one failed pipeline, its cause and the f
 
 *Completed on 2026-11-28 in PR #24, see [D-01](defect-log.md). The run differed slightly from the steps above: the failing test was in a copy named `BuildSetupTest (failure).java`, and the commit messages were different. At the end, it never touched `main`, so `main` was never broken.*
 
+## Line-ending exercise (SETUP-04)
+
+SETUP-04 shows once, with a labelled controlled exercise, that the **Check line endings** step stops a file committed with CRLF:
+
+1. Create a branch `SETUP-04-crlf-exercise` from the SETUP-04 branch.
+2. Add a file `docs/crlf-exercise.md` stored with CRLF. `.gitattributes` would convert it to LF on `git add`, so it is written straight into Git without that conversion: `git hash-object -w --no-filters docs/crlf-exercise.md`, then `git update-index --add --cacheinfo 100644,<hash>,docs/crlf-exercise.md`. Commit with the message `SETUP-04: controlled exercise - commit a file with CRLF line endings`.
+3. Open a PR titled `SETUP-04: line-ending check exercise (do not merge)`.
+4. Check: **Build and test** is red, the **Check line endings** step names `docs/crlf-exercise.md`, **Build image** didn't run, and the **Merge** button is blocked.
+5. Delete the file in a second commit, push, and check that everything turns green.
+6. Close the PR **without merging**. Keep the branch, so the failing revision stays available as evidence.
+7. Record both runs in the table below and in [docs/defect-log.md](defect-log.md) as an `exercise`.
+
 ## CI evidence log
 
 Record notable runs here: controlled exercises, and every genuine failure on a PR or on `main`, with its cause and fix. This is what the instructor looks at for the "failure diagnosis" part of the CI grade. Ordinary green runs don't need a row, because the **Actions** tab keeps the full run history.
+
+Artifacts of a run are deleted after their retention period (30 days before SETUP-04, 90 days now). The test reports of the runs below from before SETUP-04 are saved in [docs/evidence/ci-reports/](evidence/ci-reports/) and linked as "saved reports". Runs from SETUP-04 on keep their artifacts for 90 days, which reaches past final delivery.
 
 If a run is about a defect or a controlled exercise, put its defect-log ID & link (for example `see D-01`) in **Fix / follow-up**. The full analysis lives in [docs/defect-log.md](defect-log.md), and its row links back to the run.
 
 | Date | PR / run link | Commit | Result | Genuine or controlled | Cause | Fix / follow-up |
 |---|---|---|---|---|---|---|
-| 2026-11-28 | [PR #24 run](https://github.com/GKB-Ninja/TechOne/actions/runs/46081071299) | e285157 | Failed | Controlled | Test deliberately changed to require Java 99, so testsRunOnJava21OrNewer failed. | Changed back to Java 21 in the next commit; see [D-01](defect-log.md) |
-| 2026-11-28 | [PR #24 run](https://github.com/GKB-Ninja/TechOne/actions/runs/46083477894) | 9ebc653 | Passed | Controlled | Undo of the deliberate failure | PR closed without merging; branch kept as evidence; see [D-01](defect-log.md) |
-| 2026-12-12 | [PR #41 run](https://github.com/GKB-Ninja/TechOne/actions/runs/49016270364) | 3f64504 | Failed | Genuine (TDD Red) | `returnsCatalogueAsJson` expected the product id, which `/products` didn't return yet; the expected JSON also had a dropped space | Space put back in 4596144; see [D-02](defect-log.md) |
-| 2026-12-12 | [PR #41 run](https://github.com/GKB-Ninja/TechOne/actions/runs/49016786022) | 4596144 | Failed | Genuine (TDD Red) | Same test, now failing only on the missing id | id added in 809e686; see [D-02](defect-log.md) |
-| 2026-12-12 | [PR #41 run](https://github.com/GKB-Ninja/TechOne/actions/runs/49016892671) | 809e686 | Passed | Genuine (TDD Green) | Fix for the missing id | see [D-02](defect-log.md) |
+| 2026-11-28 | [PR #24 run](https://github.com/GKB-Ninja/TechOne/actions/runs/46081071299), [saved reports](evidence/ci-reports/run-46081071299/) | e285157 | Failed | Controlled | Test deliberately changed to require Java 99, so testsRunOnJava21OrNewer failed. | Changed back to Java 21 in the next commit; see [D-01](defect-log.md) |
+| 2026-11-28 | [PR #24 run](https://github.com/GKB-Ninja/TechOne/actions/runs/46083477894), [saved reports](evidence/ci-reports/run-46083477894/) | 9ebc653 | Passed | Controlled | Undo of the deliberate failure | PR closed without merging; branch kept as evidence; see [D-01](defect-log.md) |
+| 2026-12-12 | [PR #41 run](https://github.com/GKB-Ninja/TechOne/actions/runs/49016270364), [saved reports](evidence/ci-reports/run-49016270364/) | 3f64504 | Failed | Genuine (TDD Red) | `returnsCatalogueAsJson` expected the product id, which `/products` didn't return yet; the expected JSON also had a dropped space | Space put back in 4596144; see [D-02](defect-log.md) |
+| 2026-12-12 | [PR #41 run](https://github.com/GKB-Ninja/TechOne/actions/runs/49016786022), [saved reports](evidence/ci-reports/run-49016786022/) | 4596144 | Failed | Genuine (TDD Red) | Same test, now failing only on the missing id | id added in 809e686; see [D-02](defect-log.md) |
+| 2026-12-12 | [PR #41 run](https://github.com/GKB-Ninja/TechOne/actions/runs/49016892671), [saved reports](evidence/ci-reports/run-49016892671/) | 809e686 | Passed | Genuine (TDD Green) | Fix for the missing id | see [D-02](defect-log.md) |
 
 ## Not in this pipeline yet
 
-SETUP-02 covers build and test only. The assignment (sections 7 and 8) also expects the items below. Each item now has its own card (per KANBAN-03):
+SETUP-02 added build and test, and SETUP-04 added the coverage report, the Docker image and the line-ending check. The assignment (sections 7 and 8) also expects the items below. Each item has its own card (per KANBAN-03):
 
 | What | Card |
 |---|---|
-| a coverage report for the core business logic (target: at least 80 % line coverage) | SETUP-04 |
-| packaging a Docker image tagged with the commit hash | SETUP-04 |
 | deploying a successful build from `main` to a test environment, with a `/health` smoke test, stopped automatically if build or tests fail | SETUP-05 |
 | a database for integration tests in CI | ORDER-02 |
 | release tags linked to completed work and CI runs, and a rollback rehearsal | RELEASE-01 |
