@@ -1,0 +1,16 @@
+-------------------------------------------------------------------------------
+Test set: com.techone.BuildSetupTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.048 s <<< FAILURE! -- in com.techone.BuildSetupTest
+com.techone.BuildSetupTest.testsRunOnJava21OrNewer -- Time elapsed: 0.031 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected Java 21 or newer, but the tests ran on Java 21.0.13+9-LTS ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:42)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:191)
+	at com.techone.BuildSetupTest.testsRunOnJava21OrNewer(BuildSetupTest (failure).java:21)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+

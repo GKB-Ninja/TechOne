@@ -1,0 +1,17 @@
+-------------------------------------------------------------------------------
+Test set: com.techone.catalog.CatalogHandlerTest
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.778 s <<< FAILURE! -- in com.techone.catalog.CatalogHandlerTest
+com.techone.catalog.CatalogHandlerTest.returnsCatalogueAsJson -- Time elapsed: 0.738 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <[{"id":1,"name":"USB-C cable","category":"Accessories","price":9.90,"availableStock":12,"outOfStock":false},{"id":2,"name":"Wireless\"Pro\" mouse","category":"Accessories","price":24.50,"availableStock":0,"outOfStock":true}]> but was: <[{"name":"USB-C cable","category":"Accessories","price":9.90,"availableStock":12,"outOfStock":false},{"name":"Wireless \"Pro\" mouse","category":"Accessories","price":24.50,"availableStock":0,"outOfStock":true}]>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.techone.catalog.CatalogHandlerTest.returnsCatalogueAsJson(CatalogHandlerTest.java:46)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
