@@ -77,8 +77,7 @@ class OrderServiceTest {
                 () -> orders.placeOrder(customer, List.of(new RequestedLine(PRODUCT_A, 6))));
 
         assertEquals(PRODUCT_A, refused.productId());
-        assertTrue(repository.savedOrders().isEmpty());
-        assertEquals(5, repository.stockOf(PRODUCT_A));
+        assertNothingChanged();
     }
 
     @Test
@@ -88,8 +87,7 @@ class OrderServiceTest {
                 () -> orders.placeOrder(customer, List.of(new RequestedLine(PRODUCT_C, 1))));
 
         assertEquals(PRODUCT_C, refused.productId());
-        assertTrue(repository.savedOrders().isEmpty());
-        assertEquals(0, repository.stockOf(PRODUCT_C));
+        assertNothingChanged();
     }
 
     @Test
@@ -101,9 +99,7 @@ class OrderServiceTest {
                         new RequestedLine(PRODUCT_C, 1))));
 
         assertEquals(PRODUCT_C, refused.productId());
-        assertTrue(repository.savedOrders().isEmpty());
-        assertEquals(5, repository.stockOf(PRODUCT_A));
-        assertEquals(0, repository.stockOf(PRODUCT_C));
+        assertNothingChanged();
     }
 
     @Test
@@ -112,8 +108,7 @@ class OrderServiceTest {
         assertThrows(InvalidOrderException.class,
                 () -> orders.placeOrder(customer, List.of(new RequestedLine(PRODUCT_A, 0))));
 
-        assertTrue(repository.savedOrders().isEmpty());
-        assertEquals(5, repository.stockOf(PRODUCT_A));
+        assertNothingChanged();
     }
 
     @Test
@@ -123,9 +118,7 @@ class OrderServiceTest {
                 new RequestedLine(PRODUCT_A, 2),
                 new RequestedLine(PRODUCT_B, -1))));
 
-        assertTrue(repository.savedOrders().isEmpty());
-        assertEquals(5, repository.stockOf(PRODUCT_A));
-        assertEquals(3, repository.stockOf(PRODUCT_B));
+        assertNothingChanged();
     }
 
     @Test
@@ -133,6 +126,14 @@ class OrderServiceTest {
     void emptyOrderIsRejected() {
         assertThrows(InvalidOrderException.class, () -> orders.placeOrder(customer, List.of()));
 
+        assertNothingChanged();
+    }
+
+    /** A rejected order leaves everything as it was: no order is saved and no stock changes. */
+    private void assertNothingChanged() {
         assertTrue(repository.savedOrders().isEmpty());
+        assertEquals(5, repository.stockOf(PRODUCT_A));
+        assertEquals(3, repository.stockOf(PRODUCT_B));
+        assertEquals(0, repository.stockOf(PRODUCT_C));
     }
 }
