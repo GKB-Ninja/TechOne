@@ -81,16 +81,16 @@ jobs:
           # so the reports of this term's runs are still there at final delivery
           retention-days: 90
 
-      # SETUP-04: .gitattributes makes Git store text files with LF. A file committed with CRLF
-      # (for example with a filter turned off) fails the job, so it can't be merged.
+      # SETUP-04: .gitattributes makes Git store text files with LF. A file committed with CRLF,
+      # or with a mix of CRLF and LF (for example with a filter turned off), fails the job, so it can't be merged.
       # Runs even if the build failed, so a broken build doesn't hide the line-ending problem.
       - name: Check line endings
         if: ${{ !cancelled() }}
         run: |
-          crlf_files=$(git ls-files --eol | awk '$1 == "i/crlf"' | cut -f2-)
+          crlf_files=$(git ls-files --eol | awk '$1 == "i/crlf" || $1 == "i/mixed"' | cut -f2-)
           if [ -n "$crlf_files" ]; then
             while IFS= read -r file; do
-              echo "::error file=$file::$file is stored with CRLF line endings. Run: git add --renormalize \"$file\" and commit."
+              echo "::error file=$file::$file is stored with CRLF (or mixed) line endings. Run: git add --renormalize \"$file\" and commit."
             done <<< "$crlf_files"
             exit 1
           fi

@@ -44,7 +44,7 @@ There are two jobs. The first is called **Build and test**. Its steps are:
 5. **Upload coverage report** — saves the HTML coverage report as the artifact `coverage-report-<commit>`, kept 90 days.
 6. **Publish test results** — runs even if step 3 failed. Adds a **Test results** check listing every test (passed and failed), with the failure message shown next to the failing test.
 7. **Upload raw test reports** — runs even if step 3 failed. Saves the Surefire XML reports as a downloadable artifact named after the commit hash, so a result can always be tied to an exact source revision. They are kept 90 days, the most GitHub allows for a public repository, so this term's reports are still there at final delivery.
-8. **Check line endings** — runs even if step 3 failed. Fails the job if a committed text file is stored with CRLF line endings (see [Line endings](#line-endings)).
+8. **Check line endings** — runs even if step 3 failed. Fails the job if a committed text file is stored with CRLF line endings, or with a mix of CRLF and LF (see [Line endings](#line-endings)).
 
 The second job, **Build image**, only starts when **Build and test** succeeded. It builds the Docker image from the `Dockerfile`, tagged with the commit hash. On a PR the image is only built, to show the Dockerfile still works. On `main` it is also pushed to the registry (see [Docker image](#docker-image)).
 
@@ -77,7 +77,7 @@ The tag is the full commit hash of the `main` commit it was built from, the same
 
 - **No image without green tests:** the **Build image** job has `needs: build-and-test`. If the build, a test or the line-ending check fails, the job doesn't start and no image is built or pushed.
 - **Only from `main`:** PR runs build the image but don't push it, so the registry only holds images of merged, reviewed code.
-- **Pull it:** `docker pull ghcr.io/gkb-ninja/techone:<commit hash>`. The hash is on the run's **Summary** page under "Docker image". To start it, it still needs a database and the settings in `.env`, as in the README.
+- **Pull it:** `docker pull ghcr.io/gkb-ninja/techone:<commit hash>`. If GHCR creates the package as private, this only works without logging in once the repository owner has made it public (package settings → **Change visibility**; a public package can't be made private again). Until then, log in first with `docker login ghcr.io`, using your GitHub username and a personal access token with `read:packages`. The hash is on the run's **Summary** page under "Docker image". To start it, it still needs a database and the settings in `.env`, as in the README.
 
 CI logs in to GHCR with the run's own `GITHUB_TOKEN` (permission `packages: write`), so no password is stored anywhere.
 
@@ -87,7 +87,7 @@ Windows and Linux end text lines differently (CRLF and LF). Before SETUP-04 a fi
 
 - `.gitattributes` tells Git to store every text file with LF, whatever your editor or your `core.autocrlf` setting does. Your editor can still show the file however it likes.
 - The existing files were converted once in a separate commit ("renormalize line endings to LF"), so that commit holds no other change.
-- CI's **Check line endings** step fails if a committed text file is still stored with CRLF, and names the file. Fix it with `git add --renormalize <file>` and commit.
+- CI's **Check line endings** step fails if a committed text file is still stored with CRLF, or with a mix of CRLF and LF, and names the file. Fix it with `git add --renormalize <file>` and commit.
 
 ## How a failing test blocks a merge
 
