@@ -105,4 +105,34 @@ class OrderServiceTest {
         assertEquals(5, repository.stockOf(PRODUCT_A));
         assertEquals(0, repository.stockOf(PRODUCT_C));
     }
+
+    @Test
+    @DisplayName("ORDER-01: a quantity of 0 is rejected, no order is created, and the stock stays the same")
+    void quantity0IsRejected() {
+        assertThrows(InvalidOrderException.class,
+                () -> orders.placeOrder(customer, List.of(new RequestedLine(PRODUCT_A, 0))));
+
+        assertTrue(repository.savedOrders().isEmpty());
+        assertEquals(5, repository.stockOf(PRODUCT_A));
+    }
+
+    @Test
+    @DisplayName("ORDER-01: a negative quantity is rejected, no order is created, and the stock stays the same")
+    void negativeQuantityIsRejected() {
+        assertThrows(InvalidOrderException.class, () -> orders.placeOrder(customer, List.of(
+                new RequestedLine(PRODUCT_A, 2),
+                new RequestedLine(PRODUCT_B, -1))));
+
+        assertTrue(repository.savedOrders().isEmpty());
+        assertEquals(5, repository.stockOf(PRODUCT_A));
+        assertEquals(3, repository.stockOf(PRODUCT_B));
+    }
+
+    @Test
+    @DisplayName("ORDER-01: an order with no products is rejected and nothing is saved")
+    void emptyOrderIsRejected() {
+        assertThrows(InvalidOrderException.class, () -> orders.placeOrder(customer, List.of()));
+
+        assertTrue(repository.savedOrders().isEmpty());
+    }
 }
