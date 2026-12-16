@@ -1,6 +1,6 @@
 # Scope
 
-Card: SCOPE-01 (#26). Version 1, 2026-12-13.
+Card: SCOPE-01 (#26). Version 2, 2026-12-16.
 
 This file says what TechOne does, what it leaves out, and whether it fits in the project's six weeks. Related documents: the [proposal](proposal.md), the [risk register](risks.md) and the [architecture note](design/architecture-note.md). The scope only changes through the board (see [Changing the scope](#changing-the-scope)).
 
@@ -116,9 +116,9 @@ Checked on 2026-12-13. The final delivery is due on 2027-01-01 (MS Teams).
 | Area | What we found | Result |
 |---|---|---|
 | Technology | Java 21, Maven, JUnit 5, PostgreSQL 17, Flyway and Docker Compose already build, test and run (SETUP-02, SETUP-03; CI is green on `main`). The no-oversell rule uses one conditional UPDATE (architecture note D1); its test needs a real database in CI (ORDER-02), which isn't set up yet. The browser pages are plain HTML, CSS and JavaScript served by the app, so they need no new build tool. | Feasible. The CI database is risk R-03. |
-| Team skills | Three members. The pipeline, the Docker setup and the health endpoint are built and reviewed, and the first two TDD cycles are merged (CATALOG-01, PR #41). Not yet done in this project: an integration test against the database, an image in a registry, a deployment. | Feasible, with the gaps as risks R-03, R-04 and R-05. |
+| Team skills | Three members. The pipeline, the Docker setup and the health endpoint are built and reviewed, and the first two TDD cycles are merged (CATALOG-01, PR #41). CI also reports coverage and pushes an image to a registry (SETUP-04). Not yet done in this project: an integration test against the database, a deployment. | Feasible, with the gaps as risks R-03, R-04 and R-05. |
 | Data | Only synthetic seed data in `R__seed_data.sql`: products from CATALOG-01, accounts from USER-01, with no password or hash in the file (the app hashes `SEED_PASSWORD` from `.env` on start, architecture note D8). No personal data is needed. | Feasible. |
-| Infrastructure | The GitHub repository, board and Actions are free and in use. The container registry (SETUP-04) and the test environment (SETUP-05) aren't chosen yet. A local or university-hosted test environment is enough (assignment section 5), so nothing costs money. | Feasible once SETUP-04 and SETUP-05 make their choices. Risk R-04. |
+| Infrastructure | The GitHub repository, board and Actions are free and in use. Images are stored in GitHub Container Registry, also free (SETUP-04). The test environment (SETUP-05) isn't chosen yet. A local or university-hosted test environment is enough (assignment section 5), so nothing costs money. | Feasible once SETUP-05 chooses the environment. Risk R-04. |
 | Time | 8 cards reached Done in the first 19 days (2026-11-24 to 2026-12-13). 23 cards are open, including UI-01 and UI-02, and 19 days are left: about 1.2 cards a day, nearly three times the rate so far. The 10-card critical path in the [dependency map](dependency-map.md) only fits if each of its cards goes from In Progress to Done in about 2 days, with no waiting between them. | At risk. See [If we run out of time](#if-we-run-out-of-time) and risk R-01. |
 | Access to external systems | None is needed: payment and delivery are simulated. The client role-player is a team member, so client sessions are easy to arrange. | Feasible. |
 
@@ -156,3 +156,4 @@ When the instructor replies, or makes another decision that affects the scope:
 | Version | Date | Card | Change |
 |---|---|---|---|
 | 1 | 2026-12-13 | SCOPE-01 | First version. Includes the decision to add minimal browser pages (UI-01, UI-02) and the three deferred features. |
+| 2 | 2026-12-16 | SETUP-04 | Feasibility: the container registry is chosen (GitHub Container Registry). No scope change. |
