@@ -138,6 +138,8 @@ SETUP-04 shows once, with a labelled controlled exercise, that the **Check line 
 6. Close the PR **without merging**. Keep the branch, so the failing revision stays available as evidence.
 7. Record both runs in the table below and in [docs/defect-log.md](defect-log.md) as an `exercise`.
 
+*Completed on 2026-12-16 in PR #48, see [D-03](defect-log.md). Since the file never reached `main`, `main` was never broken.*
+
 ## CI evidence log
 
 Record notable runs here: controlled exercises, and every genuine failure on a PR or on `main`, with its cause and fix. This is what the instructor looks at for the "failure diagnosis" part of the CI grade. Ordinary green runs don't need a row, because the **Actions** tab keeps the full run history.
@@ -153,6 +155,8 @@ If a run is about a defect or a controlled exercise, put its defect-log ID & lin
 | 2026-12-12 | [PR #41 run](https://github.com/GKB-Ninja/TechOne/actions/runs/49016270364), [saved reports](evidence/ci-reports/run-49016270364/) | 3f64504 | Failed | Genuine (TDD Red) | `returnsCatalogueAsJson` expected the product id, which `/products` didn't return yet; the expected JSON also had a dropped space | Space put back in 4596144; see [D-02](defect-log.md) |
 | 2026-12-12 | [PR #41 run](https://github.com/GKB-Ninja/TechOne/actions/runs/49016786022), [saved reports](evidence/ci-reports/run-49016786022/) | 4596144 | Failed | Genuine (TDD Red) | Same test, now failing only on the missing id | id added in 809e686; see [D-02](defect-log.md) |
 | 2026-12-12 | [PR #41 run](https://github.com/GKB-Ninja/TechOne/actions/runs/49016892671), [saved reports](evidence/ci-reports/run-49016892671/) | 809e686 | Passed | Genuine (TDD Green) | Fix for the missing id | see [D-02](defect-log.md) |
+| 2026-12-16 | [PR #48 run](https://github.com/GKB-Ninja/TechOne/actions/runs/49831964943) | baa083b | Failed | Controlled | `docs/crlf-exercise.md` committed with CRLF on purpose; **Check line endings** failed and named it, and **Build image** was skipped | File deleted in the next commit; see [D-03](defect-log.md) |
+| 2026-12-16 | [PR #48 run](https://github.com/GKB-Ninja/TechOne/actions/runs/49832663014) | 0e94610 | Passed | Controlled | Undo of the exercise | PR closed without merging; branch kept as evidence; see [D-03](defect-log.md) |
 
 ## Not in this pipeline yet
 
