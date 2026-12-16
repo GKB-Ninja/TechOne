@@ -1,0 +1,9 @@
+# SETUP-04: Git stores every text file with LF line endings, whatever the editor or
+# core.autocrlf setting on your machine. This keeps diffs to the lines that really changed.
+# CI fails if a committed file still has CRLF line endings (docs/ci.md).
+* text=auto eol=lf
+
+# Images are binary: never convert or diff them.
+*.png binary
+*.jpg binary
+*.jpeg binary

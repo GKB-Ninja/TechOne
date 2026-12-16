@@ -1,6 +1,6 @@
 # Project proposal: TechOne
 
-Card: SCOPE-01 (#26). Version 2, 2026-12-13.
+Card: SCOPE-01 (#26). Version 3, 2026-12-16.
 
 Assignment asks each team to submit a concise proposal for scope approval. When the instructor replies, we record it in [scope.md](scope.md#instructor-decisions-that-affect-the-scope) and keep a copy of the messages in `docs/evidence/instructor/`. To keep this file short, the details live in the linked documents.
 
@@ -86,11 +86,11 @@ The five highest risks from the [risk register](risks.md):
 | Web server | Java built-in HTTP server, no framework |
 | Browser pages | Plain HTML, CSS and JavaScript served by the app, no framework (planned: UI-01, UI-02) |
 | Packaging and local run | Docker and Docker Compose |
-| Continuous integration | GitHub Actions: build and test on every pull request and on `main` |
+| Continuous integration | GitHub Actions: build, test and line coverage on every pull request and on `main`; a Docker image tagged with the commit hash in GitHub Container Registry |
 | Version control and board | Git, GitHub, and a GitHub Projects Kanban board |
 | Documentation and diagrams | Markdown files in the repository; draw.io diagrams |
 
-Planned: a coverage report and a versioned image in a registry (SETUP-04), and deployment to a test environment (SETUP-05). How the tools connect: [architecture note](design/architecture-note.md#how-our-tools-connect).
+Planned: deployment to a test environment (SETUP-05). How the tools connect: [architecture note](design/architecture-note.md#how-our-tools-connect).
 
 ## Three candidate requirements
 
@@ -149,3 +149,4 @@ The topic's change challenge: a different return eligibility rule for one produc
 |---|---|---|
 | 1 | 2026-12-13 | First version (SCOPE-01) |
 | 2 | 2026-12-13 | Better clarified the "How the topic meets the proposal rules" header and the topic name |
+| 3 | 2026-12-16 | SETUP-04: coverage and the versioned image are no longer planned; the toolchain lists them |

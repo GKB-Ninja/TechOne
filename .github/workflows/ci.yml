@@ -40,6 +40,26 @@ jobs:
       - name: Build and run all tests
         run: mvn --batch-mode --no-transfer-progress verify
 
+      # SETUP-04: mvn verify also writes a JaCoCo coverage report (target/site/jacoco/).
+      # This step shows the line coverage on the run's Summary page. What is counted: docs/ci.md, "Coverage".
+      - name: Report line coverage
+        run: |
+          awk -F, 'NR > 1 { missed += $8; covered += $9 }
+            END {
+              total = missed + covered
+              pct = total ? 100 * covered / total : 0
+              printf "## Line coverage: %.1f %% (%d of %d lines)\n\n", pct, covered, total
+              printf "Target: at least 80 %%. Counted: every class except start-up wiring (`App`) and the database adapters (`Jdbc*`).\n"
+              printf "Full report: the `coverage-report-<commit>` artifact of this run (open `index.html`).\n"
+            }' target/site/jacoco/jacoco.csv | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v6
+        with:
+          name: coverage-report-${{ github.sha }}
+          path: target/site/jacoco/
+          retention-days: 90
+
       # The steps below run even if the build or a test failed (but not if the run was cancelled).
       - name: Publish test results
         if: ${{ !cancelled() }}
@@ -57,4 +77,75 @@ jobs:
           name: test-reports-${{ github.sha }}
           path: "**/target/surefire-reports/"
           if-no-files-found: warn
-          retention-days: 30
+          # SETUP-04: kept 90 days, the most GitHub allows for a public repository,
+          # so the reports of this term's runs are still there at final delivery
+          retention-days: 90
+
+      # SETUP-04: .gitattributes makes Git store text files with LF. A file committed with CRLF,
+      # or with a mix of CRLF and LF (for example with a filter turned off), fails the job, so it can't be merged.
+      # Runs even if the build failed, so a broken build doesn't hide the line-ending problem.
+      - name: Check line endings
+        if: ${{ !cancelled() }}
+        run: |
+          crlf_files=$(git ls-files --eol | awk '$1 == "i/crlf" || $1 == "i/mixed"' | cut -f2-)
+          if [ -n "$crlf_files" ]; then
+            while IFS= read -r file; do
+              echo "::error file=$file::$file is stored with CRLF (or mixed) line endings. Run: git add --renormalize \"$file\" and commit."
+            done <<< "$crlf_files"
+            exit 1
+          fi
+          echo "All committed text files use LF line endings."
+
+  # SETUP-04: packages every good build as a Docker image tagged with the commit hash.
+  # "needs" means this job only starts when Build and test succeeded: no image from a failing build or test.
+  # On a PR the image is only built, to show the Dockerfile still works. On main it is also pushed to
+  # GitHub Container Registry: ghcr.io/gkb-ninja/techone:<commit hash> (docs/ci.md, "Docker image").
+  image:
+    name: Build image
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read # read the code
+      packages: write # push the image to GitHub Container Registry
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v6
+
+      # Image names must be lowercase, and the repository is GKB-Ninja/TechOne.
+      - name: Choose the image name
+        run: |
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}" >> "$GITHUB_ENV"
+          echo "PUSH=${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}" >> "$GITHUB_ENV"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GitHub Container Registry
+        if: env.PUSH == 'true'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build the image (and push it on main)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: ${{ env.PUSH == 'true' }}
+          tags: ${{ env.IMAGE }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Show where the image is
+        run: |
+          if [ "$PUSH" = "true" ]; then
+            echo "## Docker image" >> "$GITHUB_STEP_SUMMARY"
+            echo "Pushed \`$IMAGE\`. Pull it with: \`docker pull $IMAGE\`" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## Docker image" >> "$GITHUB_STEP_SUMMARY"
+            echo "Built \`$IMAGE\` to check the Dockerfile. It is pushed only from main." >> "$GITHUB_STEP_SUMMARY"
+          fi
