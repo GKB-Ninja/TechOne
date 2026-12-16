@@ -1,0 +1,64 @@
+package com.techone.order;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+
+/**
+ * ORDER-01: an in-memory stand-in for the database. Like a real transaction, the work only
+ * changes the stock and the orders if it finishes without throwing.
+ */
+final class FakeOrderRepository implements OrderRepository {
+
+    private final Map<Long, Integer> stock = new HashMap<>();
+    private final Map<Long, BigDecimal> prices = new HashMap<>();
+    private final List<PlacedOrder> saved = new ArrayList<>();
+
+    void addProduct(long productId, String price, int availableStock) {
+        prices.put(productId, new BigDecimal(price));
+        stock.put(productId, availableStock);
+    }
+
+    int stockOf(long productId) {
+        return stock.get(productId);
+    }
+
+    List<PlacedOrder> savedOrders() {
+        return saved;
+    }
+
+    @Override
+    public <T> T inTransaction(Function<OrderTransaction, T> work) {
+        Map<Long, Integer> workingStock = new HashMap<>(stock);
+        List<PlacedOrder> workingOrders = new ArrayList<>(saved);
+        T result = work.apply(new OrderTransaction() {
+            @Override
+            public Optional<BigDecimal> reserve(long productId, int quantity) {
+                // Same condition as the UPDATE in architecture note D1: only if enough is left.
+                Integer available = workingStock.get(productId);
+                if (available == null || available < quantity) {
+                    return Optional.empty();
+                }
+                workingStock.put(productId, available - quantity);
+                return Optional.of(prices.get(productId));
+            }
+
+            @Override
+            public long save(long customerId, List<OrderLine> lines) {
+                long id = workingOrders.size() + 1;
+                workingOrders.add(new PlacedOrder(id, customerId, OrderStatus.CREATED, List.copyOf(lines)));
+                return id;
+            }
+        });
+        // Commit: only reached when the work didn't throw.
+        stock.clear();
+        stock.putAll(workingStock);
+        saved.clear();
+        saved.addAll(workingOrders);
+        return result;
+    }
+}
