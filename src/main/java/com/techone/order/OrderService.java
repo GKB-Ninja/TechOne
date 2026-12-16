@@ -22,7 +22,8 @@ public final class OrderService {
         return orders.inTransaction(transaction -> {
             List<OrderLine> placed = new ArrayList<>();
             for (RequestedLine line : lines) {
-                BigDecimal price = transaction.reserve(line.productId(), line.quantity()).orElseThrow();
+                BigDecimal price = transaction.reserve(line.productId(), line.quantity())
+                        .orElseThrow(() -> new InsufficientStockException(line.productId()));
                 placed.add(new OrderLine(line.productId(), line.quantity(), price));
             }
             long id = transaction.save(customer.id(), placed);
