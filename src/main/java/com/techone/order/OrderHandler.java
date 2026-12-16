@@ -1,17 +1,32 @@
 package com.techone.order;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import com.techone.JsonResponse;
+import com.techone.user.Role;
 import com.techone.user.Sessions;
+import com.techone.user.User;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * Answers {@code POST /orders}: a signed-in customer places an order. The request carries the
  * customer's token in the header {@code Authorization: Bearer <token>} and the products as JSON,
  * for example {@code {"lines":[{"productId":1,"quantity":3}]}}.
+ *
+ * <p>The answer is 201 with the order. Without a valid token it is 401, and for staff it is 403:
+ * only customers order (CR-4; the client decided on 2026-12-16 that staff accounts cannot order).
+ * Not enough stock gets 409 with the product's id, and a quantity below 1, an empty order or a
+ * body that isn't the expected JSON gets 400. A refused request changes nothing.
  */
 public final class OrderHandler implements HttpHandler {
+
+    private static final Gson GSON = new Gson();
+    private static final String BEARER = "Bearer ";
 
     private final OrderService orders;
     private final Sessions sessions;
@@ -24,7 +39,59 @@ public final class OrderHandler implements HttpHandler {
     @Override
     public void handle(HttpExchange exchange) throws IOException {
         try (exchange) {
-            JsonResponse.error(exchange, 501, "Not implemented yet");
+            Optional<User> user = bearerToken(exchange).flatMap(sessions::find);
+            if (user.isEmpty()) {
+                exchange.getResponseHeaders().set("WWW-Authenticate", "Bearer");
+                JsonResponse.error(exchange, 401, "Sign in first");
+                return;
+            }
+            if (user.get().role() != Role.CUSTOMER) {
+                JsonResponse.error(exchange, 403, "Only customers can order");
+                return;
+            }
+
+            Optional<OrderRequest> request = readRequest(exchange);
+            if (request.isEmpty()) {
+                JsonResponse.error(exchange, 400, "Send the products as JSON lines with productId and quantity");
+                return;
+            }
+
+            try {
+                PlacedOrder order = orders.placeOrder(user.get(), request.get().lines());
+                JsonResponse.send(exchange, 201, GSON.toJson(order));
+            } catch (InsufficientStockException e) {
+                JsonResponse.send(exchange, 409, GSON.toJson(new StockAnswer(e.getMessage(), e.productId())));
+            } catch (InvalidOrderException e) {
+                JsonResponse.error(exchange, 400, e.getMessage());
+            }
         }
+    }
+
+    private static Optional<String> bearerToken(HttpExchange exchange) {
+        String header = exchange.getRequestHeaders().getFirst("Authorization");
+        if (header == null || !header.startsWith(BEARER)) {
+            return Optional.empty();
+        }
+        return Optional.of(header.substring(BEARER.length()));
+    }
+
+    /** The JSON request, or empty when the body isn't JSON or has no lines. */
+    private static Optional<OrderRequest> readRequest(HttpExchange exchange) throws IOException {
+        String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+        try {
+            OrderRequest request = GSON.fromJson(body, OrderRequest.class);
+            if (request == null || request.lines() == null || request.lines().contains(null)) {
+                return Optional.empty();
+            }
+            return Optional.of(request);
+        } catch (JsonParseException e) {
+            return Optional.empty();
+        }
+    }
+
+    private record OrderRequest(List<RequestedLine> lines) {
+    }
+
+    private record StockAnswer(String error, long productId) {
     }
 }
