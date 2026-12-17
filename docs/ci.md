@@ -1,6 +1,6 @@
 # Continuous integration (CI)
 
-Cards: **SETUP-02 — CI pipeline: build + test on every PR**, **SETUP-04 — CI reports coverage and builds a versioned image**
+Cards: **SETUP-02 — CI pipeline: build + test on every PR**, **SETUP-04 — CI reports coverage and builds a versioned image**, **SETUP-05 — Deploy to the test environment**
 
 ## What CI does for us
 
@@ -21,6 +21,7 @@ Every time someone opens a pull request (PR), pushes new commits to a PR, or som
 | Docker image of a `main` build | GitHub Container Registry: `ghcr.io/gkb-ninja/techone:<commit hash>`, also listed under the repository's **Packages** |
 | Test reports of older evidence runs | [docs/evidence/ci-reports/](evidence/ci-reports/) (saved before their 30 days ran out) |
 | Line-ending rule | `.gitattributes` |
+| Test deploys | the **Deploy to test** job of each `main` run, and the repository's **Environments** → `test` (see [Test environment](#test-environment)) |
 
 ## When it runs
 
@@ -31,11 +32,11 @@ Every time someone opens a pull request (PR), pushes new commits to a PR, or som
 | Someone clicks **Run workflow** in the Actions tab | yes |
 | A push to a feature branch with no PR | no, open a PR (a draft PR is fine) to get CI |
 
-If you push twice quickly to the same PR, the older run is cancelled and only the newest commit is checked. Runs on `main` are never cancelled, so every merge keeps its own result.
+If you push twice quickly to the same PR, the older run is cancelled and only the newest commit is checked. Each run on `main` gets its own concurrency group, so it is never cancelled and never dropped from the queue: every merge is tested, built and deployed on its own. (With one shared group, GitHub keeps only one waiting run, so after three quick merges the middle one could be skipped.)
 
 ## What it does
 
-There are two jobs. The first is called **Build and test**. Its steps are:
+There are three jobs. The first is called **Build and test**. Its steps are:
 
 1. **Check out the code** — the exact commit being checked.
 2. **Set up Java 21** — Eclipse Temurin JDK 21. Downloaded Maven dependencies are cached between runs to make builds faster.
@@ -47,6 +48,8 @@ There are two jobs. The first is called **Build and test**. Its steps are:
 8. **Check line endings** — runs even if step 3 failed. Fails the job if a committed text file is stored with CRLF line endings, or with a mix of CRLF and LF (see [Line endings](#line-endings)).
 
 The second job, **Build image**, only starts when **Build and test** succeeded. It builds the Docker image from the `Dockerfile`, tagged with the commit hash. On a PR the image is only built, to show the Dockerfile still works. On `main` it is also pushed to the registry (see [Docker image](#docker-image)).
+
+The third job, **Deploy to test**, only runs on `main` and only starts when **Build image** succeeded. It deploys that image to the test environment and checks `/health` (see [Test environment](#test-environment)). On a PR it shows as skipped.
 
 ## Coverage
 
@@ -80,6 +83,28 @@ The tag is the full commit hash of the `main` commit it was built from, the same
 - **Pull it:** `docker pull ghcr.io/gkb-ninja/techone:<commit hash>`. If GHCR creates the package as private, this only works without logging in once the repository owner has made it public (package settings → **Change visibility**; a public package can't be made private again). Until then, log in first with `docker login ghcr.io`, using your GitHub username and a personal access token with `read:packages`. The hash is on the run's **Summary** page under "Docker image". To start it, it still needs a database and the settings in `.env`, as in the README.
 
 CI logs in to GHCR with the run's own `GITHUB_TOKEN` (permission `packages: write`), so no password is stored anywhere.
+
+## Test environment
+
+Every good build of `main` is deployed to the test environment by the **Deploy to test** job. Nobody deploys from their own machine (working agreement, "Release ready").
+
+**Where it is:** the job's own GitHub Actions runner, a fresh Linux machine with Docker. The app and a PostgreSQL 17 database run there with Docker Compose, using `docker-compose.yml` with `docker-compose.test.yml`. The second file replaces the app's build with the image from the registry, so the test environment runs exactly the image CI built and pushed for that commit. The machine only exists while the job runs: each deploy starts with an empty database, Flyway runs every migration, and the seed data is loaded.
+
+**How a deploy works:**
+
+1. **Choose the image and the test passwords:** the image is `ghcr.io/gkb-ninja/techone:<commit hash>`, the one **Build image** pushed in the same run. The database password and `SEED_PASSWORD` are new random values for every deploy, so none is stored anywhere, and they are masked in the log.
+2. **Log in to GitHub Container Registry** with the run's own `GITHUB_TOKEN` (permission `packages: read`).
+3. **Deploy the image:** `docker compose up --detach --no-build` pulls the image and starts the app and the database.
+4. **Smoke test /health:** asks `http://localhost:4567/health` every 3 seconds, for up to 2 minutes. Each try gives up after 5 seconds, so the step ends after about 2 minutes even when the app never answers. `/health` answers 200 only when the app runs and reaches its database. If it doesn't get 200, the job fails, and so does the run.
+5. **Show the logs of the app and the database:** runs whether the deploy worked or not. The log shows the containers' state and everything the app and the database wrote, including Flyway's migrations and any error. The passwords are masked, and the app never logs them.
+
+**When it doesn't deploy:** the job has `needs: image`, and **Build image** has `needs: build-and-test`. So if the build, a test, the line-ending check or the image build fails, there is nothing to deploy and the job doesn't start. PR runs skip it, because only `main` is deployed.
+
+**Deploy by hand:** Actions tab → **CI** → **Run workflow** on `main` builds, tests and deploys the latest `main` again. To make every deploy wait for a person's approval, the repository owner can add a required reviewer under Settings → Environments → `test`; the job then waits until someone approves it.
+
+**Where to see the result:** the run's **Summary** page shows "Test deploy" with the image and the `/health` answer. The repository's **Environments** → `test` lists every deploy with its run.
+
+**What it doesn't do:** the environment doesn't stay up after the job, and it starts from an empty database. So it doesn't check upgrading the data of an older release. The rollback rehearsal is part of RELEASE-01.
 
 ## Line endings
 
@@ -169,14 +194,14 @@ If a run is about a defect or a controlled exercise, put its defect-log ID & lin
 | 2026-12-17 | [PR #51 run](https://github.com/GKB-Ninja/TechOne/actions/runs/49936541595) | 7e3c714 | Failed | Genuine (TDD Red) | ORDER-01 cycle 4: the `OrderHandler` skeleton answered 501 to every `POST /orders` (6 tests) | Fixed by the Green commit 3906a88 ([run](https://github.com/GKB-Ninja/TechOne/actions/runs/49937141778)); see the [TDD log](tdd-log.md) |
 | 2026-12-17 | [PR #51 run](https://github.com/GKB-Ninja/TechOne/actions/runs/49938840650) | 135ef67 | Failed | Genuine (TDD Red) | ORDER-01 cycle 5: `GET /orders` got 400 instead of 405, and a database error got the stand-in 501 instead of 503 (2 tests) | Fixed by the Green commit adfa71a ([run](https://github.com/GKB-Ninja/TechOne/actions/runs/49939236779)); see the [TDD log](tdd-log.md) |
 | 2026-12-17 | [PR #51 run](https://github.com/GKB-Ninja/TechOne/actions/runs/50135011404) | 3176261 | Failed | Genuine (TDD Red) | ORDER-01 cycle 6 (review of PR #51): the lines were reserved in the order the customer sent them, not in productId order (1 test) | Fixed by the Green commit 2422dc3 ([run](https://github.com/GKB-Ninja/TechOne/actions/runs/50135644926)); see the [TDD log](tdd-log.md) |
+| 2026-12-17 | [PR #52 run](https://github.com/GKB-Ninja/TechOne/actions/runs/50147043362) | f7b43bd | Failed | Genuine (TDD Red) | SETUP-05 (review of PR #52): a database error during `POST /sign-in` got the stand-in 501 instead of 503, and no warning was logged (1 test) | Fixed by the Green commit a4e49d6 ([run](https://github.com/GKB-Ninja/TechOne/actions/runs/50149071636)); see the [TDD log](tdd-log.md) and [D-04](defect-log.md) |
 
 ## Not in this pipeline yet
 
-SETUP-02 added build and test, and SETUP-04 added the coverage report, the Docker image and the line-ending check. The assignment (sections 7 and 8) also expects the items below. Each item has its own card (per KANBAN-03):
+SETUP-02 added build and test, SETUP-04 added the coverage report, the Docker image and the line-ending check, and SETUP-05 added the test deploy. The assignment (sections 7 and 8) also expects the items below. Each item has its own card (per KANBAN-03):
 
 | What | Card |
 |---|---|
-| deploying a successful build from `main` to a test environment, with a `/health` smoke test, stopped automatically if build or tests fail | SETUP-05 |
 | a database for integration tests in CI | ORDER-02 |
 | release tags linked to completed work and CI runs, and a rollback rehearsal | RELEASE-01 |
 | a fault-injection check: a deliberate fault in a business rule, caught by a test (in CI or in a separate working copy) | TEST-02 |

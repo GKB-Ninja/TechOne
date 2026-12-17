@@ -8,15 +8,18 @@ import com.techone.JsonResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
+import java.util.logging.Logger;
 
 /**
  * Answers {@code POST /sign-in}. The request body is JSON with the email and password. When they
  * are right, the answer is 200 with a session token and the user's role; the token goes in the
  * header {@code Authorization: Bearer <token>} of later requests. A wrong email or password gets
- * 401, and a body that isn't the expected JSON gets 400.
+ * 401, and a body that isn't the expected JSON gets 400. When the database can't be reached the
+ * answer is 503, and a warning is logged without the email or password.
  */
 public final class SignInHandler implements HttpHandler {
 
+    private static final Logger LOG = Logger.getLogger(SignInHandler.class.getName());
     private static final Gson GSON = new Gson();
 
     private final SignInService signIn;
@@ -36,7 +39,14 @@ public final class SignInHandler implements HttpHandler {
                 return;
             }
 
-            Optional<User> user = signIn.signIn(request.get().email(), request.get().password());
+            Optional<User> user;
+            try {
+                user = signIn.signIn(request.get().email(), request.get().password());
+            } catch (RuntimeException e) {
+                LOG.warning("Sign-in failed: " + e.getMessage());
+                JsonResponse.error(exchange, 503, "Sign-in is not available right now");
+                return;
+            }
             if (user.isEmpty()) {
                 JsonResponse.error(exchange, 401, "Wrong email or password");
                 return;

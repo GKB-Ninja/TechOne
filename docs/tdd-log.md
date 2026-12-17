@@ -30,6 +30,26 @@ The Red failure has to come from the missing behaviour, not from the environment
 - Refactor: <commit link, or "none needed because …">
 -->
 
+## SETUP-05 POST /sign-in answers 503 and logs a warning when the database is down
+
+- Who: Beytullah Arslan. Test and code drafted by AI (Claude), checked by Beytullah; Beytullah made each commit and push.
+- Requirement / card: SETUP-05 (#35), "errors are logged with enough detail to diagnose them, without passwords or personal data". Gökhan Koray's review of PR #52 found that a database error during `/sign-in` closed the connection with no answer and logged nothing. `/products` and `/orders` already answer 503 and log a warning.
+- Test: `SignInHandlerTest.databaseDownGets503AndIsLogged`. The account lookup throws as the database would, and the test checks the 503, one warning, and that the warning has neither the email nor the password in it.
+- Red: [f7b43bd](https://github.com/GKB-Ninja/TechOne/commit/f7b43bd0030ea064fdbad7b1b41d0957804c705e), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/50147043362)
+  ```
+  [ERROR]   SignInHandlerTest.databaseDownGets503AndIsLogged:129 expected: <503> but was: <501>
+  [ERROR] Tests run: 32, Failures: 1, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 31 tests passed. The Red commit made a database error answer 501, so the test failed on its status code instead of on a closed connection.
+- Green: [a4e49d6](https://github.com/GKB-Ninja/TechOne/commit/a4e49d6daa7b11694d79ff4c0c1c7849bd7f3df1), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/50149071636)
+  ```
+  [INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.user.SignInHandlerTest
+  [INFO] Tests run: 32, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: none needed because the Green change is a log line and a status code in the catch the Red added, the same shape as `CatalogHandler` and `OrderHandler`.
+
 ## ORDER-01 lines are reserved in productId order, so two orders can't lock each other
 
 - Who: Kerem Özakça. Test and code drafted by AI (Claude), checked by Kerem; Kerem made each commit and push.

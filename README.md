@@ -111,7 +111,7 @@ Every schema change is a new migration file, `V2__...sql`, `V3__...sql` and so o
 
 ## Continuous integration
 
-Every pull request is built and tested automatically. A pull request can only be merged into `main` when the **Build and test** check is green and another team member has approved it. How the pipeline works and how to read a failed run are described in [docs/ci.md](docs/ci.md).
+Every pull request is built and tested automatically. A pull request can only be merged into `main` when the **Build and test** check is green and another team member has approved it. After a merge, CI also pushes the Docker image of `main` to GitHub Container Registry and deploys it to the test environment, where a smoke test checks `/health`. How the pipeline works and how to read a failed run are described in [docs/ci.md](docs/ci.md).
 
 ## Project documents
 

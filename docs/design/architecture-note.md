@@ -1,6 +1,6 @@
 # DESIGN-01 Architecture note
 
-Card: DESIGN-01. Status: v5, for team review.
+Card: DESIGN-01. Status: v6, for team review.
 
 ## Diagrams and cards
 
@@ -101,17 +101,17 @@ Trade-off: a staff member who wants to buy needs a separate customer account wit
 |---|---|---|
 | Git and GitHub | Source code, branches named after card IDs, pull requests, reviews | Every PR and every push to `main` starts GitHub Actions. `Closes #N` in a merged PR closes the card |
 | GitHub Projects board | Cards, columns, WIP limits, start and done dates | Each card is a GitHub issue; PRs link to their card |
-| GitHub Actions | CI: build and test on every PR and on `main`, line coverage, Docker image | Runs `mvn verify`; the `main` ruleset blocks a merge until **Build and test** is green. After a green build of `main` it pushes the image to GitHub Container Registry, tagged with the commit hash (SETUP-04) |
+| GitHub Actions | CI: build and test on every PR and on `main`, line coverage, Docker image | Runs `mvn verify`; the `main` ruleset blocks a merge until **Build and test** is green. After a green build of `main` it pushes the image to GitHub Container Registry, tagged with the commit hash (SETUP-04), then deploys that image to the test environment and checks `/health` (SETUP-05) |
 | Maven 3.9 | Build, dependencies, test runs, packaging | Runs JUnit 5 through Surefire; builds the jar that the Docker image runs |
 | JUnit 5 | Unit tests, later integration tests | Run by Maven locally and in CI; CI publishes the reports |
 | Java 21 (built-in `HttpServer`) | The application | Talks to PostgreSQL through JDBC; runs Flyway on start |
 | Flyway | Database schema changes | Applies `src/main/resources/db/migration` to PostgreSQL when the app starts |
 | PostgreSQL 17 | Store data | Runs as the `db` container in Docker Compose |
-| Docker and Docker Compose | Local run of the app and the database; the image CI builds | The Dockerfile builds the app with Maven; settings come from `.env` |
+| Docker and Docker Compose | Local run of the app and the database; the image CI builds; the test environment | The Dockerfile builds the app with Maven; settings come from `.env` |
 | draw.io | These diagrams | Source in `docs/design/DESIGN-01-diagrams.drawio`, exported to the PNG files |
 | JaCoCo | Line coverage of the business logic | Runs inside `mvn verify`; CI shows the number on each run's Summary page (SETUP-04, `docs/ci.md`) |
 
-Planned: a deploy to the test environment (SETUP-05).
+The test environment is the GitHub Actions runner of the **Deploy to test** job: Docker Compose runs the image from the registry with a fresh database (`docker-compose.test.yml`, SETUP-05, `docs/ci.md`).
 
 ## Open questions
 
@@ -137,3 +137,4 @@ Each answer must come from the client or the instructor. The simulated client co
 | v3 | 2026-12-15 | D6 to D8 from USER-01: Gson, in-memory sessions and the staff-only wrapper, seed account passwords; USER-01's class names and `User` without `name`, until the diagrams are updated |
 | v4 | 2026-12-16 | REQUIREMENTS-01: Q1–Q8 confirmed by the simulated client. Q1's assumption reworded to match A-01 in the client log and RETURN-01's dates; the rule is the same. |
 | v5 | 2026-12-17 | ORDER-01: how `JdbcOrderRepository` and `OrderService` do D1, with the lines reserved in productId order; `Sessions.signedInUser` in D7; D9, role rules in `Access` and the client's decision that only customers order; ORDER-01's class names until the diagrams are updated |
+| v6 | 2026-12-17 | SETUP-05: the tools table adds the deploy to the test environment; the test environment is the runner of the **Deploy to test** job |

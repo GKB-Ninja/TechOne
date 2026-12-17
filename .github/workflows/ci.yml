@@ -14,9 +14,10 @@ permissions:
   checks: write # let the test-report step add a "Test results" check with details
 
 # If you push again to the same PR, cancel the older run that is still going.
-# Runs on main are never cancelled: every merge keeps its own result (Definition of Done: "CI green on main").
+# Every run on main gets its own group (its run id), so no main run is cancelled or dropped from
+# the queue: every merge is tested, built and deployed (Definition of Done: "CI green on main").
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -149,3 +150,80 @@ jobs:
             echo "## Docker image" >> "$GITHUB_STEP_SUMMARY"
             echo "Built \`$IMAGE\` to check the Dockerfile. It is pushed only from main." >> "$GITHUB_STEP_SUMMARY"
           fi
+
+  # SETUP-05: deploys the image from main to the test environment and checks that it answers.
+  # "needs" means this job only starts when Build image succeeded, and that job only starts when
+  # Build and test succeeded: a failed build, test or image never gets deployed.
+  # Only main is deployed, so a PR run shows this job as skipped.
+  # The test environment is this job's own runner: a fresh machine with Docker for every deploy,
+  # where the app and its database run with Docker Compose (docs/ci.md, "Test environment").
+  deploy-test:
+    name: Deploy to test
+    needs: image
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: test # GitHub lists every deploy under the repository's Environments
+    permissions:
+      contents: read # read docker-compose.yml and docker-compose.test.yml
+      packages: read # pull the image from GitHub Container Registry
+    env:
+      COMPOSE_PROJECT_NAME: techone-test
+      COMPOSE_FILE: docker-compose.yml:docker-compose.test.yml
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v6
+
+      # Fresh passwords for every deploy, so none is stored anywhere. add-mask hides them in the log.
+      - name: Choose the image and the test passwords
+        run: |
+          echo "APP_IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}" >> "$GITHUB_ENV"
+          db_password=$(openssl rand -hex 16)
+          seed_password=$(openssl rand -hex 16)
+          echo "::add-mask::$db_password"
+          echo "::add-mask::$seed_password"
+          echo "DB_PASSWORD=$db_password" >> "$GITHUB_ENV"
+          echo "SEED_PASSWORD=$seed_password" >> "$GITHUB_ENV"
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Deploy the image
+        run: |
+          echo "Deploying $APP_IMAGE"
+          docker compose up --detach --no-build
+
+      # Smoke test: /health answers 200 only when the app runs and reaches its database.
+      # The app needs a few seconds to start and run the migrations, so it is asked every 3 seconds, for up to 2 minutes.
+      # Each try gives up after 5 seconds, so the step ends after about 2 minutes even when the app never answers.
+      - name: Smoke test /health
+        run: |
+          attempt=0
+          while [ "$SECONDS" -lt 120 ]; do
+            attempt=$((attempt + 1))
+            status=$(curl --silent --max-time 5 --output health.json --write-out '%{http_code}' http://localhost:4567/health || true)
+            if [ "$status" = "200" ]; then
+              echo "/health answered 200 after $attempt attempt(s): $(cat health.json)"
+              {
+                echo "## Test deploy"
+                echo "Deployed \`$APP_IMAGE\`. \`/health\` answered 200: \`$(cat health.json)\`"
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::/health did not answer 200 within 2 minutes (last answer: ${status:-none}). The logs are in the next step."
+          exit 1
+
+      # Runs whether the deploy worked or not, so a failed deploy can be diagnosed from the run's log.
+      # The passwords are masked above, and the app never logs them.
+      - name: Show the logs of the app and the database
+        if: ${{ !cancelled() }}
+        run: |
+          docker compose ps --all
+          docker compose logs --no-color --timestamps

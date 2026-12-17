@@ -1,0 +1,9 @@
+# SETUP-05: the test environment. CI uses this file together with docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.test.yml up --detach --no-build
+# Instead of building the app, it runs the image CI built from main and pushed to
+# GitHub Container Registry. APP_IMAGE names that image (docs/ci.md, "Test environment").
+
+services:
+  app:
+    image: ${APP_IMAGE:?Set APP_IMAGE to the image to deploy, for example ghcr.io/gkb-ninja/techone:<commit hash>}
+    pull_policy: always
