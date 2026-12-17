@@ -3,6 +3,7 @@ package com.techone.order;
 import com.techone.user.User;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /** ORDER-01: places a customer's order, taking the stock it needs. */
@@ -18,6 +19,10 @@ public final class OrderService {
      * Places an order for the customer and returns it. In one transaction, each line takes its
      * quantity out of the product's stock, then the order is saved with status Created.
      *
+     * <p>The lines are reserved in productId order. In the database a reserved product stays locked
+     * until the transaction ends, so two orders for the same products lock them in the same order
+     * and can't wait for each other.
+     *
      * @throws InvalidOrderException if the order has no lines or a quantity is 0 or less
      * @throws InsufficientStockException if a product doesn't have enough stock
      */
@@ -25,7 +30,10 @@ public final class OrderService {
         requireValid(lines);
         return orders.inTransaction(transaction -> {
             List<OrderLine> placed = new ArrayList<>();
-            for (RequestedLine line : lines) {
+            List<RequestedLine> byProduct = lines.stream()
+                    .sorted(Comparator.comparingLong(RequestedLine::productId))
+                    .toList();
+            for (RequestedLine line : byProduct) {
                 BigDecimal price = transaction.reserve(line.productId(), line.quantity())
                         .orElseThrow(() -> new InsufficientStockException(line.productId()));
                 placed.add(new OrderLine(line.productId(), line.quantity(), price));
