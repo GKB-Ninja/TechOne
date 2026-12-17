@@ -16,6 +16,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.function.Function;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -58,7 +59,12 @@ class OrderHandlerTest {
 
     /** Posts this body with this token, or with no token when it is null, and returns the response. */
     private HttpResponse<String> postOrder(String token, String body) throws Exception {
-        HttpRequest.Builder request = HttpRequest.newBuilder(url)
+        return postOrder(url, token, body);
+    }
+
+    /** Posts this body to this address with this token, or with no token when it is null. */
+    private HttpResponse<String> postOrder(URI address, String token, String body) throws Exception {
+        HttpRequest.Builder request = HttpRequest.newBuilder(address)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body));
         if (token != null) {
@@ -150,5 +156,42 @@ class OrderHandlerTest {
 
         assertEquals(400, response.statusCode());
         assertNothingChanged();
+    }
+
+    @Test
+    @DisplayName("ORDER-01: GET /orders gets 405, says POST is allowed, and nothing changes")
+    void getGets405() throws Exception {
+        String token = sessions.start(customer);
+        HttpRequest request = HttpRequest.newBuilder(url)
+                .header("Authorization", "Bearer " + token)
+                .GET()
+                .build();
+
+        HttpResponse<String> response =
+                HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+
+        assertEquals(405, response.statusCode());
+        assertEquals("POST", response.headers().firstValue("Allow").orElse(""));
+        assertNothingChanged();
+    }
+
+    @Test
+    @DisplayName("ORDER-01: when the database can't be reached, the customer gets 503")
+    void databaseDownGets503() throws Exception {
+        OrderRepository databaseDown = new OrderRepository() {
+            @Override
+            public <T> T inTransaction(Function<OrderTransaction, T> work) {
+                throw new IllegalStateException("Could not place the order: connection refused");
+            }
+        };
+        server.createContext("/orders-database-down",
+                new OrderHandler(new OrderService(databaseDown), sessions));
+        URI address = url.resolve("/orders-database-down");
+        String token = sessions.start(customer);
+
+        HttpResponse<String> response =
+                postOrder(address, token, "{\"lines\":[{\"productId\":1,\"quantity\":1}]}");
+
+        assertEquals(503, response.statusCode());
     }
 }

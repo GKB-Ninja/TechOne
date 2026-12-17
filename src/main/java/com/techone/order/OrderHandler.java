@@ -62,6 +62,8 @@ public final class OrderHandler implements HttpHandler {
                 JsonResponse.send(exchange, 409, GSON.toJson(new StockAnswer(e.getMessage(), e.productId())));
             } catch (InvalidOrderException e) {
                 JsonResponse.error(exchange, 400, e.getMessage());
+            } catch (RuntimeException e) {
+                JsonResponse.error(exchange, 501, "Not implemented yet");
             }
         }
     }
