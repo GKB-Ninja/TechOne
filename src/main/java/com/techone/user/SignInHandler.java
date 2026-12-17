@@ -36,7 +36,13 @@ public final class SignInHandler implements HttpHandler {
                 return;
             }
 
-            Optional<User> user = signIn.signIn(request.get().email(), request.get().password());
+            Optional<User> user;
+            try {
+                user = signIn.signIn(request.get().email(), request.get().password());
+            } catch (RuntimeException e) {
+                JsonResponse.error(exchange, 501, "Not implemented yet");
+                return;
+            }
             if (user.isEmpty()) {
                 JsonResponse.error(exchange, 401, "Wrong email or password");
                 return;
