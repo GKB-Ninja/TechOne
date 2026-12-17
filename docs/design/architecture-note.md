@@ -1,6 +1,6 @@
 # DESIGN-01 Architecture note
 
-Card: DESIGN-01. Status: v5, for team review.
+Card: DESIGN-01. Status: v6, for team review.
 
 ## Diagrams and cards
 
