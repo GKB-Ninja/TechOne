@@ -17,6 +17,7 @@ final class FakeOrderRepository implements OrderRepository {
     private final Map<Long, Integer> stock = new HashMap<>();
     private final Map<Long, BigDecimal> prices = new HashMap<>();
     private final List<PlacedOrder> saved = new ArrayList<>();
+    private final List<Long> reserved = new ArrayList<>();
 
     void addProduct(long productId, String price, int availableStock) {
         prices.put(productId, new BigDecimal(price));
@@ -31,6 +32,11 @@ final class FakeOrderRepository implements OrderRepository {
         return saved;
     }
 
+    /** The product ids in the order they were reserved, including reservations that were rolled back. */
+    List<Long> reservationOrder() {
+        return reserved;
+    }
+
     @Override
     public <T> T inTransaction(Function<OrderTransaction, T> work) {
         Map<Long, Integer> workingStock = new HashMap<>(stock);
@@ -38,6 +44,7 @@ final class FakeOrderRepository implements OrderRepository {
         T result = work.apply(new OrderTransaction() {
             @Override
             public Optional<BigDecimal> reserve(long productId, int quantity) {
+                reserved.add(productId);
                 // Same condition as the UPDATE in architecture note D1: only if enough is left.
                 Integer available = workingStock.get(productId);
                 if (available == null || available < quantity) {

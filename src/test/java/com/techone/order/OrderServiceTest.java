@@ -71,6 +71,19 @@ class OrderServiceTest {
     }
 
     @Test
+    @DisplayName("ORDER-01: lines are reserved in productId order, so two orders for the same products can't lock each other")
+    void linesAreReservedInProductIdOrder() {
+        // In PostgreSQL each reserved product stays locked until the order's transaction ends. If one
+        // order locks A then B and another locks B then A, they wait for each other. In the same order
+        // for every order, the second one only waits for the first.
+        orders.placeOrder(customer, List.of(
+                new RequestedLine(PRODUCT_B, 1),
+                new RequestedLine(PRODUCT_A, 2)));
+
+        assertEquals(List.of(PRODUCT_A, PRODUCT_B), repository.reservationOrder());
+    }
+
+    @Test
     @DisplayName("ORDER-01: ordering 6 of a product with stock 5 is rejected, no order is created and stock stays 5")
     void ordering6Of5IsRejected() {
         InsufficientStockException refused = assertThrows(InsufficientStockException.class,
