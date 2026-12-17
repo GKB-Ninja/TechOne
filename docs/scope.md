@@ -1,6 +1,6 @@
 # Scope
 
-Card: SCOPE-01 (#26). Version 2, 2026-12-16.
+Card: SCOPE-01 (#26). Version 4, 2026-12-16.
 
 This file says what TechOne does, what it leaves out, and whether it fits in the project's six weeks. Related documents: the [proposal](proposal.md), the [risk register](risks.md) and the [architecture note](design/architecture-note.md). The scope only changes through the board (see [Changing the scope](#changing-the-scope)).
 
@@ -8,7 +8,7 @@ Source: assignment section 13, topic "Online Technology Store" (the guide number
 
 ## Problem
 
-The client is a small technology retailer. It is simulated: no real company is behind it (assignment section 2). Kerem Özakça, a team member, plays its owner. REQUIREMENTS-01 (#4) will describe the client in `docs/client.md`.
+The client is a small technology retailer. It is simulated: no real company is behind it (assignment section 2). Kerem Özakça, a team member, plays its owner. The client, its goals and the stakeholders are described in [client.md](client.md) (REQUIREMENTS-01 #4).
 
 The retailer wants to sell a small range of technology products online. Three things go wrong if this is done carelessly:
 
@@ -56,7 +56,7 @@ Outside TechOne:
 | Database | PostgreSQL 17 | all stored data through JDBC; schema changes through Flyway migrations | the `db` service in Docker Compose | SETUP-03 |
 | `/health` | Docker, the CI smoke test, whoever runs the app | 200 `{"status":"UP"}`, or 503 when the database can't be reached | needs no sign-in; the smoke test calls it after each deploy | SETUP-03, SETUP-05 |
 
-Qn is an open question in the architecture note. REQUIREMENTS-01 logs it as assumption A-0n in `docs/client-log.md` (A-01 = Q1 … A-08 = Q8).
+Qn is a question in the architecture note. It is assumption A-0n in the [client log](client-log.md#assumptions) (A-01 = Q1 … A-08 = Q8). The simulated client confirmed all eight in session 1.
 
 ## MVP
 
@@ -70,9 +70,9 @@ The MVP is one workflow, from order to restock:
 |---|---|---|---|
 | 1 | Product catalogue | each product shows its name, category, price and available stock; a product with no stock shows as out of stock | CATALOG-01 |
 | 2 | Inventory | only staff set stock; stock is zero or a positive whole number; an invalid value changes nothing | INVENTORY-01 |
-| 3 | Orders within stock | an order never takes more than the available stock, also when two orders arrive at once; payment and delivery are simulated; order status steps can't be skipped or reversed | ORDER-01, ORDER-02, ORDER-03 |
-| 4 | Return requests | only for the customer's own delivered order, within 14 days of delivery (Q1), and not while another request for the same item is Requested or Approved, or after it was Rejected (Q2) | RETURN-01, changed by RETURN-06 |
-| 5 | Return approval and restock | only staff decide; a rejection needs a reason the customer can see; an item in good condition goes back into stock once, a damaged one closes the return | RETURN-03, RETURN-04 |
+| 3 | Orders within stock | one order can contain several products, and if one is short the whole order is rejected; an order never takes more than the available stock, also when two orders arrive at once; payment and delivery are simulated; order status steps can't be skipped or reversed | ORDER-01, ORDER-02, ORDER-03 |
+| 4 | Return requests | only for the customer's own delivered order, up to and including day 14 (Q1), and only one request per item, whatever happened to the first one (Q2, architecture note D5; A-12, still open) | RETURN-01, changed by RETURN-06 |
+| 5 | Return approval and restock | only staff decide; a rejection needs a reason the customer can see; an item in good condition goes back into stock once; a damaged one, or one that never arrives, closes the return and the stock stays the same | RETURN-03, RETURN-04 |
 | 6 | Return status tracking | only the transitions in the state diagram; every change saved with its time and user; customers see their own returns, staff see the ones waiting for a decision | RETURN-05 |
 
 Six capabilities is the top of the 4–6 range in assignment section 2.
@@ -84,7 +84,7 @@ Supporting work that the capabilities need, not counted as capabilities of its o
 
 The requirement change is part of the plan: RETURN-06 gives one product category its own return rule. This is the topic's change challenge. On 2026-12-09 the instructor said no other change challenge will be given (see [Instructor decisions](#instructor-decisions-that-affect-the-scope)).
 
-Until the client answers them, the MVP uses the v1 assumptions for Q1–Q8 in the architecture note: returns allowed for 14 full days after delivery, no new request after a rejection, every staff account may decide and restock, payment always succeeds, a return covers the whole order line, the simulated delivery service marks orders Delivered, visitors may browse without signing in, and staff decide an item's condition when they restock it.
+The MVP uses the v1 assumptions for Q1–Q8 in the architecture note, which the simulated client confirmed in session 1 ([client log](client-log.md#assumptions)): returns allowed up to and including day 14 (the delivery day is day 0), no new request after a rejection, every staff account may decide and restock, payment always succeeds, a return covers the whole order line, the simulated delivery service marks orders Delivered, visitors may browse without signing in, and staff decide an item's condition when they restock it.
 
 ## Deferred features
 
@@ -154,7 +154,11 @@ When the instructor replies, or makes another decision that affects the scope:
 
 ### Change history
 
+*Dates are when a change was written, as in the [working agreement](working-agreement.md#changes-to-this-agreement).*
+
 | Version | Date | Card | Change |
 |---|---|---|---|
 | 1 | 2026-12-13 | SCOPE-01 | First version. Includes the decision to add minimal browser pages (UI-01, UI-02) and the three deferred features. |
-| 2 | 2026-12-16 | SETUP-04 | Feasibility: the container registry is chosen (GitHub Container Registry). No scope change. |
+| 2 | 2026-12-15 | USER-01 | Feasibility, Data row: the seed file holds the accounts without a password or hash, because the app hashes `SEED_PASSWORD` on start (PR #46). |
+| 3 | 2026-12-16 | SETUP-04 | Feasibility: the container registry is chosen (GitHub Container Registry). No scope change. |
+| 4 | 2026-12-16 | REQUIREMENTS-01 | Return window clarified as up to and including day 14 (the delivery day is day 0). Return rule added: an item that never arrives closes the return and the stock stays the same. Orders: one order can contain several products, all or nothing (A-10). Return requests: one per item, whatever happened to the first one, as architecture note D5 already says. Q1–Q8 marked as confirmed by the simulated client in session 1. Added links to client.md and the client log. Added USER-01's missing row as version 2, so SETUP-04's row moved from 2 to 3. |

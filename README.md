@@ -117,6 +117,8 @@ Every pull request is built and tested automatically. A pull request can only be
 
 - [Proposal](docs/proposal.md): team, method, client, MVP, stack, candidate requirements, how we get feedback, for scope approval
 - [Scope](docs/scope.md): problem, system boundary, interfaces, MVP, deferred and out-of-scope features, feasibility, instructor decisions
+- [Client and stakeholders](docs/client.md): the simulated client, its goals, operating context, and who decides what
+- [Client log](docs/client-log.md): client sessions with questions, findings and decisions, and the numbered assumptions we use until the client answers
 - [Risk register](docs/risks.md): risks with owner, likelihood, impact and mitigation, reviewed at every weekly check
 - [Working agreement](docs/working-agreement.md): board rules, card format, WIP limits, Definition of Done, release readiness
 - [Dependency map](docs/dependency-map.md): which cards block which
