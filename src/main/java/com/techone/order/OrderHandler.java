@@ -26,7 +26,6 @@ import java.util.Optional;
 public final class OrderHandler implements HttpHandler {
 
     private static final Gson GSON = new Gson();
-    private static final String BEARER = "Bearer ";
 
     private final OrderService orders;
     private final Sessions sessions;
@@ -39,7 +38,7 @@ public final class OrderHandler implements HttpHandler {
     @Override
     public void handle(HttpExchange exchange) throws IOException {
         try (exchange) {
-            Optional<User> user = bearerToken(exchange).flatMap(sessions::find);
+            Optional<User> user = sessions.signedInUser(exchange);
             if (user.isEmpty()) {
                 exchange.getResponseHeaders().set("WWW-Authenticate", "Bearer");
                 JsonResponse.error(exchange, 401, "Sign in first");
@@ -65,14 +64,6 @@ public final class OrderHandler implements HttpHandler {
                 JsonResponse.error(exchange, 400, e.getMessage());
             }
         }
-    }
-
-    private static Optional<String> bearerToken(HttpExchange exchange) {
-        String header = exchange.getRequestHeaders().getFirst("Authorization");
-        if (header == null || !header.startsWith(BEARER)) {
-            return Optional.empty();
-        }
-        return Optional.of(header.substring(BEARER.length()));
     }
 
     /** The JSON request, or empty when the body isn't JSON or has no lines. */
