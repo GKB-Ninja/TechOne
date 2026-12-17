@@ -32,7 +32,7 @@ Every time someone opens a pull request (PR), pushes new commits to a PR, or som
 | Someone clicks **Run workflow** in the Actions tab | yes |
 | A push to a feature branch with no PR | no, open a PR (a draft PR is fine) to get CI |
 
-If you push twice quickly to the same PR, the older run is cancelled and only the newest commit is checked. Runs on `main` are never cancelled, so every merge keeps its own result.
+If you push twice quickly to the same PR, the older run is cancelled and only the newest commit is checked. Each run on `main` gets its own concurrency group, so it is never cancelled and never dropped from the queue: every merge is tested, built and deployed on its own. (With one shared group, GitHub keeps only one waiting run, so after three quick merges the middle one could be skipped.)
 
 ## What it does
 
@@ -95,7 +95,7 @@ Every good build of `main` is deployed to the test environment by the **Deploy t
 1. **Choose the image and the test passwords:** the image is `ghcr.io/gkb-ninja/techone:<commit hash>`, the one **Build image** pushed in the same run. The database password and `SEED_PASSWORD` are new random values for every deploy, so none is stored anywhere, and they are masked in the log.
 2. **Log in to GitHub Container Registry** with the run's own `GITHUB_TOKEN` (permission `packages: read`).
 3. **Deploy the image:** `docker compose up --detach --no-build` pulls the image and starts the app and the database.
-4. **Smoke test /health:** asks `http://localhost:4567/health` every 3 seconds, for up to 2 minutes. `/health` answers 200 only when the app runs and reaches its database. If it doesn't get 200, the job fails, and so does the run.
+4. **Smoke test /health:** asks `http://localhost:4567/health` every 3 seconds, for up to 2 minutes. Each try gives up after 5 seconds, so the step ends after about 2 minutes even when the app never answers. `/health` answers 200 only when the app runs and reaches its database. If it doesn't get 200, the job fails, and so does the run.
 5. **Show the logs of the app and the database:** runs whether the deploy worked or not. The log shows the containers' state and everything the app and the database wrote, including Flyway's migrations and any error. The passwords are masked, and the app never logs them.
 
 **When it doesn't deploy:** the job has `needs: image`, and **Build image** has `needs: build-and-test`. So if the build, a test, the line-ending check or the image build fails, there is nothing to deploy and the job doesn't start. PR runs skip it, because only `main` is deployed.
@@ -182,6 +182,7 @@ If a run is about a defect or a controlled exercise, put its defect-log ID & lin
 | 2026-12-12 | [PR #41 run](https://github.com/GKB-Ninja/TechOne/actions/runs/49016892671), [saved reports](evidence/ci-reports/run-49016892671/) | 809e686 | Passed | Genuine (TDD Green) | Fix for the missing id | see [D-02](defect-log.md) |
 | 2026-12-16 | [PR #48 run](https://github.com/GKB-Ninja/TechOne/actions/runs/49831964943) | baa083b | Failed | Controlled | `docs/crlf-exercise.md` committed with CRLF on purpose; **Check line endings** failed and named it, and **Build image** was skipped | File deleted in the next commit; see [D-03](defect-log.md) |
 | 2026-12-16 | [PR #48 run](https://github.com/GKB-Ninja/TechOne/actions/runs/49832663014) | 0e94610 | Passed | Controlled | Undo of the exercise | PR closed without merging; branch kept as evidence; see [D-03](defect-log.md) |
+| 2026-12-17 | [PR #52 run](https://github.com/GKB-Ninja/TechOne/actions/runs/50147043362) | f7b43bd | Failed | Genuine (TDD Red) | SETUP-05 (review of PR #52): a database error during `POST /sign-in` got the stand-in 501 instead of 503, and no warning was logged (1 test) | Fixed by the Green commit a4e49d6 ([run](https://github.com/GKB-Ninja/TechOne/actions/runs/50149071636)); see the [TDD log](tdd-log.md) |
 
 ## Not in this pipeline yet
 

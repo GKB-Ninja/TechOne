@@ -129,3 +129,4 @@ Each answer must come from the client or the instructor. The simulated client co
 | v2 | 2026-12-08 | Light background (PR #29 review); names aligned with the cards after KANBAN-03: RETURN-02 removed, order states Created → Paid → Shipped → Delivered, return status history, "View my orders" and "View returns waiting for a decision" use cases; tools table; trade-offs for D3 and D5 |
 | v3 | 2026-12-15 | D6 to D8 from USER-01: Gson, in-memory sessions and the staff-only wrapper, seed account passwords; USER-01's class names and `User` without `name`, until the diagrams are updated |
 | v4 | 2026-12-16 | REQUIREMENTS-01: Q1–Q8 confirmed by the simulated client. Q1's assumption reworded to match A-01 in the client log and RETURN-01's dates; the rule is the same. |
+| v5 | 2026-12-17 | SETUP-05: the tools table adds the deploy to the test environment; the test environment is the runner of the **Deploy to test** job |

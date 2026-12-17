@@ -14,9 +14,10 @@ permissions:
   checks: write # let the test-report step add a "Test results" check with details
 
 # If you push again to the same PR, cancel the older run that is still going.
-# Runs on main are never cancelled: every merge keeps its own result (Definition of Done: "CI green on main").
+# Every run on main gets its own group (its run id), so no main run is cancelled or dropped from
+# the queue: every merge is tested, built and deployed (Definition of Done: "CI green on main").
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -199,10 +200,13 @@ jobs:
 
       # Smoke test: /health answers 200 only when the app runs and reaches its database.
       # The app needs a few seconds to start and run the migrations, so it is asked every 3 seconds, for up to 2 minutes.
+      # Each try gives up after 5 seconds, so the step ends after about 2 minutes even when the app never answers.
       - name: Smoke test /health
         run: |
-          for attempt in $(seq 1 40); do
-            status=$(curl --silent --output health.json --write-out '%{http_code}' http://localhost:4567/health || true)
+          attempt=0
+          while [ "$SECONDS" -lt 120 ]; do
+            attempt=$((attempt + 1))
+            status=$(curl --silent --max-time 5 --output health.json --write-out '%{http_code}' http://localhost:4567/health || true)
             if [ "$status" = "200" ]; then
               echo "/health answered 200 after $attempt attempt(s): $(cat health.json)"
               {
