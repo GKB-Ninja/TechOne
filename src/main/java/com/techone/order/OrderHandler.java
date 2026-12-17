@@ -5,7 +5,8 @@ import com.google.gson.JsonParseException;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import com.techone.JsonResponse;
-import com.techone.user.Role;
+import com.techone.user.Access;
+import com.techone.user.AccessDeniedException;
 import com.techone.user.Sessions;
 import com.techone.user.User;
 import java.io.IOException;
@@ -48,13 +49,15 @@ public final class OrderHandler implements HttpHandler {
             }
 
             Optional<User> user = sessions.signedInUser(exchange);
-            if (user.isEmpty()) {
-                exchange.getResponseHeaders().set("WWW-Authenticate", "Bearer");
-                JsonResponse.error(exchange, 401, "Sign in first");
-                return;
-            }
-            if (user.get().role() != Role.CUSTOMER) {
-                JsonResponse.error(exchange, 403, "Only customers can order");
+            try {
+                Access.requireCustomer(user);
+            } catch (AccessDeniedException e) {
+                if (e.reason() == AccessDeniedException.Reason.NOT_SIGNED_IN) {
+                    exchange.getResponseHeaders().set("WWW-Authenticate", "Bearer");
+                    JsonResponse.error(exchange, 401, "Sign in first");
+                } else {
+                    JsonResponse.error(exchange, 403, "Only customers can order");
+                }
                 return;
             }
 
