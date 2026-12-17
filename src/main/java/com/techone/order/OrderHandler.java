@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
+import java.util.logging.Logger;
 
 /**
  * Answers {@code POST /orders}: a signed-in customer places an order. The request carries the
@@ -21,10 +22,12 @@ import java.util.Optional;
  * <p>The answer is 201 with the order. Without a valid token it is 401, and for staff it is 403:
  * only customers order (CR-4; the client decided on 2026-12-16 that staff accounts cannot order).
  * Not enough stock gets 409 with the product's id, and a quantity below 1, an empty order or a
- * body that isn't the expected JSON gets 400. A refused request changes nothing.
+ * body that isn't the expected JSON gets 400. A refused request changes nothing. Other methods
+ * than POST get 405, and when the database can't be reached the answer is 503.
  */
 public final class OrderHandler implements HttpHandler {
 
+    private static final Logger LOG = Logger.getLogger(OrderHandler.class.getName());
     private static final Gson GSON = new Gson();
 
     private final OrderService orders;
@@ -38,6 +41,12 @@ public final class OrderHandler implements HttpHandler {
     @Override
     public void handle(HttpExchange exchange) throws IOException {
         try (exchange) {
+            if (!"POST".equals(exchange.getRequestMethod())) {
+                exchange.getResponseHeaders().set("Allow", "POST");
+                exchange.sendResponseHeaders(405, -1);
+                return;
+            }
+
             Optional<User> user = sessions.signedInUser(exchange);
             if (user.isEmpty()) {
                 exchange.getResponseHeaders().set("WWW-Authenticate", "Bearer");
@@ -63,7 +72,8 @@ public final class OrderHandler implements HttpHandler {
             } catch (InvalidOrderException e) {
                 JsonResponse.error(exchange, 400, e.getMessage());
             } catch (RuntimeException e) {
-                JsonResponse.error(exchange, 501, "Not implemented yet");
+                LOG.warning("Order failed: " + e.getMessage());
+                JsonResponse.error(exchange, 503, "Ordering is not available right now");
             }
         }
     }
