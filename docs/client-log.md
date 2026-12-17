@@ -40,6 +40,25 @@ Easier to answer once the owner has something to look at:
 - The customer is still in time. When would you refuse a return anyway?
 - While a return is open, what does the customer need to see so they don't have to call you? Should they see the last day they can return an item?
 - You closed a return because the item never arrived. A week later the customer brings it in. What do you do? Does it matter whether the 14 days are over? (Checks A-12)
+- Confirm the answer below that staff accounts can't order: Kerem gave it while also building ORDER-01.
+
+### Question during ORDER-01: can staff order?
+
+| | |
+|---|---|
+| Date | 2026-12-16 |
+| Where | Written, while building ORDER-01 (#8) |
+| Client | Kerem Özakça in role as the store's owner (simulated client) |
+| Why it was asked | `POST /orders` needed an answer for a signed-in staff account. CR-4 says "Only a signed-in customer shall be able to order", but staff accounts were not asked about in session 1. |
+
+| Question | Answer |
+|---|---|
+| May a staff account place an order? | No, only customers order. A staff member who wants to buy uses a separate customer account with another e-mail address. A real customer never becomes staff. |
+
+| Decision | Decided by | Reason | What we change |
+|---|---|---|---|
+| Staff accounts can't place orders. | Store owner (simulated) | Ordering is a customer's action, and anyone can have a customer account. | ORDER-01 (PR #51): `POST /orders` answers 403 to staff; [architecture note](design/architecture-note.md) D9. CR-4 now also covers staff. Accounts come from the seed data, so a staff member's customer account is added in `R__seed_data.sql`. |
+
 
 ### Session 1: first interview
 | | |

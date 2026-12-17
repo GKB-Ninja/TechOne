@@ -55,6 +55,25 @@ The answer has a `token` and the account's `role`, `CUSTOMER` or `STAFF`. A wron
 
 If you change `SEED_PASSWORD` later, the accounts keep the password they already have. Reset the database (below) to use the new one.
 
+### Place an order
+
+A signed-in customer places an order with a POST to `/orders`. The body lists each product's `productId` (the `id` in `/products`) and the `quantity`. Sign in as a customer first and send the token:
+
+- Windows (PowerShell):
+  ```
+  $token = (Invoke-RestMethod -Method Post -Uri http://localhost:4567/sign-in -ContentType "application/json" -Body '{"email":"customer1@techone.test","password":"change-me"}').token
+  Invoke-RestMethod -Method Post -Uri http://localhost:4567/orders -Headers @{Authorization = "Bearer $token"} -ContentType "application/json" -Body '{"lines":[{"productId":1,"quantity":2}]}'
+  ```
+- macOS or Linux:
+  ```
+  TOKEN=$(curl -s -X POST http://localhost:4567/sign-in -H "Content-Type: application/json" -d '{"email":"customer1@techone.test","password":"change-me"}' | sed 's/.*"token":"\([^"]*\)".*/\1/')
+  curl -X POST http://localhost:4567/orders -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"lines":[{"productId":1,"quantity":2}]}'
+  ```
+
+The answer is 201 with the order: its `id`, `customerId`, `status` (`CREATED`) and its lines, each with the price at the time of the order. The stock of every product in the order goes down, and `/products` shows the new stock.
+
+The order is all or nothing. If any product doesn't have enough stock, the answer is 409 with that product's `productId`, and no stock changes. A quantity below 1, an empty order or a body that isn't this JSON gets 400. Without a valid token the answer is 401. Staff accounts get 403: only customers order (the client's decision, 2026-12-16), so staff who want to buy use a separate customer account.
+
 ### Reset the database to the seed data
 
 ```

@@ -1,0 +1,197 @@
+package com.techone.order;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.sun.net.httpserver.HttpServer;
+import com.techone.user.Role;
+import com.techone.user.Sessions;
+import com.techone.user.User;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.net.InetSocketAddress;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.function.Function;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * ORDER-01: POST /orders places an order for the signed-in customer.
+ *
+ * <p>Only customers may order (CR-4). The client decided on 2026-12-16 that staff accounts cannot
+ * order: a staff member who wants to buy uses a separate customer account with another email.
+ *
+ * <p>The database is replaced with {@link FakeOrderRepository}, so these tests run without Docker.
+ */
+class OrderHandlerTest {
+
+    private static final long PRODUCT_A = 1;
+    private static final long PRODUCT_C = 3;
+
+    private final FakeOrderRepository repository = new FakeOrderRepository();
+    private final Sessions sessions = new Sessions();
+    private final User customer = new User(7, "customer1@techone.test", Role.CUSTOMER);
+    private final User staff = new User(2, "staff@techone.test", Role.STAFF);
+    private HttpServer server;
+    private URI url;
+
+    @BeforeEach
+    void startServer() throws IOException {
+        repository.addProduct(PRODUCT_A, "24.50", 5);
+        repository.addProduct(PRODUCT_C, "189.00", 0);
+        server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
+        server.createContext("/orders", new OrderHandler(new OrderService(repository), sessions));
+        server.start();
+        url = URI.create("http://localhost:" + server.getAddress().getPort() + "/orders");
+    }
+
+    @AfterEach
+    void stopServer() {
+        server.stop(0);
+    }
+
+    /** Posts this body with this token, or with no token when it is null, and returns the response. */
+    private HttpResponse<String> postOrder(String token, String body) throws Exception {
+        return postOrder(url, token, body);
+    }
+
+    /** Posts this body to this address with this token, or with no token when it is null. */
+    private HttpResponse<String> postOrder(URI address, String token, String body) throws Exception {
+        HttpRequest.Builder request = HttpRequest.newBuilder(address)
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body));
+        if (token != null) {
+            request.header("Authorization", "Bearer " + token);
+        }
+        return HttpClient.newHttpClient().send(request.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    /** A refused request leaves everything as it was: no order is saved and no stock changes. */
+    private void assertNothingChanged() {
+        assertTrue(repository.savedOrders().isEmpty());
+        assertEquals(5, repository.stockOf(PRODUCT_A));
+        assertEquals(0, repository.stockOf(PRODUCT_C));
+    }
+
+    @Test
+    @DisplayName("ORDER-01: a customer orders 3 of product A and gets 201 with the order")
+    void customerGets201WithTheOrder() throws Exception {
+        String token = sessions.start(customer);
+
+        HttpResponse<String> response =
+                postOrder(token, "{\"lines\":[{\"productId\":1,\"quantity\":3}]}");
+
+        assertEquals(201, response.statusCode());
+        JsonObject order = JsonParser.parseString(response.body()).getAsJsonObject();
+        assertEquals(repository.savedOrders().get(0).id(), order.get("id").getAsLong());
+        assertEquals("CREATED", order.get("status").getAsString());
+        JsonObject line = order.getAsJsonArray("lines").get(0).getAsJsonObject();
+        assertEquals(PRODUCT_A, line.get("productId").getAsLong());
+        assertEquals(3, line.get("quantity").getAsInt());
+        assertEquals(new BigDecimal("24.50"), line.get("unitPrice").getAsBigDecimal());
+        assertEquals(2, repository.stockOf(PRODUCT_A));
+    }
+
+    @Test
+    @DisplayName("ORDER-01: ordering without signing in gets 401 and nothing changes")
+    void anonymousUserGets401() throws Exception {
+        HttpResponse<String> response =
+                postOrder(null, "{\"lines\":[{\"productId\":1,\"quantity\":3}]}");
+
+        assertEquals(401, response.statusCode());
+        assertNothingChanged();
+    }
+
+    @Test
+    @DisplayName("ORDER-01: staff cannot order (client decision 2026-12-16): 403 and nothing changes")
+    void staffGets403() throws Exception {
+        String token = sessions.start(staff);
+
+        HttpResponse<String> response =
+                postOrder(token, "{\"lines\":[{\"productId\":1,\"quantity\":3}]}");
+
+        assertEquals(403, response.statusCode());
+        assertNothingChanged();
+    }
+
+    @Test
+    @DisplayName("ORDER-01: not enough stock gets 409 naming the product, and nothing changes")
+    void notEnoughStockGets409() throws Exception {
+        String token = sessions.start(customer);
+
+        HttpResponse<String> response = postOrder(token,
+                "{\"lines\":[{\"productId\":1,\"quantity\":2},{\"productId\":3,\"quantity\":1}]}");
+
+        assertEquals(409, response.statusCode());
+        JsonObject body = JsonParser.parseString(response.body()).getAsJsonObject();
+        assertEquals(PRODUCT_C, body.get("productId").getAsLong());
+        assertNothingChanged();
+    }
+
+    @Test
+    @DisplayName("ORDER-01: quantity 0 gets 400 and nothing changes")
+    void quantity0Gets400() throws Exception {
+        String token = sessions.start(customer);
+
+        HttpResponse<String> response =
+                postOrder(token, "{\"lines\":[{\"productId\":1,\"quantity\":0}]}");
+
+        assertEquals(400, response.statusCode());
+        assertNothingChanged();
+    }
+
+    @Test
+    @DisplayName("ORDER-01: a body that isn't the expected JSON gets 400 and nothing changes")
+    void badJsonGets400() throws Exception {
+        String token = sessions.start(customer);
+
+        HttpResponse<String> response = postOrder(token, "not json");
+
+        assertEquals(400, response.statusCode());
+        assertNothingChanged();
+    }
+
+    @Test
+    @DisplayName("ORDER-01: GET /orders gets 405, says POST is allowed, and nothing changes")
+    void getGets405() throws Exception {
+        String token = sessions.start(customer);
+        HttpRequest request = HttpRequest.newBuilder(url)
+                .header("Authorization", "Bearer " + token)
+                .GET()
+                .build();
+
+        HttpResponse<String> response =
+                HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+
+        assertEquals(405, response.statusCode());
+        assertEquals("POST", response.headers().firstValue("Allow").orElse(""));
+        assertNothingChanged();
+    }
+
+    @Test
+    @DisplayName("ORDER-01: when the database can't be reached, the customer gets 503")
+    void databaseDownGets503() throws Exception {
+        OrderRepository databaseDown = new OrderRepository() {
+            @Override
+            public <T> T inTransaction(Function<OrderTransaction, T> work) {
+                throw new IllegalStateException("Could not place the order: connection refused");
+            }
+        };
+        server.createContext("/orders-database-down",
+                new OrderHandler(new OrderService(databaseDown), sessions));
+        URI address = url.resolve("/orders-database-down");
+        String token = sessions.start(customer);
+
+        HttpResponse<String> response =
+                postOrder(address, token, "{\"lines\":[{\"productId\":1,\"quantity\":1}]}");
+
+        assertEquals(503, response.statusCode());
+    }
+}

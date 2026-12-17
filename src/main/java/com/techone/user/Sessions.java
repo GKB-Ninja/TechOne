@@ -1,5 +1,6 @@
 package com.techone.user;
 
+import com.sun.net.httpserver.HttpExchange;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.Map;
@@ -15,6 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class Sessions {
 
     private static final int TOKEN_BYTES = 32;
+    private static final String BEARER = "Bearer ";
 
     private final SecureRandom random = new SecureRandom();
     private final Map<String, User> usersByToken = new ConcurrentHashMap<>();
@@ -31,5 +33,17 @@ public final class Sessions {
     /** The user the token belongs to, or empty when the token is unknown. */
     public Optional<User> find(String token) {
         return Optional.ofNullable(usersByToken.get(token));
+    }
+
+    /**
+     * The user who sent this request: the owner of the token in the header
+     * {@code Authorization: Bearer <token>}. Empty when the header is missing or the token is unknown.
+     */
+    public Optional<User> signedInUser(HttpExchange exchange) {
+        String header = exchange.getRequestHeaders().getFirst("Authorization");
+        if (header == null || !header.startsWith(BEARER)) {
+            return Optional.empty();
+        }
+        return find(header.substring(BEARER.length()));
     }
 }

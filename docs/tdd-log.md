@@ -50,6 +50,138 @@ The Red failure has to come from the missing behaviour, not from the environment
   ```
 - Refactor: none needed because the Green change is a log line and a status code in the catch the Red added, the same shape as `CatalogHandler` and `OrderHandler`.
 
+## ORDER-01 lines are reserved in productId order, so two orders can't lock each other
+
+- Who: Kerem Özakça. Test and code drafted by AI (Claude), checked by Kerem; Kerem made each commit and push.
+- Requirement / card: ORDER-01 (#8), Beytullah's requested change in the review of PR #51. In PostgreSQL each reserved product stays locked until the order's transaction ends. An order that locks A then B and another that locks B then A can wait for each other; PostgreSQL then cancels one of them, and the customer gets 503 although the stock was there.
+- Test: `OrderServiceTest.linesAreReservedInProductIdOrder`. `FakeOrderRepository` records the order of the reservations, so the test runs without a database. Two orders racing against a real database are ORDER-02's integration test. A local race of 40 such pairs against PostgreSQL found no lock even before the change, because each order is short, so the lock is shown by reasoning, not by a failing run.
+- Red: [3176261](https://github.com/GKB-Ninja/TechOne/commit/3176261ffe904753bec45fe39bd75374163a7e8b), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/50135011404)
+  ```
+  [ERROR]   OrderServiceTest.linesAreReservedInProductIdOrder:83 expected: <[1, 2]> but was: <[2, 1]>
+  [ERROR] Tests run: 49, Failures: 1, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 48 tests passed. `placeOrder` reserved the lines in the order the customer sent them, so product 2 was reserved before product 1.
+- Green: [2422dc3](https://github.com/GKB-Ninja/TechOne/commit/2422dc3b8b62cfb0e33c29abcd488ed0c2e48a53), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/50135644926)
+  ```
+  [INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.order.OrderServiceTest
+  [INFO] Tests run: 49, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: none needed because the Green change is one sorting step before the existing loop, with no duplication to remove.
+
+## ORDER-01 POST /orders answers 405 to other methods and 503 when the database is down
+
+- Who: Kerem Özakça. Test and code drafted by AI (Claude), checked by Kerem; Kerem made each commit and push.
+- Requirement / card: ORDER-01 (#8). Found in an end-to-end run against PostgreSQL after cycle 4: `GET /orders` got 400, and with the database stopped the connection closed with no answer. `/products` answers 405 and 503 in the same cases.
+- Test: `OrderHandlerTest.getGets405`, `OrderHandlerTest.databaseDownGets503`
+- Red: [135ef67](https://github.com/GKB-Ninja/TechOne/commit/135ef678bc8835e927e7d8957652bdd04c3b8e4d), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/49938840650)
+  ```
+  [ERROR]   OrderHandlerTest.databaseDownGets503:195 expected: <503> but was: <501>
+  [ERROR]   OrderHandlerTest.getGets405:173 expected: <405> but was: <400>
+  [ERROR] Tests run: 48, Failures: 2, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 46 tests passed. The handler didn't check the method, so a GET went on to read an empty body and got 400. The Red commit made any other error answer 501, so the database test failed on its status code instead of on a closed connection.
+- Green: [adfa71a](https://github.com/GKB-Ninja/TechOne/commit/adfa71a00c168b8b4e0d3a0dd53a93ef6662d003), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/49939236779)
+  ```
+  [INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.order.OrderHandlerTest
+  [INFO] Tests run: 48, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: [ff7564f](https://github.com/GKB-Ninja/TechOne/commit/ff7564f85d5cdb4875c0752f5a6b1ce8a9127b5b), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/49939749337), 48 tests green. The handler checked the customer role itself, against architecture note D2. The rule is now `Access.requireCustomer`, next to `requireStaff`, and the handler only turns its answer into 401 or 403.
+
+## ORDER-01 POST /orders places the customer's order and refuses everyone else
+
+- Who: Kerem Özakça. Test and code drafted by AI (Claude), checked by Kerem; Kerem made each commit and push. Kerem, as the client, decided that staff accounts cannot order (2026-12-16).
+- Requirement / card: ORDER-01 (#8), and candidate CR-4, "Only a signed-in customer shall be able to order", with the client's answer for staff in the [client log](client-log.md) ("Question during ORDER-01"). A staff member who wants to buy uses a separate customer account with another e-mail address.
+- Test: `OrderHandlerTest.customerGets201WithTheOrder`, `OrderHandlerTest.anonymousUserGets401`, `OrderHandlerTest.staffGets403`, `OrderHandlerTest.notEnoughStockGets409`, `OrderHandlerTest.quantity0Gets400`, `OrderHandlerTest.badJsonGets400`
+- Red: [7e3c714](https://github.com/GKB-Ninja/TechOne/commit/7e3c71449f4dafbd3cebb09e1ad8fd168928ca0f), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/49936541595)
+  ```
+  [ERROR]   OrderHandlerTest.anonymousUserGets401:102 expected: <401> but was: <501>
+  [ERROR]   OrderHandlerTest.badJsonGets400:151 expected: <400> but was: <501>
+  [ERROR]   OrderHandlerTest.customerGets201WithTheOrder:85 expected: <201> but was: <501>
+  [ERROR]   OrderHandlerTest.notEnoughStockGets409:126 expected: <409> but was: <501>
+  [ERROR]   OrderHandlerTest.quantity0Gets400:140 expected: <400> but was: <501>
+  [ERROR]   OrderHandlerTest.staffGets403:114 expected: <403> but was: <501>
+  [ERROR] Tests run: 46, Failures: 6, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 40 tests passed. The `OrderHandler` skeleton answered every request with 501, so each test failed on its status code.
+- Green: [3906a88](https://github.com/GKB-Ninja/TechOne/commit/3906a884ce9d4079d94235e00ffeb9a2470e3356), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/49937141778)
+  ```
+  [INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.order.OrderHandlerTest
+  [INFO] Tests run: 46, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: [6d49616](https://github.com/GKB-Ninja/TechOne/commit/6d496162164e4b6200a4cb2930ac0a2425a152df), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/49937721918), 46 tests green. `StaffOnly` and `OrderHandler` each read the `Authorization: Bearer` header; `Sessions.signedInUser` now does it for both.
+
+## ORDER-01 a quantity below 1 or an empty order is rejected before any stock is touched
+
+- Who: Kerem Özakça. Test and code drafted by AI (Claude), checked by Kerem; Kerem made each commit and push.
+- Requirement / card: ORDER-01 (#8), "a quantity of 0 or less is rejected, no order is created, and stock stays the same". An empty order is rejected the same way.
+- Test: `OrderServiceTest.quantity0IsRejected`, `OrderServiceTest.negativeQuantityIsRejected`, `OrderServiceTest.emptyOrderIsRejected`
+- Red: [da36964](https://github.com/GKB-Ninja/TechOne/commit/da36964ec49d35d4f3245de9da3d94cbd8e6ca6b), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/49934296497)
+  ```
+  [ERROR]   OrderServiceTest.emptyOrderIsRejected:134 Expected com.techone.order.InvalidOrderException to be thrown, but nothing was thrown.
+  [ERROR]   OrderServiceTest.negativeQuantityIsRejected:122 Expected com.techone.order.InvalidOrderException to be thrown, but nothing was thrown.
+  [ERROR]   OrderServiceTest.quantity0IsRejected:112 Expected com.techone.order.InvalidOrderException to be thrown, but nothing was thrown.
+  [ERROR] Tests run: 40, Failures: 3, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 37 tests passed. `placeOrder` didn't check the quantities, so a quantity of 0 or -1 was reserved and an empty order was saved, and nothing was thrown.
+- Green: [88bbda7](https://github.com/GKB-Ninja/TechOne/commit/88bbda7fd5b9b5e20bc5c3b3e3dd571907aa0efe), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/49934619121)
+  ```
+  [INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.order.OrderServiceTest
+  [INFO] Tests run: 40, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: [c962f97](https://github.com/GKB-Ninja/TechOne/commit/c962f97ca9497739f323130fcebaa28e55b92a46), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/49935187691), 40 tests green. Six rejection tests repeated the "no order, stock unchanged" checks; one `assertNothingChanged` helper now checks every product's stock in all six.
+
+## ORDER-01 a short product rejects the whole order and is named
+
+- Who: Kerem Özakça. Test and code drafted by AI (Claude), checked by Kerem; Kerem made each commit and push.
+- Requirement / card: ORDER-01 (#8), "ordering 6 is rejected as "not enough stock": no order is created and stock stays 5", the same for a product with stock 0, and "if one product is short, the whole order is rejected and the answer says which product is short"
+- Test: `OrderServiceTest.ordering6Of5IsRejected`, `OrderServiceTest.productWithNoStockIsRejected`, `OrderServiceTest.shortProductRejectsTheWholeOrder`
+- Red: [b744e2a](https://github.com/GKB-Ninja/TechOne/commit/b744e2a5dc176038390f0d1e272566b65346db92), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/49933278058)
+  ```
+  [ERROR]   OrderServiceTest.ordering6Of5IsRejected:76 Unexpected exception type thrown, expected: <com.techone.order.InsufficientStockException> but was: <java.util.NoSuchElementException>
+  [ERROR]   OrderServiceTest.productWithNoStockIsRejected:87 Unexpected exception type thrown, expected: <com.techone.order.InsufficientStockException> but was: <java.util.NoSuchElementException>
+  [ERROR]   OrderServiceTest.shortProductRejectsTheWholeOrder:98 Unexpected exception type thrown, expected: <com.techone.order.InsufficientStockException> but was: <java.util.NoSuchElementException>
+  [ERROR] Tests run: 37, Failures: 3, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 34 tests passed. A short product made `reserve` return nothing, and `placeOrder` failed with a general `NoSuchElementException` that doesn't say which product is short, so the tests failed on the exception type.
+- Green: [079e2b4](https://github.com/GKB-Ninja/TechOne/commit/079e2b4c36e22b67cf5869f92aed3725a1144b27), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/49933636832)
+  ```
+  [INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.order.OrderServiceTest
+  [INFO] Tests run: 37, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: none needed because the Green change is one line, and the rollback already belongs to the transaction, so there is no duplication to remove.
+
+## ORDER-01 an order takes its stock, and several products make one order
+
+- Who: Kerem Özakça. Test and code drafted by AI (Claude), checked by Kerem; Kerem made each commit and push.
+- Requirement / card: ORDER-01 (#8), "ordering 3 creates the order, and stock becomes 2" (stock 5), ordering all 5, and "one order can contain several products"
+- Test: `OrderServiceTest.ordering3Of5LeavesStock2`, `OrderServiceTest.ordering5Of5LeavesStock0`, `OrderServiceTest.severalProductsMakeOneOrder`
+- Red: [744ce37](https://github.com/GKB-Ninja/TechOne/commit/744ce378a81460ff463fedc951aa64da46d64085), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/49932135679)
+  ```
+  [ERROR]   OrderServiceTest.ordering3Of5LeavesStock2:39 expected: <[PlacedOrder[id=0, customerId=7, status=CREATED, lines=[]]]> but was: <[]>
+  [ERROR]   OrderServiceTest.ordering5Of5LeavesStock0:51 expected: <1> but was: <0>
+  [ERROR]   OrderServiceTest.severalProductsMakeOneOrder:62 expected: <[PlacedOrder[id=0, customerId=7, status=CREATED, lines=[]]]> but was: <[]>
+  [ERROR] Tests run: 34, Failures: 3, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 31 tests passed. The `OrderService` skeleton returned an empty order without saving it or touching the stock, so each test failed on its assertion.
+- Green: [6dbbde3](https://github.com/GKB-Ninja/TechOne/commit/6dbbde3d31688d98f014e6470c246afcc93d8a21), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/49932739429)
+  ```
+  [INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.order.OrderServiceTest
+  [INFO] Tests run: 34, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: none needed because `placeOrder` is one loop that reserves each line and one save, all inside one transaction, with no duplication to remove.
+
 ## USER-01 POST /sign-in answers with a token and the role
 
 - Who: Kerem Özakça. Test written by Kerem with step-by-step AI guidance; code drafted by AI; Kerem ran the tests and made each commit.
