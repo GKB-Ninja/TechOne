@@ -1,6 +1,6 @@
 # DESIGN-01 Architecture note
 
-Card: DESIGN-01. Status: v3, for team review.
+Card: DESIGN-01. Status: v4, for team review.
 
 ## Diagrams and cards
 
@@ -44,6 +44,8 @@ The source of all six diagrams is `DESIGN-01-diagrams.drawio`. Edit that file, t
 
 The diagrams don't show USER-01's names yet. In the code, `AccountHandler` is `SignInHandler` for `/sign-in` and `StaffOnly`, which wraps every staff-only handler (D7). `AccountService` is `SignInService`, with the staff rule in `Access`. `User` has no `name`: an account only needs an e-mail and a role (risk R-08). These names go into the diagrams at their next update.
 
+ORDER-01's names aren't in the diagrams yet either. `Order` is `PlacedOrder`, and it has no `placedAt` yet: ORDER-03 adds it with the order history. The sequence diagram's `reserveStock` and `save(order)` are `OrderTransaction.reserve` and `OrderTransaction.save`, which `OrderRepository.inTransaction` runs in one database transaction (D1). Payment (`charge`, `markPaid`) comes with ORDER-03. The customer-only check is `Access.requireCustomer` (D9).
+
 ## Responsibilities
 
 | Layer | Responsibility |
@@ -58,6 +60,7 @@ Services use three interfaces: `PaymentGateway`, `DeliveryGateway` and `Clock`. 
 
 **D1. Stock is reserved with one conditional UPDATE.**
 The UPDATE only lowers the stock when enough stock is left. If no row changes, the order fails and the transaction is rolled back. Two orders for the last item cannot both succeed.
+In the code (ORDER-01): `JdbcOrderRepository` runs `UPDATE product SET available_stock = available_stock - ? WHERE id = ? AND available_stock >= ? RETURNING price` for each line, then saves the order in `customer_order` and `order_line`, all in one transaction. Each line keeps the price it was ordered at.
 Trade-off: this test needs a real database, so it is an integration test.
 
 **D2. Business rules live in services, handlers stay thin.**
@@ -81,12 +84,16 @@ Chosen by the team on USER-01 (#17), 2026-12-14. `/sign-in` is the first endpoin
 Trade-off: one more dependency (Gson 2.15.0, Apache-2.0, which brings only `error_prone_annotations`). `CatalogHandler` still writes its JSON by hand until a card changes it.
 
 **D7. Sessions are kept in memory, behind a random token.**
-`/sign-in` answers with a random 32-byte token, and later requests send it as `Authorization: Bearer <token>`. `StaffOnly` wraps every staff-only handler: it answers 401 or 403 and never runs the action unless `Access.requireStaff` lets the user through. The rule itself is in `Access`, tested without HTTP (D2).
+`/sign-in` answers with a random 32-byte token, and later requests send it as `Authorization: Bearer <token>`. `Sessions.signedInUser` reads that header for every handler. `StaffOnly` wraps every staff-only handler: it answers 401 or 403 and never runs the action unless `Access.requireStaff` lets the user through. The rule itself is in `Access`, tested without HTTP (D2).
 Trade-off: sessions end when the app restarts, never expire and only work with one app instance. That is enough for the MVP, which runs one container.
 
 **D8. The seed accounts get their password from `.env`.**
 The repository holds no password or password hash (risk R-08). On start, the app saves a hash of `SEED_PASSWORD` for each account that has none yet: PBKDF2 with HMAC-SHA256, 600,000 iterations, its own random salt per account. Each environment can choose its own password.
 Trade-off: changing `SEED_PASSWORD` later needs a database reset (`docker compose down -v`).
+
+**D9. Role rules live in `Access`, and only customers order.**
+`Access.requireStaff` and `Access.requireCustomer` decide by role; handlers only turn their answer into 401 or 403 (D2). The client decided on 2026-12-16 that staff accounts cannot order (candidate CR-4 from the first client interview, REQUIREMENTS-01, PR #49: "Only a signed-in customer shall be able to order"): `POST /orders` answers 403 to staff.
+Trade-off: a staff member who wants to buy needs a separate customer account with another e-mail address. Accounts come from the seed data (no self-registration in the MVP), so that account is added in `R__seed_data.sql`.
 
 ## How our tools connect
 
@@ -128,3 +135,4 @@ Each answer must come from the client or the instructor. Until then, the v1 assu
 | v1 | 2026-12-02 | First version of all six pages |
 | v2 | 2026-12-08 | Light background (PR #29 review); names aligned with the cards after KANBAN-03: RETURN-02 removed, order states Created → Paid → Shipped → Delivered, return status history, "View my orders" and "View returns waiting for a decision" use cases; tools table; trade-offs for D3 and D5 |
 | v3 | 2026-12-15 | D6 to D8 from USER-01: Gson, in-memory sessions and the staff-only wrapper, seed account passwords; USER-01's class names and `User` without `name`, until the diagrams are updated |
+| v4 | 2026-12-17 | ORDER-01: how `JdbcOrderRepository` does D1; `Sessions.signedInUser` in D7; D9, role rules in `Access` and the client's decision that only customers order; ORDER-01's class names until the diagrams are updated |
