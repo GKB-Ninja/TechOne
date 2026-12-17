@@ -14,8 +14,6 @@ import java.util.Optional;
  */
 public final class StaffOnly implements HttpHandler {
 
-    private static final String BEARER = "Bearer ";
-
     private final Sessions sessions;
     private final HttpHandler action;
 
@@ -26,7 +24,7 @@ public final class StaffOnly implements HttpHandler {
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
-        Optional<User> user = bearerToken(exchange).flatMap(sessions::find);
+        Optional<User> user = sessions.signedInUser(exchange);
         try {
             Access.requireStaff(user);
         } catch (AccessDeniedException e) {
@@ -34,14 +32,6 @@ public final class StaffOnly implements HttpHandler {
             return;
         }
         action.handle(exchange);
-    }
-
-    private static Optional<String> bearerToken(HttpExchange exchange) {
-        String header = exchange.getRequestHeaders().getFirst("Authorization");
-        if (header == null || !header.startsWith(BEARER)) {
-            return Optional.empty();
-        }
-        return Optional.of(header.substring(BEARER.length()));
     }
 
     private static void refuse(HttpExchange exchange, AccessDeniedException.Reason reason) throws IOException {
