@@ -60,7 +60,7 @@ Services use three interfaces: `PaymentGateway`, `DeliveryGateway` and `Clock`. 
 
 **D1. Stock is reserved with one conditional UPDATE.**
 The UPDATE only lowers the stock when enough stock is left. If no row changes, the order fails and the transaction is rolled back. Two orders for the last item cannot both succeed.
-In the code (ORDER-01): `JdbcOrderRepository` runs `UPDATE product SET available_stock = available_stock - ? WHERE id = ? AND available_stock >= ? RETURNING price` for each line, then saves the order in `customer_order` and `order_line`, all in one transaction. Each line keeps the price it was ordered at.
+In the code (ORDER-01): `JdbcOrderRepository` runs `UPDATE product SET available_stock = available_stock - ? WHERE id = ? AND available_stock >= ? RETURNING price` for each line, then saves the order in `customer_order` and `order_line`, all in one transaction. Each line keeps the price it was ordered at. `OrderService` reserves the lines in productId order: each reserved product stays locked until the transaction ends, so two orders for the same products lock them in the same order and can't wait for each other (review of PR #51).
 Trade-off: this test needs a real database, so it is an integration test.
 
 **D2. Business rules live in services, handlers stay thin.**
@@ -92,7 +92,7 @@ The repository holds no password or password hash (risk R-08). On start, the app
 Trade-off: changing `SEED_PASSWORD` later needs a database reset (`docker compose down -v`).
 
 **D9. Role rules live in `Access`, and only customers order.**
-`Access.requireStaff` and `Access.requireCustomer` decide by role; handlers only turn their answer into 401 or 403 (D2). The client decided on 2026-12-16 that staff accounts cannot order (candidate CR-4 from the first client interview, REQUIREMENTS-01, PR #49: "Only a signed-in customer shall be able to order"): `POST /orders` answers 403 to staff.
+`Access.requireStaff` and `Access.requireCustomer` decide by role; handlers only turn their answer into 401 or 403 (D2). The client decided on 2026-12-16 that staff accounts cannot order ([client log](../client-log.md), "Question during ORDER-01"; it makes candidate CR-4, "Only a signed-in customer shall be able to order", exact for staff): `POST /orders` answers 403 to staff.
 Trade-off: a staff member who wants to buy needs a separate customer account with another e-mail address. Accounts come from the seed data (no self-registration in the MVP), so that account is added in `R__seed_data.sql`.
 
 ## How our tools connect
@@ -136,4 +136,4 @@ Each answer must come from the client or the instructor. The simulated client co
 | v2 | 2026-12-08 | Light background (PR #29 review); names aligned with the cards after KANBAN-03: RETURN-02 removed, order states Created → Paid → Shipped → Delivered, return status history, "View my orders" and "View returns waiting for a decision" use cases; tools table; trade-offs for D3 and D5 |
 | v3 | 2026-12-15 | D6 to D8 from USER-01: Gson, in-memory sessions and the staff-only wrapper, seed account passwords; USER-01's class names and `User` without `name`, until the diagrams are updated |
 | v4 | 2026-12-16 | REQUIREMENTS-01: Q1–Q8 confirmed by the simulated client. Q1's assumption reworded to match A-01 in the client log and RETURN-01's dates; the rule is the same. |
-| v5 | 2026-12-17 | ORDER-01: how `JdbcOrderRepository` does D1; `Sessions.signedInUser` in D7; D9, role rules in `Access` and the client's decision that only customers order; ORDER-01's class names until the diagrams are updated |
+| v5 | 2026-12-17 | ORDER-01: how `JdbcOrderRepository` and `OrderService` do D1, with the lines reserved in productId order; `Sessions.signedInUser` in D7; D9, role rules in `Access` and the client's decision that only customers order; ORDER-01's class names until the diagrams are updated |

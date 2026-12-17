@@ -30,6 +30,26 @@ The Red failure has to come from the missing behaviour, not from the environment
 - Refactor: <commit link, or "none needed because …">
 -->
 
+## ORDER-01 lines are reserved in productId order, so two orders can't lock each other
+
+- Who: Kerem Özakça. Test and code drafted by AI (Claude), checked by Kerem; Kerem made each commit and push.
+- Requirement / card: ORDER-01 (#8), Beytullah's requested change in the review of PR #51. In PostgreSQL each reserved product stays locked until the order's transaction ends. An order that locks A then B and another that locks B then A can wait for each other; PostgreSQL then cancels one of them, and the customer gets 503 although the stock was there.
+- Test: `OrderServiceTest.linesAreReservedInProductIdOrder`. `FakeOrderRepository` records the order of the reservations, so the test runs without a database. Two orders racing against a real database are ORDER-02's integration test. A local race of 40 such pairs against PostgreSQL found no lock even before the change, because each order is short, so the lock is shown by reasoning, not by a failing run.
+- Red: [3176261](https://github.com/GKB-Ninja/TechOne/commit/3176261ffe904753bec45fe39bd75374163a7e8b), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/50135011404)
+  ```
+  [ERROR]   OrderServiceTest.linesAreReservedInProductIdOrder:83 expected: <[1, 2]> but was: <[2, 1]>
+  [ERROR] Tests run: 49, Failures: 1, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 48 tests passed. `placeOrder` reserved the lines in the order the customer sent them, so product 2 was reserved before product 1.
+- Green: [2422dc3](https://github.com/GKB-Ninja/TechOne/commit/2422dc3b8b62cfb0e33c29abcd488ed0c2e48a53), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/50135644926)
+  ```
+  [INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.order.OrderServiceTest
+  [INFO] Tests run: 49, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: none needed because the Green change is one sorting step before the existing loop, with no duplication to remove.
+
 ## ORDER-01 POST /orders answers 405 to other methods and 503 when the database is down
 
 - Who: Kerem Özakça. Test and code drafted by AI (Claude), checked by Kerem; Kerem made each commit and push.
@@ -54,7 +74,7 @@ The Red failure has to come from the missing behaviour, not from the environment
 ## ORDER-01 POST /orders places the customer's order and refuses everyone else
 
 - Who: Kerem Özakça. Test and code drafted by AI (Claude), checked by Kerem; Kerem made each commit and push. Kerem, as the client, decided that staff accounts cannot order (2026-12-16).
-- Requirement / card: ORDER-01 (#8), and candidate CR-4 from the first client interview (REQUIREMENTS-01, PR #49), "Only a signed-in customer shall be able to order". A staff member who wants to buy uses a separate customer account with another e-mail address.
+- Requirement / card: ORDER-01 (#8), and candidate CR-4, "Only a signed-in customer shall be able to order", with the client's answer for staff in the [client log](client-log.md) ("Question during ORDER-01"). A staff member who wants to buy uses a separate customer account with another e-mail address.
 - Test: `OrderHandlerTest.customerGets201WithTheOrder`, `OrderHandlerTest.anonymousUserGets401`, `OrderHandlerTest.staffGets403`, `OrderHandlerTest.notEnoughStockGets409`, `OrderHandlerTest.quantity0Gets400`, `OrderHandlerTest.badJsonGets400`
 - Red: [7e3c714](https://github.com/GKB-Ninja/TechOne/commit/7e3c71449f4dafbd3cebb09e1ad8fd168928ca0f), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/49936541595)
   ```
