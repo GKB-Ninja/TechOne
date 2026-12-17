@@ -4,6 +4,9 @@ import com.sun.net.httpserver.HttpServer;
 import com.techone.catalog.CatalogHandler;
 import com.techone.catalog.CatalogService;
 import com.techone.catalog.JdbcProductRepository;
+import com.techone.order.JdbcOrderRepository;
+import com.techone.order.OrderHandler;
+import com.techone.order.OrderService;
 import com.techone.user.JdbcUserRepository;
 import com.techone.user.PasswordHasher;
 import com.techone.user.Sessions;
@@ -65,12 +68,17 @@ public final class App {
             }
         };
 
+        // One Sessions for the whole app: /sign-in starts a session, and later requests use it.
+        Sessions sessions = new Sessions();
+
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
         server.createContext("/health", new HealthHandler(database));
         server.createContext("/products", new CatalogHandler(
                 new CatalogService(new JdbcProductRepository(url, user, password))));
         server.createContext("/sign-in", new SignInHandler(
-                new SignInService(users, hasher), new Sessions()));
+                new SignInService(users, hasher), sessions));
+        server.createContext("/orders", new OrderHandler(
+                new OrderService(new JdbcOrderRepository(url, user, password)), sessions));
         server.start();
         LOG.info("TechOne is listening on port " + port);
     }
