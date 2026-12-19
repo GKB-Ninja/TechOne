@@ -1,6 +1,6 @@
 # Project proposal: TechOne
 
-Card: SCOPE-01 (#26). Version 4, 2026-12-17.
+Card: SCOPE-01 (#26). Version 5, 2026-12-19.
 
 Assignment asks each team to submit a concise proposal for scope approval. When the instructor replies, we record it in [scope.md](scope.md#instructor-decisions-that-affect-the-scope) and keep a copy of the messages in `docs/evidence/instructor/`. To keep this file short, the details live in the linked documents.
 
@@ -18,11 +18,11 @@ We registered the topic, method and members in the course's project list, an Exc
 
 **Method: Kanban.** The course allows Kanban for 3–5 students, Scrum for 5–7 and XP for 4–6, so with three members Kanban is the method that fits. Its flow measures also show us where work waits: the Week 3 notes found requirements cards sitting in Ready while design and catalogue cards aged. Inside Kanban we use XP engineering practices: TDD on every Feature card, CI on every pull request, and pairing when it helps. Board columns, WIP limits, policies and the Definition of Done are in the [working agreement](working-agreement.md).
 
-Kanban has no fixed roles. Every member does requirements work, tests, implementation and reviews (assignment section 6). Kerem also plays the client.
+Kanban has no fixed roles. Every member does requirements work, tests, implementation and reviews (assignment section 6). Members also take turns playing the client.
 
 ## Client
 
-A small technology retailer selling a small range of products, such as laptops, displays and accessories. The client is simulated: no real company is behind it. Kerem Özakça plays the retailer's owner. On 2026-12-09 the instructor told us in person that a team member may play the client ([scope.md, Instructor decisions](scope.md#instructor-decisions-that-affect-the-scope)). REQUIREMENTS-01 (#4) records the full client profile in `docs/client.md`.
+A small technology retailer selling a small range of products, such as laptops, displays and accessories. The client is simulated: no real company is behind it. Team members take turns playing the retailer's owner (Kerem Özakça in session 1, Gökhan Koray Bülbül in session 2). On 2026-12-09 the instructor told us in person that a team member may play the client ([scope.md, Instructor decisions](scope.md#instructor-decisions-that-affect-the-scope)). REQUIREMENTS-01 (#4) records the full client profile in `docs/client.md`.
 
 ## Problem and expected value
 
@@ -59,7 +59,7 @@ Supporting work: accounts and roles (USER-01) and minimal browser pages for cust
 
 | Role | Uses the system? | Main goal | Possible conflict | Decision authority | Contact |
 |---|---|---|---|---|---|
-| Store owner (the client) | No: affected by stock accuracy and returns | Sell without overselling and keep returns under control | Customers want generous returns | Sets the rules: return window, category rules, who is staff | Kerem Özakça in role, about one client session a week |
+| Store owner (the client) | No: affected by stock accuracy and returns | Sell without overselling and keep returns under control | Customers want generous returns | Sets the rules: return window, category rules, who is staff | A team member in role, in turns, about one client session a week |
 | Store staff | Yes: operates it | Update stock and decide returns quickly and correctly | Whether every staff account may approve and restock (open question Q3) | Decides individual returns and restocking | Through the client role-player |
 | Customer | Yes | Order what is in stock, return items without hassle, see the status | The owner's return limits | None over the rules | Through the client role-player |
 
@@ -123,7 +123,7 @@ When two customers order the last unit at the same time, exactly one order is cr
 
 ## Feedback and independent review
 
-- **Client sessions:** Kerem in the client role, about once a week, starting with the first interview (REQUIREMENTS-01). Each session is recorded in `docs/client-log.md`. Unanswered questions become numbered assumptions.
+- **Client sessions:** a team member in the client role, in turns, about once a week, starting with the first interview (REQUIREMENTS-01). Each session is recorded in `docs/client-log.md`. Unanswered questions become numbered assumptions.
 - **A second elicitation technique:** document analysis of real store return policies, or a walkthrough of the browser pages (REQUIREMENTS-03).
 - **Independent review:** the client role-player reviews the SRS in role (REQUIREMENTS-04).
 
@@ -135,7 +135,7 @@ The topic's change challenge: a different return eligibility rule for one produc
 
 | Section 14 asks the topic to have | TechOne |
 |---|---|
-| an identifiable client | the simulated technology retailer, played by Kerem Özakça |
+| an identifiable client | the simulated technology retailer, played by team members in turns |
 | at least three stakeholder roles | store owner, store staff, customer |
 | at least three nontrivial rules | orders can't exceed stock (ORDER-01, ORDER-02); return eligibility with a time limit and no repeated requests (RETURN-01); only staff decide returns, and a return adds stock at most once (RETURN-03, RETURN-04) |
 | a stateful entity | the return request: Requested → Approved or Rejected, Approved → Restocked or Closed (RETURN-05); the order also has statuses (ORDER-03) |
@@ -151,3 +151,4 @@ The topic's change challenge: a different return eligibility rule for one produc
 | 2 | 2026-12-13 | Better clarified the "How the topic meets the proposal rules" header and the topic name |
 | 3 | 2026-12-16 | SETUP-04: coverage and the versioned image are no longer planned; the toolchain lists them |
 | 4 | 2026-12-17 | SETUP-05: the test deploy is no longer planned; the toolchain lists it. R-04 is now only the rollback rehearsal, retitled and listed after R-05 |
+| 5 | 2026-12-19 | REQUIREMENTS-03: team members take turns playing the client |
