@@ -2,7 +2,7 @@
 
 Card: REQUIREMENTS-01 (#4).
 
-Every session with the client, and every question the client hasn't answered yet. The client is simulated: Kerem Özakça plays the store's owner ([client.md](client.md)). The session records hold what was said.
+Every session with the client, and every question the client hasn't answered yet. The client is simulated: team members take turns playing the store's owner ([client.md](client.md)), and each session record names who played it. The session records hold what was said.
 
 ## Assumptions
 

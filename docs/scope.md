@@ -1,6 +1,6 @@
 # Scope
 
-Card: SCOPE-01 (#26). Version 5, 2026-12-17.
+Card: SCOPE-01 (#26). Version 6, 2026-12-19.
 
 This file says what TechOne does, what it leaves out, and whether it fits in the project's six weeks. Related documents: the [proposal](proposal.md), the [risk register](risks.md) and the [architecture note](design/architecture-note.md). The scope only changes through the board (see [Changing the scope](#changing-the-scope)).
 
@@ -8,7 +8,7 @@ Source: assignment section 13, topic "Online Technology Store" (the guide number
 
 ## Problem
 
-The client is a small technology retailer. It is simulated: no real company is behind it (assignment section 2). Kerem Özakça, a team member, plays its owner. The client, its goals and the stakeholders are described in [client.md](client.md) (REQUIREMENTS-01 #4).
+The client is a small technology retailer. It is simulated: no real company is behind it (assignment section 2). Team members take turns playing its owner (Kerem Özakça in session 1, Gökhan Koray Bülbül in session 2). The client, its goals and the stakeholders are described in [client.md](client.md) (REQUIREMENTS-01 #4).
 
 The retailer wants to sell a small range of technology products online. Three things go wrong if this is done carelessly:
 
@@ -163,3 +163,4 @@ When the instructor replies, or makes another decision that affects the scope:
 | 3 | 2026-12-16 | SETUP-04 | Feasibility: the container registry is chosen (GitHub Container Registry). No scope change. |
 | 4 | 2026-12-16 | REQUIREMENTS-01 | Return window clarified as up to and including day 14 (the delivery day is day 0). Return rule added: an item that never arrives closes the return and the stock stays the same. Orders: one order can contain several products, all or nothing (A-10). Return requests: one per item, whatever happened to the first one, as architecture note D5 already says. Q1–Q8 marked as confirmed by the simulated client in session 1. Added links to client.md and the client log. Added USER-01's missing row as version 2, so SETUP-04's row moved from 2 to 3. |
 | 5 | 2026-12-17 | SETUP-05 | Feasibility: the test environment is chosen (a GitHub Actions runner), described plainly without quoting the assignment. No scope change. |
+| 6 | 2026-12-19 | REQUIREMENTS-03 | Client: team members take turns playing the owner instead of Kerem alone. No scope change. |

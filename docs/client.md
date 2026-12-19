@@ -1,8 +1,8 @@
 # Client and stakeholders
 
-Card: REQUIREMENTS-01 (#4). Version 1, 2026-12-16.
+Card: REQUIREMENTS-01 (#4). Version 2, 2026-12-19.
 
-**The client is simulated.** No real company or real customer is behind this project. The team wrote this profile for the role-play, and Kerem Özakça plays the store's owner. What the client says in the sessions is in the [client log](client-log.md).
+**The client is simulated.** No real company or real customer is behind this project. The team wrote this profile for the role-play, and team members take turns playing the store's owner. What the client says in the sessions is in the [client log](client-log.md).
 
 ## The client
 
@@ -10,11 +10,11 @@ Card: REQUIREMENTS-01 (#4). Version 1, 2026-12-16.
 |---|---|
 | Business | A small technology retailer with a small range of laptops, displays and accessories |
 | Represented by | The store's owner |
-| Played by | Kerem Özakça, a member of our team. The instructor allowed this on 2026-12-09 ([scope.md](scope.md#instructor-decisions-that-affect-the-scope)). |
+| Played by | A member of our team, in turns: Kerem Özakça in session 1, Gökhan Koray Bülbül in session 2. Each session record in the [client log](client-log.md) names who played the owner. The instructor allowed a team member in this role on 2026-12-09 ([scope.md](scope.md#instructor-decisions-that-affect-the-scope)); the team decided on 2026-12-19 that members take turns. |
 
 TechOne is the name of our product, not of the store.
 
-Kerem answers as the owner in the client sessions, and when we ask him a question as the client. Another team member asks the questions and writes the record, and Kerem checks it.
+The member playing the owner answers in the client sessions, and when we ask a question as the client. Another team member asks the questions and writes the record, and the role-player checks it.
 
 ## Goals
 
@@ -61,3 +61,4 @@ We ask them in the team's group chat, marked as a question to the client, and co
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-16 | First version (REQUIREMENTS-01) |
+| 2 | 2026-12-19 | REQUIREMENTS-03: team members take turns playing the owner (Kerem in session 1, Gökhan Koray in session 2) |
