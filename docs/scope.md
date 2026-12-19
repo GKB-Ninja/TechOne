@@ -95,6 +95,8 @@ These are left out of the MVP but could come later. Each one would be added as a
 | Order cancellation with stock release | Not part of the topic's core scope. It adds an order status and a second way for stock to come back. | An order goes on to Delivered. Stock only comes back through an approved return (RETURN-04). |
 | Refunds for approved returns | Needs a refund step in the simulated payment service and a link from a return to its payment. No card covers it. | An approved return is decided and restocked; no money is moved back. |
 | Partial-line returns | Adds a quantity rule to return eligibility and to restocking. | A return covers the whole order line (Q5). |
+| A reason the customer writes on a return request | The owner chose to judge an item's condition only when the parcel is opened (client log, S2-10). | No reason field; a damaged item closes the return with stock unchanged. |
+| Staff ordering for a phone customer | Ordering is the customer's action (client log, S2-4). | Phone customers are sent to the site. |
 
 ## Out of scope
 
@@ -163,4 +165,4 @@ When the instructor replies, or makes another decision that affects the scope:
 | 3 | 2026-12-16 | SETUP-04 | Feasibility: the container registry is chosen (GitHub Container Registry). No scope change. |
 | 4 | 2026-12-16 | REQUIREMENTS-01 | Return window clarified as up to and including day 14 (the delivery day is day 0). Return rule added: an item that never arrives closes the return and the stock stays the same. Orders: one order can contain several products, all or nothing (A-10). Return requests: one per item, whatever happened to the first one, as architecture note D5 already says. Q1–Q8 marked as confirmed by the simulated client in session 1. Added links to client.md and the client log. Added USER-01's missing row as version 2, so SETUP-04's row moved from 2 to 3. |
 | 5 | 2026-12-17 | SETUP-05 | Feasibility: the test environment is chosen (a GitHub Actions runner), described plainly without quoting the assignment. No scope change. |
-| 6 | 2026-12-19 | REQUIREMENTS-03 | Client: team members take turns playing the owner instead of Kerem alone. No scope change. |
+| 6 | 2026-12-19 | REQUIREMENTS-03 | Client: team members take turns playing the owner instead of Kerem alone. Deferred features: a return reason written by the customer and staff ordering for a phone customer, both from session 2 (S2-10, S2-4). The MVP doesn't change. |
