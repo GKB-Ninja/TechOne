@@ -71,7 +71,7 @@ Source: S1-6, S2-7, S2-8, S2-9 (F-6, F-22, F-23, F-24); A-01, A-09, A-12; CR-6, 
 1. On 16 March customer1 opens the delivered order and asks to return the monitor, boxed and undamaged.
 2. The system checks the window: day 14 ended at midnight at the end of 15 March, store time. 16 March is outside it.
 3. The system rejects the request and creates no return. The customer sees why: "The return window ended on 15 March".
-4. There is no way for staff or the owner to accept it anyway (S2-7, CR-15).
+4. There is no way for staff to accept it anyway (S2-7, CR-15).
 
 **Exceptions**
 - The same request at 23:30 on 15 March is in time: a return is created with status Requested (S1-6, A-09).

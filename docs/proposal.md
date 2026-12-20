@@ -151,4 +151,4 @@ The topic's change challenge: a different return eligibility rule for one produc
 | 2 | 2026-12-13 | Better clarified the "How the topic meets the proposal rules" header and the topic name |
 | 3 | 2026-12-16 | SETUP-04: coverage and the versioned image are no longer planned; the toolchain lists them |
 | 4 | 2026-12-17 | SETUP-05: the test deploy is no longer planned; the toolchain lists it. R-04 is now only the rollback rehearsal, retitled and listed after R-05 |
-| 5 | 2026-12-19 | REQUIREMENTS-03: team members take turns playing the client |
+| 5 | 2026-12-19 | REQUIREMENTS-03: team members take turns playing the client. The second elicitation technique is the walkthrough of the running app; Q3 is marked as confirmed in S1-9 |
