@@ -35,14 +35,14 @@ Newest on top.
 
 | | |
 |---|---|
-| Date and time | 2026-12-19, questions sent at 22:40, answers received at 23:10 |
+| Date and time | 2026-12-19, questions sent at 22:40; all answers, including the follow-up S2-10, received by 23:10 |
 | Where | Written, on WhatsApp |
 | Client | Gökhan Koray Bülbül in role as the store's owner (simulated client) |
 | Team members | Beytullah (asks and writes the record) |
 | Technique | Prototype walkthrough: the owner first saw the running app, then answered prepared questions about it and about returns |
-| Prepared with | The questions [saved for session 2](#saved-for-session-2), the assumptions above and the running app on `main` (ORDER-01, PR #51) |
+| Prepared with | The questions [saved for session 2](#saved-for-session-2), the assumptions above and the running app on `main` at dd0deae (the merge of PR #52, CI run #96) |
 
-What the owner saw: the catalogue at `/products` with stock and a sold-out product; a customer ordering 2 mechanical keyboards, with their stock going from 8 to 6; an order that was too large rejected with "Not enough stock for product 4" and nothing changed; a staff account refused with "Only customers can order". Returns are not built yet, so the return questions are about how the owner wants them to work.
+What the owner saw: the catalogue at `/products` with stock and a sold-out product; a customer ordering 2 mechanical keyboards, with their stock going from 8 to 6; an order that was too large rejected with "Not enough stock for product <id>" (the number came from Beytullah's local database; the seed doesn't fix the ids) and nothing changed; a staff account refused with "Only customers can order". Returns are not built yet, so the return questions are about how the owner wants them to work.
 
 Left out on purpose, as in session 1: a different return rule for one product category (RETURN-06, the topic's change challenge).
 
@@ -62,6 +62,7 @@ Left out on purpose, as in session 1: a different return rule for one product ca
 **S2-4. Does "staff can't place orders" fit your decision?**
 - Checks: the answer Kerem gave during ORDER-01 ([below](#question-during-order-01-can-staff-order))
 - Answer: Yes. Ordering is the customer's job; staff who want to buy use a customer account with another e-mail address. Most orders come by phone today. In the first version staff don't order for a phone customer; we send the customer to the site. Ordering for a customer can come later. For counter sales, staff lower the stock by hand, as they do in the spreadsheet today.
+- Corrected by the owner on 2026-12-20 (review of PR #53): "lower the stock by hand" means subtracting what was sold, not typing a new total.
 
 **Returns**
 
@@ -85,7 +86,7 @@ Left out on purpose, as in session 1: a different return rule for one product ca
 
 **Decision on a conflicting expectation**
 
-**S2-10. In S2-5 you said the customer could write a short reason, but it can wait if it's extra work. In S2-6 you said you'd refuse a return if the customer wrote that they broke the item themselves. Without a reason field we can't make that refusal. Which one for the first version?**
+**S2-10 (follow-up question, asked after the answers to S2-1 to S2-9, answered by 23:10). In S2-5 you said the customer could write a short reason, but it can wait if it's extra work. In S2-6 you said you'd refuse a return if the customer wrote that they broke the item themselves. Without a reason field we can't make that refusal. Which one for the first version?**
 - Options: (A) an optional reason field; staff see it and may refuse, with a reason, when the customer says they broke the item. (B) No reason field; no refusal because of the item's condition at the request; the item is checked when the parcel is opened, and a damaged item closes the return with stock unchanged.
 - Answer: B. This withdraws the "broke it themselves" refusal from S2-6; the two don't go together. The item's condition is judged once, in one place, by the member of staff who opens the parcel; judging from what the customer wrote means two members of staff can read the same sentence differently, and I want one rule for everyone. The result is the same: a damaged item closes the return and stock doesn't change. Correct rules come before new fields, as I said in session 1. The cost is that a customer may send an item they broke themselves for nothing; I accept that for the first version. Write the reason field down as waiting for a later version.
 
@@ -97,7 +98,7 @@ Left out on purpose, as in session 1: a different return rule for one product ca
 | F-15 | A rejected order should name the short product by its name and say how many are left. ORDER-01's 409 answer gives only the product id. | S2-1, S2-3 | UI-01; ORDER-01's answer (Done, so a change goes through a new card) |
 | F-16 | The order steps after Created and the customer's own order list are missing. Returns can't start without delivery. The list matters least. | S2-1 | ORDER-03 (next on the critical path) |
 | F-17 | When two customers order the last item, the order processed first gets it, the other is rejected whole, stock never goes below zero, and the product shows as sold out at once. No waiting list for now. | S2-3 | ORDER-02, UI-01, scenario SC-1 |
-| F-18 | Staff can't order: confirmed. Most orders come by phone today, but in the first version staff don't order for a customer; customers are sent to the site. For counter sales staff lower the stock by hand. | S2-4 | Confirms CR-4 and architecture note D9; ordering for a customer is deferred (`scope.md`); counter sales use INVENTORY-01 |
+| F-18 | Staff can't order: confirmed. Most orders come by phone today, but in the first version staff don't order for a customer; customers are sent to the site. For counter sales staff subtract what was sold from the stock by hand. | S2-4 | Confirms CR-4 and architecture note D9; ordering for a customer is deferred (`scope.md`); counter sales: INVENTORY-01 sets an absolute value, which is open (below) |
 | F-19 | The owner's return flow matches the planned one: request with checks, staff decision with who and when, send or bring the item, check on unpacking, Restocked or Closed. Refunds stay manual. | S2-5 | Confirms RETURN-01 to RETURN-05 and the ReturnRequest state diagram |
 | F-20 | The owner first wanted an optional reason field (S2-5) and to refuse when a customer says they broke the item (S2-6). These conflict; he chose no reason field and no refusal because of condition at the request (S2-10). | S2-5, S2-6, S2-10 | RETURN-01, RETURN-03; the reason field is deferred (`scope.md`) |
 | F-21 | In time, staff don't refuse a return because they dislike the reason. The other refusal cases (a second request for the same item, part of a line) are blocked by the system. Every refusal still needs a reason the customer sees. | S2-6 | RETURN-03; F-7 |
@@ -112,7 +113,7 @@ Left out on purpose, as in session 1: a different return rule for one product ca
 | CR-12 | When an order is rejected for lack of stock, the answer shall name each short product and say how many of it are left. | F-15, F-17 |
 | CR-13 | When two orders need the last units of a product, the system shall accept the order processed first and reject the other whole. Available stock shall never go below 0. | F-14, F-17 |
 | CR-14 | For every delivered order, the customer shall see the last day a return can be requested, and after that day, the day the window ended. | F-22, F-23 |
-| CR-15 | No user, staff or owner, shall be able to accept a return request after the return window. | F-22 |
+| CR-15 | No user, customer or staff, shall be able to accept a return request after the return window. | F-22 |
 | CR-16 | For each return, the customer shall see the order and item, the current status with the date of every change, the reason for a rejection, what to do after approval, and why it was closed. The customer shall not see which member of staff decided. | F-23 |
 | CR-17 | When a return is approved, the customer shall see that they must send or bring the item, and that the return will be closed if it doesn't arrive. | F-24 |
 
@@ -124,6 +125,13 @@ Left out on purpose, as in session 1: a different return rule for one product ca
 | A-12 keeps its value: one request per item. | Store owner (simulated) | Otherwise every closed return could be opened again. | Status set to `Confirmed, S2-9` |
 | Staff can't place orders, including for phone customers in the first version. | Store owner (simulated) | Ordering is the customer's action. | Confirms the ORDER-01 answer; ordering for a customer is a deferred feature in [scope.md](scope.md#deferred-features) |
 | No exceptions to the return window. | Store owner (simulated) | One rule for everyone. | Nothing: CR-6 and RETURN-01 already reject day 15 |
+
+#### Still open after this session
+
+- **Set or subtract stock:** for counter sales the owner subtracts what was sold (S2-4, corrected), but INVENTORY-01 sets an absolute value. A set can overwrite an order's reservation and oversell (staff read 2, an order takes 1, staff type 1). For INVENTORY-01 and REQUIREMENTS-02.
+- **When staff reject a Requested return:** after S2-10 it is unclear when staff would reject one at all, although F-7 and RETURN-03 expect rejections with a reason. Ask in the next session.
+- **Where the staff rule from F-24 is written down** (wait at least 14 days after approval before closing as never received): REQUIREMENTS-02 decides.
+- **CR-12 names each short product**, but `OrderService` stops at the first short line today. A note for REQUIREMENTS-02.
 
 ### Saved for session 2
 

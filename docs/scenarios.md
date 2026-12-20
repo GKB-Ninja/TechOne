@@ -25,7 +25,7 @@ Source: S2-2, S2-3 (F-14, F-17); CR-5, CR-13. Cards: ORDER-01, ORDER-02.
 
 **Concurrent activity**
 - The two orders run at the same time. Exactly one of them gets the monitor; the stock never goes below 0 and the monitor is never sold twice. Showing this with a test against a real database is ORDER-02.
-- A member of staff sells a monitor at the counter at the same time and lowers the stock by hand (S2-4, INVENTORY-01). The same rule applies: whatever is processed first takes the stock.
+- Open: a counter sale at the same time. The owner subtracts what was sold (S2-4), but INVENTORY-01 sets an absolute value, which could overwrite this order's reservation (client log, session 2, "Still open").
 
 **Final state**
 - One order (customer1) with status Created and one line for the monitor. Stock 0, shown as out of stock.
@@ -49,7 +49,7 @@ Source: S1-3, S2-1, S2-3 (F-3, F-14, F-15); CR-5, CR-12. Cards: ORDER-01, UI-01.
 **Exceptions**
 - A quantity of 0 or less, or an empty order, is rejected before any stock is touched (ORDER-01).
 - A staff account can't order and gets a refusal (S2-4, CR-4).
-- Today the answer names only the product id ("Not enough stock for product 2"). Naming the product and the amount left is CR-12, not built yet.
+- Today the answer names only the product id ("Not enough stock for product <id>"). Naming the product and the amount left is CR-12, not built yet.
 
 **Concurrent activity**
 - If another order takes the last keyboards while this order runs, this order is rejected whole, as in SC-1.

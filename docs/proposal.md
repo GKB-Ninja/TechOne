@@ -60,7 +60,7 @@ Supporting work: accounts and roles (USER-01) and minimal browser pages for cust
 | Role | Uses the system? | Main goal | Possible conflict | Decision authority | Contact |
 |---|---|---|---|---|---|
 | Store owner (the client) | No: affected by stock accuracy and returns | Sell without overselling and keep returns under control | Customers want generous returns | Sets the rules: return window, category rules, who is staff | A team member in role, in turns, about one client session a week |
-| Store staff | Yes: operates it | Update stock and decide returns quickly and correctly | Whether every staff account may approve and restock (open question Q3) | Decides individual returns and restocking | Through the client role-player |
+| Store staff | Yes: operates it | Update stock and decide returns quickly and correctly | Whether every staff account may approve and restock (Q3, confirmed in session 1, S1-9) | Decides individual returns and restocking | Through the client role-player |
 | Customer | Yes | Order what is in stock, return items without hassle, see the status | The owner's return limits | None over the rules | Through the client role-player |
 
 REQUIREMENTS-01 refines this table in `docs/client.md`.
@@ -124,7 +124,7 @@ When two customers order the last unit at the same time, exactly one order is cr
 ## Feedback and independent review
 
 - **Client sessions:** a team member in the client role, in turns, about once a week, starting with the first interview (REQUIREMENTS-01). Each session is recorded in `docs/client-log.md`. Unanswered questions become numbered assumptions.
-- **A second elicitation technique:** document analysis of real store return policies, or a walkthrough of the browser pages (REQUIREMENTS-03).
+- **A second elicitation technique:** a walkthrough of the running app with the client role-player (REQUIREMENTS-03, session 2).
 - **Independent review:** the client role-player reviews the SRS in role (REQUIREMENTS-04).
 
 ## Change challenge

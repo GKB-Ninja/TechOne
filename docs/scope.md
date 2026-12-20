@@ -71,7 +71,7 @@ The MVP is one workflow, from order to restock:
 | 1 | Product catalogue | each product shows its name, category, price and available stock; a product with no stock shows as out of stock | CATALOG-01 |
 | 2 | Inventory | only staff set stock; stock is zero or a positive whole number; an invalid value changes nothing | INVENTORY-01 |
 | 3 | Orders within stock | one order can contain several products, and if one is short the whole order is rejected; an order never takes more than the available stock, also when two orders arrive at once; payment and delivery are simulated; order status steps can't be skipped or reversed | ORDER-01, ORDER-02, ORDER-03 |
-| 4 | Return requests | only for the customer's own delivered order, up to and including day 14 (Q1), and only one request per item, whatever happened to the first one (Q2, architecture note D5; A-12, still open) | RETURN-01, changed by RETURN-06 |
+| 4 | Return requests | only for the customer's own delivered order, up to and including day 14 (Q1), and only one request per item, whatever happened to the first one (Q2, architecture note D5; A-12, confirmed in S2-9) | RETURN-01, changed by RETURN-06 |
 | 5 | Return approval and restock | only staff decide; a rejection needs a reason the customer can see; an item in good condition goes back into stock once; a damaged one, or one that never arrives, closes the return and the stock stays the same | RETURN-03, RETURN-04 |
 | 6 | Return status tracking | only the transitions in the state diagram; every change saved with its time and user; customers see their own returns, staff see the ones waiting for a decision | RETURN-05 |
 
