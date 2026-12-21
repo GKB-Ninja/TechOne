@@ -1,0 +1,5 @@
+--- a/src/main/java/com/techone/order/OrderService.java
++++ b/src/main/java/com/techone/order/OrderService.java
+@@ requireValid @@
+-            if (line.quantity() <= 0) {
++            if (line.quantity() < 0) {

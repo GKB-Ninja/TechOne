@@ -1,0 +1,95 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------------< com.techone:techone >-------------------------
+[INFO] Building TechOne 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ techone ---
+[INFO] argLine set to -javaagent:/root/.m2/repository/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/app/target/jacoco.exec,excludes=com/techone/App.class:com/techone/**/Jdbc*.class
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ techone ---
+[INFO] Copying 5 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.14.0:compile (default-compile) @ techone ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 33 source files with javac [debug release 21] to target/classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ techone ---
+[INFO] skip non existing resourceDirectory /app/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.14.0:testCompile (default-testCompile) @ techone ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 13 source files with javac [debug release 21] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.5.5:test (default-test) @ techone ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.techone.BuildSetupTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.115 s -- in com.techone.BuildSetupTest
+[INFO] Running com.techone.catalog.CatalogHandlerTest
+Dec 21, 2026 3:15:16 PM com.techone.catalog.CatalogHandler handle
+WARNING: Catalogue failed: database is down
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.721 s -- in com.techone.catalog.CatalogHandlerTest
+[INFO] Running com.techone.catalog.CatalogServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.techone.catalog.CatalogServiceTest
+[INFO] Running com.techone.HealthHandlerTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.045 s -- in com.techone.HealthHandlerTest
+[INFO] Running com.techone.order.OrderHandlerTest
+Dec 21, 2026 3:15:17 PM com.techone.order.OrderHandler handle
+WARNING: Order failed: Could not place the order: connection refused
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.432 s -- in com.techone.order.OrderHandlerTest
+[INFO] Running com.techone.order.OrderServiceTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s -- in com.techone.order.OrderServiceTest
+[INFO] Running com.techone.user.AccessTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.techone.user.AccessTest
+[INFO] Running com.techone.user.PasswordHasherTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.351 s -- in com.techone.user.PasswordHasherTest
+[INFO] Running com.techone.user.SessionsTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.techone.user.SessionsTest
+[INFO] Running com.techone.user.SignInHandlerTest
+Dec 21, 2026 3:15:19 PM com.techone.user.SignInHandler handle
+WARNING: Sign-in failed: Could not read the account: connection refused
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.926 s -- in com.techone.user.SignInHandlerTest
+[INFO] Running com.techone.user.SignInServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.719 s -- in com.techone.user.SignInServiceTest
+[INFO] Running com.techone.user.StaffOnlyTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.039 s -- in com.techone.user.StaffOnlyTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 50, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ techone ---
+[INFO] Building jar: /app/target/techone-0.1.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- shade:3.6.2:shade (default) @ techone ---
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] checker-qual-3.55.1.jar, flyway-core-13.12.2.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/LICENSE.txt
+[WARNING] error_prone_annotations-2.50.0.jar, gson-2.15.0.jar define 1 overlapping classes: 
+[WARNING]   - META-INF.versions.9.module-info
+[WARNING] checker-qual-3.55.1.jar, error_prone_annotations-2.50.0.jar, flyway-core-13.12.2.jar, flyway-database-cockroachdb-13.12.2.jar, flyway-database-postgresql-13.12.2.jar, gson-2.15.0.jar, postgresql-42.7.14.jar, techone-0.1.0-SNAPSHOT.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/MANIFEST.MF
+[WARNING] maven-shade-plugin has detected that some files are
+[WARNING] present in two or more JARs. When this happens, only one
+[WARNING] single version of the file is copied to the uber jar.
+[WARNING] Usually this is not harmful and you can skip these warnings,
+[WARNING] otherwise try to manually exclude artifacts based on
+[WARNING] mvn dependency:tree -Ddetail=true and the above output.
+[WARNING] See https://maven.apache.org/plugins/maven-shade-plugin/
+[INFO] Replacing original artifact with shaded artifact.
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (report) @ techone ---
+[INFO] Loading execution data file /app/target/jacoco.exec
+[INFO] Analyzed bundle 'TechOne' with 31 classes
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  16.714 s
+[INFO] Finished at: 2026-12-21T15:15:25Z
+[INFO] ------------------------------------------------------------------------
