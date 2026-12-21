@@ -137,6 +137,10 @@ jobs:
           context: .
           push: ${{ env.PUSH == 'true' }}
           tags: ${{ env.IMAGE }}
+          # Reuse the image layers of earlier runs (TEST-02, D-06). The layer that downloads the
+          # Maven dependencies only changes with pom.xml, so most runs don't ask Maven Central at all.
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
