@@ -7,6 +7,7 @@ import com.techone.catalog.JdbcProductRepository;
 import com.techone.order.JdbcOrderRepository;
 import com.techone.order.OrderHandler;
 import com.techone.order.OrderService;
+import com.techone.order.SimulatedPaymentGateway;
 import com.techone.user.JdbcUserRepository;
 import com.techone.user.PasswordHasher;
 import com.techone.user.Sessions;
@@ -17,6 +18,7 @@ import java.net.InetSocketAddress;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.time.Clock;
 import java.util.Properties;
 import java.util.logging.Logger;
 import org.flywaydb.core.Flyway;
@@ -78,7 +80,8 @@ public final class App {
         server.createContext("/sign-in", new SignInHandler(
                 new SignInService(users, hasher), sessions));
         server.createContext("/orders", new OrderHandler(
-                new OrderService(new JdbcOrderRepository(url, user, password)), sessions));
+                new OrderService(new JdbcOrderRepository(url, user, password),
+                        new SimulatedPaymentGateway(), Clock.systemUTC()), sessions));
         server.start();
         LOG.info("TechOne is listening on port " + port);
     }

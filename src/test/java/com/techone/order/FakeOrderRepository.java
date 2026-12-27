@@ -1,6 +1,7 @@
 package com.techone.order;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -18,6 +19,7 @@ final class FakeOrderRepository implements OrderRepository {
     private final Map<Long, BigDecimal> prices = new HashMap<>();
     private final List<PlacedOrder> saved = new ArrayList<>();
     private final List<Long> reserved = new ArrayList<>();
+    private final Map<Long, Instant> deliveryTimes = new HashMap<>();
 
     void addProduct(long productId, String price, int availableStock) {
         prices.put(productId, new BigDecimal(price));
@@ -37,6 +39,11 @@ final class FakeOrderRepository implements OrderRepository {
 
     OrderStatus statusOf(long orderId) {
         return saved.stream().filter(order -> order.id() == orderId).findFirst().orElseThrow().status();
+    }
+
+    /** ORDER-03: when the order was delivered, or empty when no delivery time is saved. */
+    Optional<Instant> deliveryTimeOf(long orderId) {
+        return Optional.ofNullable(deliveryTimes.get(orderId));
     }
 
     List<PlacedOrder> savedOrders() {

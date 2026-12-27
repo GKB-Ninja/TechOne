@@ -2,6 +2,7 @@ package com.techone.order;
 
 import com.techone.user.User;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -10,9 +11,13 @@ import java.util.List;
 public final class OrderService {
 
     private final OrderRepository orders;
+    private final PaymentGateway payments;
+    private final Clock clock;
 
-    public OrderService(OrderRepository orders) {
+    public OrderService(OrderRepository orders, PaymentGateway payments, Clock clock) {
         this.orders = orders;
+        this.payments = payments;
+        this.clock = clock;
     }
 
     /**

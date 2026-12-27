@@ -3,6 +3,10 @@ package com.techone.order;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -14,9 +18,11 @@ import org.junit.jupiter.api.Test;
 class OrderStepsTest {
 
     private static final long CUSTOMER = 7;
+    private static final Instant NOW = Instant.parse("2027-03-01T09:00:00Z");
 
     private final FakeOrderRepository repository = new FakeOrderRepository();
-    private final OrderService orders = new OrderService(repository);
+    private final OrderService orders = new OrderService(
+            repository, new SimulatedPaymentGateway(), Clock.fixed(NOW, ZoneOffset.UTC));
 
     @Test
     @DisplayName("ORDER-03: an order moves from Created to Paid, Shipped and Delivered")
@@ -48,6 +54,18 @@ class OrderStepsTest {
         assertRejected(OrderStatus.SHIPPED, OrderStatus.PAID);
         assertRejected(OrderStatus.DELIVERED, OrderStatus.SHIPPED);
         assertRejected(OrderStatus.DELIVERED, OrderStatus.DELIVERED);
+    }
+
+    @Test
+    @DisplayName("ORDER-03: the delivery time is saved when the order is delivered, and not before")
+    void deliveryTimeIsSavedOnDelivery() {
+        long order = repository.addOrder(CUSTOMER, OrderStatus.PAID);
+
+        orders.moveTo(order, OrderStatus.SHIPPED);
+        assertEquals(Optional.empty(), repository.deliveryTimeOf(order));
+
+        orders.moveTo(order, OrderStatus.DELIVERED);
+        assertEquals(Optional.of(NOW), repository.deliveryTimeOf(order));
     }
 
     private void assertRejected(OrderStatus from, OrderStatus to) {

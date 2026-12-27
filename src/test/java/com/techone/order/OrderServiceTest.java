@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.techone.user.Role;
 import com.techone.user.User;
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -27,7 +29,9 @@ class OrderServiceTest {
 
     private final User customer = new User(7, "customer1@techone.test", Role.CUSTOMER);
     private final FakeOrderRepository repository = new FakeOrderRepository();
-    private final OrderService orders = new OrderService(repository);
+    private final List<BigDecimal> charged = new ArrayList<>();
+    private final OrderService orders = new OrderService(
+            repository, (orderId, total) -> charged.add(total), Clock.systemUTC());
 
     @BeforeEach
     void addProducts() {
@@ -43,9 +47,30 @@ class OrderServiceTest {
 
         assertEquals(List.of(order), repository.savedOrders());
         assertEquals(customer.id(), order.customerId());
-        assertEquals(OrderStatus.CREATED, order.status());
         assertEquals(List.of(new OrderLine(PRODUCT_A, 3, new BigDecimal("24.50"))), order.lines());
         assertEquals(2, repository.stockOf(PRODUCT_A));
+    }
+
+    @Test
+    @DisplayName("ORDER-03: placing an order charges its total once, and the order becomes Paid")
+    void placedOrderIsPaid() {
+        PlacedOrder order = orders.placeOrder(customer, List.of(
+                new RequestedLine(PRODUCT_A, 2),
+                new RequestedLine(PRODUCT_B, 1)));
+
+        // 2 x 24.50 + 1 x 9.90
+        assertEquals(List.of(new BigDecimal("58.90")), charged);
+        assertEquals(OrderStatus.PAID, order.status());
+        assertEquals(OrderStatus.PAID, repository.statusOf(order.id()));
+    }
+
+    @Test
+    @DisplayName("ORDER-03: an order that is short on stock is never charged")
+    void rejectedOrderIsNotCharged() {
+        assertThrows(InsufficientStockException.class,
+                () -> orders.placeOrder(customer, List.of(new RequestedLine(PRODUCT_A, 6))));
+
+        assertEquals(List.of(), charged);
     }
 
     @Test

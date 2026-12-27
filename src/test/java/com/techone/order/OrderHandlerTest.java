@@ -16,6 +16,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Clock;
 import java.util.function.Function;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,7 +48,8 @@ class OrderHandlerTest {
         repository.addProduct(PRODUCT_A, "24.50", 5);
         repository.addProduct(PRODUCT_C, "189.00", 0);
         server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
-        server.createContext("/orders", new OrderHandler(new OrderService(repository), sessions));
+        server.createContext("/orders", new OrderHandler(new OrderService(
+                repository, new SimulatedPaymentGateway(), Clock.systemUTC()), sessions));
         server.start();
         url = URI.create("http://localhost:" + server.getAddress().getPort() + "/orders");
     }
@@ -91,7 +93,7 @@ class OrderHandlerTest {
         assertEquals(201, response.statusCode());
         JsonObject order = JsonParser.parseString(response.body()).getAsJsonObject();
         assertEquals(repository.savedOrders().get(0).id(), order.get("id").getAsLong());
-        assertEquals("CREATED", order.get("status").getAsString());
+        assertEquals("PAID", order.get("status").getAsString());
         JsonObject line = order.getAsJsonArray("lines").get(0).getAsJsonObject();
         assertEquals(PRODUCT_A, line.get("productId").getAsLong());
         assertEquals(3, line.get("quantity").getAsInt());
@@ -185,7 +187,8 @@ class OrderHandlerTest {
             }
         };
         server.createContext("/orders-database-down",
-                new OrderHandler(new OrderService(databaseDown), sessions));
+                new OrderHandler(new OrderService(
+                        databaseDown, new SimulatedPaymentGateway(), Clock.systemUTC()), sessions));
         URI address = url.resolve("/orders-database-down");
         String token = sessions.start(customer);
 
