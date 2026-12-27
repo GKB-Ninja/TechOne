@@ -71,6 +71,19 @@ final class FakeOrderRepository implements OrderRepository {
                 workingOrders.add(new PlacedOrder(id, customerId, OrderStatus.CREATED, List.copyOf(lines)));
                 return id;
             }
+
+            @Override
+            public boolean changeStatus(long orderId, OrderStatus from, OrderStatus to) {
+                // Same condition as the UPDATE: only if the order has the status "from" now.
+                for (int i = 0; i < workingOrders.size(); i++) {
+                    PlacedOrder order = workingOrders.get(i);
+                    if (order.id() == orderId && order.status() == from) {
+                        workingOrders.set(i, new PlacedOrder(order.id(), order.customerId(), to, order.lines()));
+                        return true;
+                    }
+                }
+                return false;
+            }
         });
         // Commit: only reached when the work didn't throw.
         stock.clear();

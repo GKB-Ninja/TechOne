@@ -37,6 +37,13 @@ public final class JdbcOrderRepository implements OrderRepository {
             VALUES (?, ?, ?, ?)
             """;
 
+    // ORDER-03: the status only changes when the order is at the step before it.
+    private static final String CHANGE_STATUS = """
+            UPDATE customer_order
+            SET status = ?
+            WHERE id = ? AND status = ?
+            """;
+
     private final String url;
     private final Properties settings;
 
@@ -103,6 +110,18 @@ public final class JdbcOrderRepository implements OrderRepository {
                 return orderId;
             } catch (SQLException e) {
                 throw new IllegalStateException("Could not save the order: " + e.getMessage(), e);
+            }
+        }
+
+        @Override
+        public boolean changeStatus(long orderId, OrderStatus from, OrderStatus to) {
+            try (PreparedStatement statement = connection.prepareStatement(CHANGE_STATUS)) {
+                statement.setString(1, to.name());
+                statement.setLong(2, orderId);
+                statement.setString(3, from.name());
+                return statement.executeUpdate() == 1;
+            } catch (SQLException e) {
+                throw new IllegalStateException("Could not change order " + orderId + ": " + e.getMessage(), e);
             }
         }
     }

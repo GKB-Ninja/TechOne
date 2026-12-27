@@ -49,7 +49,12 @@ public final class OrderService {
      * @throws InvalidOrderStepException if this would skip or reverse a step
      */
     public void moveTo(long orderId, OrderStatus status) {
-        // Red: nothing moves yet.
+        boolean moved = status.previous()
+                .map(from -> orders.inTransaction(transaction -> transaction.changeStatus(orderId, from, status)))
+                .orElse(false);
+        if (!moved) {
+            throw new InvalidOrderStepException(orderId, status);
+        }
     }
 
     /** Checks the order before any stock is touched. */

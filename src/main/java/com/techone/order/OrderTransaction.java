@@ -16,4 +16,10 @@ public interface OrderTransaction {
 
     /** Saves a new order with status Created and returns its id. */
     long save(long customerId, List<OrderLine> lines);
+
+    /**
+     * Changes the order's status, but only if it is {@code from} now: one conditional UPDATE, so
+     * two requests can't both make the same step (ORDER-03). Returns whether the status changed.
+     */
+    boolean changeStatus(long orderId, OrderStatus from, OrderStatus to);
 }
