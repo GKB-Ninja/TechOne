@@ -43,6 +43,15 @@ public final class OrderService {
         });
     }
 
+    /**
+     * Moves an order to its next status (ORDER-03): Created, Paid, Shipped, Delivered.
+     *
+     * @throws InvalidOrderStepException if this would skip or reverse a step
+     */
+    public void moveTo(long orderId, OrderStatus status) {
+        // Red: nothing moves yet.
+    }
+
     /** Checks the order before any stock is touched. */
     private static void requireValid(List<RequestedLine> lines) {
         if (lines.isEmpty()) {

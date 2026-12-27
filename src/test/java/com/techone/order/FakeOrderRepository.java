@@ -28,6 +28,17 @@ final class FakeOrderRepository implements OrderRepository {
         return stock.get(productId);
     }
 
+    /** ORDER-03: puts an order with this status in the database and returns its id. */
+    long addOrder(long customerId, OrderStatus status) {
+        long id = saved.size() + 1;
+        saved.add(new PlacedOrder(id, customerId, status, List.of()));
+        return id;
+    }
+
+    OrderStatus statusOf(long orderId) {
+        return saved.stream().filter(order -> order.id() == orderId).findFirst().orElseThrow().status();
+    }
+
     List<PlacedOrder> savedOrders() {
         return saved;
     }

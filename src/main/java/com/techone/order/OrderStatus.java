@@ -1,6 +1,9 @@
 package com.techone.order;
 
-/** ORDER-01: the status of an order. ORDER-03 adds Paid, Shipped and Delivered. */
+/** ORDER-01, ORDER-03: the status of an order. An order goes through these steps in this order. */
 public enum OrderStatus {
-    CREATED
+    CREATED,
+    PAID,
+    SHIPPED,
+    DELIVERED
 }
