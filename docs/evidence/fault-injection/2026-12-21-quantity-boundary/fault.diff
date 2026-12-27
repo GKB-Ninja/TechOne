@@ -1,5 +1,13 @@
+diff --git a/src/main/java/com/techone/order/OrderService.java b/src/main/java/com/techone/order/OrderService.java
+index ebe49ac..add2d03 100644
 --- a/src/main/java/com/techone/order/OrderService.java
 +++ b/src/main/java/com/techone/order/OrderService.java
-@@ requireValid @@
+@@ -49,7 +49,7 @@ public final class OrderService {
+             throw new InvalidOrderException("An order needs at least one product");
+         }
+         for (RequestedLine line : lines) {
 -            if (line.quantity() <= 0) {
 +            if (line.quantity() < 0) {
+                 throw new InvalidOrderException(
+                         "Quantity must be 1 or more, product " + line.productId() + " has " + line.quantity());
+             }
