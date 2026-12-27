@@ -79,7 +79,7 @@ Each system requirement refines one or more user requirements. Exceptions, bound
 - Boundaries: quantity 1 is accepted, 0 and -1 are rejected. A body that isn't the expected JSON gets 400.
 - Verification: test, `OrderServiceTest.quantity0IsRejected`, `negativeQuantityIsRejected`, `emptyOrderIsRejected`, `OrderHandlerTest.quantity0Gets400`, `badJsonGets400`.
 
-**SR-5 Stock is taken when the order is placed.** When an order is accepted, the system shall lower each product's available stock by the line's quantity in the same transaction that saves the order, and save the order with status Created and each line's price at that moment.
+**SR-5 Stock is taken when the order is placed.** When an order is accepted, the system shall lower each product's available stock by the line's quantity in the same transaction that saves the order, and save each line's price at that moment. The order then goes through the steps in SR-11.
 - Classification: system, functional, domain (inventory). Refines UR-2. Source: S2-2 ("stock must go down the moment the order is placed"), F-14, CR-1.
 - Rationale: the store's oversell came from updating stock later (S2-2).
 - Priority: Must. Depends on: SR-4. Status: Implemented (ORDER-01; architecture note D1). Version: 1.
@@ -123,7 +123,7 @@ Each system requirement refines one or more user requirements. Exceptions, bound
 
 ### Order status
 
-**SR-11 Order steps.** An order shall move only Created → Paid → Shipped → Delivered. The simulated payment service marks it Paid and the simulated delivery service marks it Delivered (A-04, A-06); ORDER-03 documents who or what triggers each step. A step that skips or reverses shall be rejected, and the status shall stay the same. When the order becomes Delivered, the system shall save the delivery date and time.
+**SR-11 Order steps.** An order shall move only Created → Paid → Shipped → Delivered. The simulated payment, which always succeeds (A-04), marks it Paid when it is placed; staff mark it Shipped; the simulated delivery service marks it Delivered (A-06), and in this version staff send that message for it. ORDER-03 (PR #55) documents who triggers each step. A step that skips or reverses shall be rejected, and the status shall stay the same. When the order becomes Delivered, the system shall save the delivery date and time.
 - Classification: system, functional. Refines UR-4. Source: S1-4, S1-5, S2-1, F-5, F-16, A-04, A-06; ORDER-03's card; the state diagram.
 - Rationale: returns start from the delivery date (F-5); payment always succeeds in this version (A-04).
 - Priority: Must. Depends on: SR-5. Status: Agreed (ORDER-03, #10). Version: 1.
@@ -131,6 +131,7 @@ Each system requirement refines one or more user requirements. Exceptions, bound
 
 **SR-12 Own orders.** A signed-in customer shall see their own orders with their status and lines, and never another customer's.
 - Classification: system, functional. Refines UR-4. Source: S2-1, F-16.
+- Rationale: customers want to see their orders later without calling the store (goal 4), and an order list must never show someone else's orders.
 - Priority: Should ("that matters least", S2-1). Depends on: SR-11. Status: Agreed (ORDER-03). Version: 1.
 - Verification: test in ORDER-03 (customer2 gets none of customer1's orders).
 
@@ -165,11 +166,13 @@ Each system requirement refines one or more user requirements. Exceptions, bound
 
 **SR-17 Return status and history.** A return's status shall change only Requested → Approved or Rejected, and Approved → Restocked or Closed. Any other change shall be rejected and the status shall stay the same. Every change shall be saved with its time and the user who made it. Staff shall see the list of returns waiting for a decision.
 - Classification: system, functional. Refines UR-6, UR-7. Source: S1-9, F-9, CR-7; the state diagram; RETURN-05's card.
+- Rationale: the owner wants a name and a time on every decision (S1-9), and a return that could jump or go back between states could add stock twice or reopen a closed request (goal 3). Staff need the waiting list to decide at all.
 - Priority: Must. Depends on: SR-13, SR-15, SR-16. Status: Agreed (RETURN-05, #15). Version: 1.
 - Verification: test in RETURN-05; the code and the state diagram agree (review).
 
 **SR-18 What the customer sees on a return.** For each of their own returns, a customer shall see the order and the item, the current status with the date of every change, the reason if it was rejected, what to do after approval (send or bring the item, and that the return is closed if it doesn't arrive), and why it was closed (damaged or never received). The customer shall not see which member of staff decided; that is saved for the owner (SR-17). A customer shall never see another customer's returns.
 - Classification: system, functional. Refines UR-7. Source: S2-8, S2-9, F-23, F-24, CR-16, CR-17.
+- Rationale: what the customer sees answers the questions they would otherwise call the store about (S2-8, goal 4); who decided is kept for the owner only, as he asked (S2-8).
 - Priority: Should. Depends on: SR-17. Status: Agreed (RETURN-05, in the API); the page is deferred with UI-01. Version: 1.
 - Verification: test in RETURN-05.
 
@@ -194,14 +197,16 @@ Each NFR names what is measured, the threshold and the conditions. TEST-01 (#38)
 
 **NFR-2 A new staff member finishes a first return.** A member of staff who has never used TechOne shall be able to approve a waiting return and record the item as received in good condition within 5 minutes, without help.
 - Classification: system, non-functional (usability). Refines UR-6, UR-8. Source: S1-11, F-12, CR-11.
+- Rationale: the store has three staff besides the owner (F-1) and new staff must be able to handle returns without training (S1-11).
 - Measure: time from opening the staff sign-in page to seeing the return as Restocked; whether the person asked for help.
 - Conditions (team proposal): participants are at least 2 people who haven't used TechOne's staff pages and didn't build them (for example classmates), each given a staff account and one Requested return. The task is given in one sentence ("approve the return of the 24-inch monitor and put it back in stock"); nobody explains the pages. Desktop browser, the app running locally from the README.
 - Threshold: every participant finishes within 5 minutes without help.
-- Priority: Should. Depends on: SR-15, SR-16, UI-02. Status: Agreed, but it can't be measured in this version: the staff pages (UI-02) are deferred. TEST-01 records this as a limitation, with the reason. Version: 1.
+- Priority: Should. Depends on: SR-15, SR-16, UI-02. Status: Deferred: it can't be measured in this version, because the staff pages (UI-02) are deferred. TEST-01 records this as a limitation, with the reason. Version: 1.
 - Verification: usability check, with each participant's time recorded, once UI-02 exists.
 
 **NFR-3 No oversell under concurrent orders.** Over 100 repeated runs of two orders for the last unit of a product sent at the same time, exactly one order shall be created each time, the other shall get the insufficient-stock answer, and the available stock shall end at 0. No run may end with stock below 0 or with two orders.
 - Classification: system, non-functional (reliability, data integrity), domain (inventory). Refines UR-2. Source: S2-2, S2-3, F-14, F-17, CR-13.
+- Rationale: goal 1. A race shows up rarely, so one passing run proves little; many repeated runs without a failure are the evidence that two orders can't both take the last unit.
 - Measure: per run, the number of orders created and the final stock; over all runs, the number of failed runs.
 - Conditions (team proposal): the integration test against a real PostgreSQL 17 database in CI, both orders started together from separate threads, repeated 100 times in one test run.
 - Threshold: 0 failed runs out of 100.
@@ -210,8 +215,9 @@ Each NFR names what is measured, the threshold and the conditions. TEST-01 (#38)
 
 **NFR-4 Credentials and staff-only actions are protected.** No password shall be stored or kept in the repository in plain text: each password shall be stored as a PBKDF2-HMAC-SHA256 hash with at least 600,000 iterations and its own random salt of at least 16 bytes. Every staff-only endpoint shall answer 401 without a valid session and 403 to a customer.
 - Classification: system, non-functional (security). Refines UR-6, SR-2. Source: team, risk R-08, USER-01 (architecture note D8).
+- Rationale: goal 3 only holds if a customer can't act as staff, and a leaked password or hash in a public repository would let anyone sign in as staff.
 - Measure: the stored hash format and its parameters; the share of staff-only endpoints with an automated test for the 401 and the 403 answer; plain passwords or hashes found in the repository.
-- Conditions: the code on `main` and the seed data; the check is repeated for each new staff-only endpoint (INVENTORY-01, RETURN-03, RETURN-04).
+- Conditions: the code on `main` and the seed data; the check is repeated for each new staff-only endpoint: changing stock (INVENTORY-01), marking an order shipped or delivered (ORDER-03, `POST /orders/<id>/ship` and `/deliver`, PR #55), deciding a return (RETURN-03), recording a returned item (RETURN-04) and the list of returns waiting for a decision (RETURN-05).
 - Threshold: 600,000 iterations or more and 16-byte salts; 100% of staff-only endpoints tested for both answers; 0 passwords or hashes in the repository.
 - Priority: Must. Depends on: SR-2. Status: Implemented for USER-01 (`PasswordHasherTest`, `StaffOnlyTest`); each staff-only card adds its endpoint's tests. Version: 1.
 - Verification: test and review (the reviewer of every PR that touches seed data or configuration checks it, R-08).
@@ -220,14 +226,14 @@ Each NFR names what is measured, the threshold and the conditions. TEST-01 (#38)
 
 How the team builds and checks TechOne. These are not product behaviour. Each is set out in the [working agreement](working-agreement.md) or [`docs/ci.md`](ci.md), which stay the place where the rule is kept.
 
-| ID | Statement | Source | Verification |
-|---|---|---|---|
-| OR-1 | Every change to `main` shall come through a pull request approved by another team member, with a comment saying what was checked (behaviour, requirements, tests or maintainability). | Assignment section 6; working agreement | The `main` ruleset; PR history |
-| OR-2 | Every pull request and every push to `main` shall be built and tested automatically; a pull request shall not be merged unless **Build and test** is green. | Assignment section 8; SETUP-02 | `.github/workflows/ci.yml`, the ruleset, `docs/ci.md` |
-| OR-3 | Every Feature card shall record at least one Red–Green–Refactor cycle, with the Red commit kept on a retained branch. | Assignment section 7; working agreement | `docs/tdd-log.md` |
-| OR-4 | Every good build of `main` shall be packaged as a versioned image and deployed to the test environment, with a `/health` smoke test. | Assignment section 8; SETUP-04, SETUP-05 | The **Build image** and **Deploy to test** jobs |
-| OR-5 | Each PR shall name the requirement IDs it implements once the baseline is tagged, and every requirement shall trace to its card and tests. | Assignment sections 3 and 4; PR template | `docs/traceability.md` (REQUIREMENTS-04) |
-| OR-6 | AI output used in the project shall be recorded each day, with what was checked or changed. | Assignment; working agreement | `docs/ai-usage.md` |
+| ID | Statement | Classification | Source | Rationale | Priority | Depends on | Status | Version | Verification |
+|---|---|---|---|---|---|---|---|---|---|
+| OR-1 | Every change to `main` shall come through a pull request approved by another team member, with a comment saying what was checked (behaviour, requirements, tests or maintainability). | organisational | Assignment section 6; working agreement | A second person catches what the author misses (D-02 was found this way), and the comment shows what was checked. | Must | none | Implemented (`main` ruleset) | 1 | The `main` ruleset; PR history |
+| OR-2 | Every pull request and every push to `main` shall be built and tested automatically; a pull request shall not be merged unless **Build and test** is green. | organisational | Assignment section 8; SETUP-02 | A broken build or a failing test never reaches `main`, so `main` always works. | Must | none | Implemented (SETUP-02) | 1 | `.github/workflows/ci.yml`, the ruleset, `docs/ci.md` |
+| OR-3 | Every Feature card shall record at least one Red–Green–Refactor cycle, with the Red commit kept on a retained branch. | organisational | Assignment section 7; working agreement | The failing test written first shows the behaviour was missing, and keeps it covered afterwards. | Must | OR-2 | Implemented (working agreement) | 1 | `docs/tdd-log.md` |
+| OR-4 | Every good build of `main` shall be packaged as a versioned image and deployed to the test environment, with a `/health` smoke test. | organisational | Assignment section 8; SETUP-04, SETUP-05 | Each `main` build is known to start and reach its database in a clean environment, not only on one laptop. | Must | OR-2 | Implemented (SETUP-04, SETUP-05) | 1 | The **Build image** and **Deploy to test** jobs |
+| OR-5 | Each PR shall name the requirement IDs it implements once the baseline is tagged, and every requirement shall trace to its card and tests. | organisational | Assignment sections 3 and 4; PR template | Every requirement can be followed to the code and the tests that check it, and back. | Must | REQUIREMENTS-04 | Agreed (REQUIREMENTS-04) | 1 | `docs/traceability.md` (REQUIREMENTS-04) |
+| OR-6 | AI output used in the project shall be recorded each day, with what was checked or changed. | organisational | Assignment; working agreement | The assignment asks for it, and it shows what the team checked or changed in the AI output. | Must | none | Implemented (KANBAN-02) | 1 | `docs/ai-usage.md` |
 
 ## Form-based specifications
 
@@ -317,7 +323,7 @@ A candidate isn't a requirement until it is decided here (assignment section 3).
 | K-5 | After S2-10, it isn't clear when staff would reject a Requested return at all: the other refusal cases are blocked by the system (F-21), yet RETURN-03 and F-7 expect rejections with a reason. | Keep the rejection with a required reason (SR-15), because the owner wants every refusal to have one. When staff use it is new assumption A-13, for the next client session (Beytullah plays the client). | Kerem, REQUIREMENTS-02; the client agreed on 2026-12-27 to answer it in the next session | SR-15 |
 | K-6 | F-24's staff rule (wait 14 days after approval before closing as never received) has no place yet. | Written down as a rule for staff (BR-1), not enforced by the system, as the owner asked. The API gives the approval date (SR-17), so staff can apply it. | Kerem, REQUIREMENTS-02, from S2-9 | SR-16, BR-1 |
 
-**New assumption A-13** (to add to the [client log](client-log.md#assumptions)): staff reject a Requested return only in cases the system can't check, such as a request the owner knows is a mistake, and always with a reason the customer sees. Cards: RETURN-03. If the answer is different: if staff never reject, the Rejected status and RETURN-03's rejection criteria can go; the state diagram changes.
+**New assumption A-13** (in the [client log](client-log.md#assumptions)): staff reject a Requested return only in cases the system can't check, such as a request the owner knows is a mistake, and always with a reason the customer sees. Cards: RETURN-03. If the answer is different: if staff never reject, the Rejected status and RETURN-03's rejection criteria can go; the state diagram changes.
 
 ## Dependencies
 
@@ -335,6 +341,7 @@ The working agreement asks that a card's criteria change with a comment saying w
 |---|---|---|---|
 | INVENTORY-01 (#7) | Staff add or subtract an amount instead of setting a total; a subtraction below 0 is rejected; the change is one conditional UPDATE | SR-9, SR-10, NFR-4 | S2-4, K-2 |
 | RETURN-01 (#11) | Day 14 ends at midnight store time (15 March 23:59 accepted, 16 March 00:00 rejected); no user can accept a request outside the window; the API gives each delivered order's last return day | SR-13, SR-14 | A-09, CR-14, CR-15 |
+| ORDER-02 (#9) | "The test passes reliably over repeated runs" gets its value: 100 runs in one test run, 0 failures | SR-8, NFR-3 | CR-13, R2-4 |
 | RETURN-05 (#15) | What the customer sees on a return: dates of every change, the rejection reason, what to do after approval, the reason it was closed; not who decided | SR-17, SR-18 | CR-16, CR-17 |
 
 ## Version history
