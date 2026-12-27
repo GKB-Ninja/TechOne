@@ -6,6 +6,8 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
@@ -42,6 +44,12 @@ public final class JdbcOrderRepository implements OrderRepository {
             UPDATE customer_order
             SET status = ?
             WHERE id = ? AND status = ?
+            """;
+
+    private static final String SAVE_DELIVERY_TIME = """
+            UPDATE customer_order
+            SET delivered_at = ?
+            WHERE id = ?
             """;
 
     private final String url;
@@ -122,6 +130,18 @@ public final class JdbcOrderRepository implements OrderRepository {
                 return statement.executeUpdate() == 1;
             } catch (SQLException e) {
                 throw new IllegalStateException("Could not change order " + orderId + ": " + e.getMessage(), e);
+            }
+        }
+
+        @Override
+        public void saveDeliveryTime(long orderId, Instant deliveredAt) {
+            try (PreparedStatement statement = connection.prepareStatement(SAVE_DELIVERY_TIME)) {
+                statement.setObject(1, deliveredAt.atOffset(ZoneOffset.UTC));
+                statement.setLong(2, orderId);
+                statement.executeUpdate();
+            } catch (SQLException e) {
+                throw new IllegalStateException(
+                        "Could not save the delivery of order " + orderId + ": " + e.getMessage(), e);
             }
         }
     }

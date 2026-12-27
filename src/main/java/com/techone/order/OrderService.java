@@ -22,7 +22,8 @@ public final class OrderService {
 
     /**
      * Places an order for the customer and returns it. In one transaction, each line takes its
-     * quantity out of the product's stock, then the order is saved with status Created.
+     * quantity out of the product's stock, then the order is saved with status Created. Then the
+     * payment service charges the total, and the order becomes Paid (ORDER-03).
      *
      * <p>The lines are reserved in productId order. In the database a reserved product stays locked
      * until the transaction ends, so two orders for the same products lock them in the same order
@@ -33,7 +34,7 @@ public final class OrderService {
      */
     public PlacedOrder placeOrder(User customer, List<RequestedLine> lines) {
         requireValid(lines);
-        return orders.inTransaction(transaction -> {
+        PlacedOrder created = orders.inTransaction(transaction -> {
             List<OrderLine> placed = new ArrayList<>();
             List<RequestedLine> byProduct = lines.stream()
                     .sorted(Comparator.comparingLong(RequestedLine::productId))
@@ -46,16 +47,33 @@ public final class OrderService {
             long id = transaction.save(customer.id(), placed);
             return new PlacedOrder(id, customer.id(), OrderStatus.CREATED, List.copyOf(placed));
         });
+        // Paid only after the order is saved, so an order that is short is never charged.
+        payments.charge(created.id(), total(created.lines()));
+        moveTo(created.id(), OrderStatus.PAID);
+        return new PlacedOrder(created.id(), created.customerId(), OrderStatus.PAID, created.lines());
+    }
+
+    private static BigDecimal total(List<OrderLine> lines) {
+        return lines.stream()
+                .map(line -> line.unitPrice().multiply(BigDecimal.valueOf(line.quantity())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     /**
-     * Moves an order to its next status (ORDER-03): Created, Paid, Shipped, Delivered.
+     * Moves an order to its next status (ORDER-03): Created, Paid, Shipped, Delivered. The time
+     * of delivery is saved with the last step, because the return window starts there (A-06).
      *
      * @throws InvalidOrderStepException if this would skip or reverse a step
      */
     public void moveTo(long orderId, OrderStatus status) {
         boolean moved = status.previous()
-                .map(from -> orders.inTransaction(transaction -> transaction.changeStatus(orderId, from, status)))
+                .map(from -> orders.inTransaction(transaction -> {
+                    boolean changed = transaction.changeStatus(orderId, from, status);
+                    if (changed && status == OrderStatus.DELIVERED) {
+                        transaction.saveDeliveryTime(orderId, clock.instant());
+                    }
+                    return changed;
+                }))
                 .orElse(false);
         if (!moved) {
             throw new InvalidOrderStepException(orderId, status);

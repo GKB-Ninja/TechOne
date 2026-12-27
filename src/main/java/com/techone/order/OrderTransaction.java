@@ -1,6 +1,7 @@
 package com.techone.order;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,4 +23,7 @@ public interface OrderTransaction {
      * two requests can't both make the same step (ORDER-03). Returns whether the status changed.
      */
     boolean changeStatus(long orderId, OrderStatus from, OrderStatus to);
+
+    /** Saves when the order was delivered (ORDER-03). */
+    void saveDeliveryTime(long orderId, Instant deliveredAt);
 }

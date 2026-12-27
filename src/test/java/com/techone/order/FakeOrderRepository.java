@@ -59,6 +59,7 @@ final class FakeOrderRepository implements OrderRepository {
     public <T> T inTransaction(Function<OrderTransaction, T> work) {
         Map<Long, Integer> workingStock = new HashMap<>(stock);
         List<PlacedOrder> workingOrders = new ArrayList<>(saved);
+        Map<Long, Instant> workingDeliveries = new HashMap<>(deliveryTimes);
         T result = work.apply(new OrderTransaction() {
             @Override
             public Optional<BigDecimal> reserve(long productId, int quantity) {
@@ -91,12 +92,19 @@ final class FakeOrderRepository implements OrderRepository {
                 }
                 return false;
             }
+
+            @Override
+            public void saveDeliveryTime(long orderId, Instant deliveredAt) {
+                workingDeliveries.put(orderId, deliveredAt);
+            }
         });
         // Commit: only reached when the work didn't throw.
         stock.clear();
         stock.putAll(workingStock);
         saved.clear();
         saved.addAll(workingOrders);
+        deliveryTimes.clear();
+        deliveryTimes.putAll(workingDeliveries);
         return result;
     }
 }
