@@ -56,6 +56,22 @@ final class FakeOrderRepository implements OrderRepository {
     }
 
     @Override
+    public List<CustomerOrder> ordersOf(long customerId) {
+        List<CustomerOrder> orders = new ArrayList<>();
+        long lineId = 0;
+        for (PlacedOrder order : saved) {
+            List<CustomerOrder.Line> lines = new ArrayList<>();
+            for (OrderLine line : order.lines()) {
+                lines.add(new CustomerOrder.Line(++lineId, line.productId(), line.quantity(), line.unitPrice()));
+            }
+            if (order.customerId() == customerId) {
+                orders.add(new CustomerOrder(order.id(), order.status(), deliveryTimeOf(order.id()), lines));
+            }
+        }
+        return orders;
+    }
+
+    @Override
     public <T> T inTransaction(Function<OrderTransaction, T> work) {
         Map<Long, Integer> workingStock = new HashMap<>(stock);
         List<PlacedOrder> workingOrders = new ArrayList<>(saved);
@@ -91,6 +107,11 @@ final class FakeOrderRepository implements OrderRepository {
                     }
                 }
                 return false;
+            }
+
+            @Override
+            public boolean exists(long orderId) {
+                return workingOrders.stream().anyMatch(order -> order.id() == orderId);
             }
 
             @Override

@@ -11,20 +11,23 @@ import com.techone.user.Sessions;
 import com.techone.user.User;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.logging.Logger;
 
 /**
- * Answers {@code POST /orders}: a signed-in customer places an order. The request carries the
- * customer's token in the header {@code Authorization: Bearer <token>} and the products as JSON,
- * for example {@code {"lines":[{"productId":1,"quantity":3}]}}.
+ * Answers {@code POST /orders}: a signed-in customer places an order, and {@code GET /orders}: the
+ * customer's own orders with their status and delivery time (ORDER-03). The request carries the
+ * customer's token in the header {@code Authorization: Bearer <token>}. A new order also carries the
+ * products as JSON, for example {@code {"lines":[{"productId":1,"quantity":3}]}}.
  *
- * <p>The answer is 201 with the order. Without a valid token it is 401, and for staff it is 403:
- * only customers order (CR-4; the client decided on 2026-12-16 that staff accounts cannot order).
+ * <p>The answer is 201 with the new order, or 200 with the list. Without a valid token it is 401,
+ * and for staff it is 403: only customers order (CR-4; the client decided on 2026-12-16 that staff
+ * accounts cannot order).
  * Not enough stock gets 409 with the product's id, and a quantity below 1, an empty order or a
  * body that isn't the expected JSON gets 400. A refused request changes nothing. Other methods
- * than POST get 405, and when the database can't be reached the answer is 503.
+ * than GET and POST get 405, and when the database can't be reached the answer is 503.
  */
 public final class OrderHandler implements HttpHandler {
 
@@ -42,8 +45,9 @@ public final class OrderHandler implements HttpHandler {
     @Override
     public void handle(HttpExchange exchange) throws IOException {
         try (exchange) {
-            if (!"POST".equals(exchange.getRequestMethod())) {
-                exchange.getResponseHeaders().set("Allow", "POST");
+            String method = exchange.getRequestMethod();
+            if (!"GET".equals(method) && !"POST".equals(method)) {
+                exchange.getResponseHeaders().set("Allow", "GET, POST");
                 exchange.sendResponseHeaders(405, -1);
                 return;
             }
@@ -61,23 +65,43 @@ public final class OrderHandler implements HttpHandler {
                 return;
             }
 
-            Optional<OrderRequest> request = readRequest(exchange);
-            if (request.isEmpty()) {
-                JsonResponse.error(exchange, 400, "Send the products as JSON lines with productId and quantity");
-                return;
+            if ("GET".equals(method)) {
+                listOrders(exchange, user.get());
+            } else {
+                placeOrder(exchange, user.get());
             }
+        }
+    }
 
-            try {
-                PlacedOrder order = orders.placeOrder(user.get(), request.get().lines());
-                JsonResponse.send(exchange, 201, GSON.toJson(order));
-            } catch (InsufficientStockException e) {
-                JsonResponse.send(exchange, 409, GSON.toJson(new StockAnswer(e.getMessage(), e.productId())));
-            } catch (InvalidOrderException e) {
-                JsonResponse.error(exchange, 400, e.getMessage());
-            } catch (RuntimeException e) {
-                LOG.warning("Order failed: " + e.getMessage());
-                JsonResponse.error(exchange, 503, "Ordering is not available right now");
-            }
+    private void listOrders(HttpExchange exchange, User customer) throws IOException {
+        List<OrderAnswer> list;
+        try {
+            list = orders.ordersOf(customer).stream().map(OrderAnswer::of).toList();
+        } catch (RuntimeException e) {
+            LOG.warning("Order list failed: " + e.getMessage());
+            JsonResponse.error(exchange, 503, "Orders are not available right now");
+            return;
+        }
+        JsonResponse.send(exchange, 200, GSON.toJson(list));
+    }
+
+    private void placeOrder(HttpExchange exchange, User customer) throws IOException {
+        Optional<OrderRequest> request = readRequest(exchange);
+        if (request.isEmpty()) {
+            JsonResponse.error(exchange, 400, "Send the products as JSON lines with productId and quantity");
+            return;
+        }
+
+        try {
+            PlacedOrder order = orders.placeOrder(customer, request.get().lines());
+            JsonResponse.send(exchange, 201, GSON.toJson(order));
+        } catch (InsufficientStockException e) {
+            JsonResponse.send(exchange, 409, GSON.toJson(new StockAnswer(e.getMessage(), e.productId())));
+        } catch (InvalidOrderException e) {
+            JsonResponse.error(exchange, 400, e.getMessage());
+        } catch (RuntimeException e) {
+            LOG.warning("Order failed: " + e.getMessage());
+            JsonResponse.error(exchange, 503, "Ordering is not available right now");
         }
     }
 
@@ -96,6 +120,15 @@ public final class OrderHandler implements HttpHandler {
     }
 
     private record OrderRequest(List<RequestedLine> lines) {
+    }
+
+    /** One order in the list. {@code deliveredAt} is left out of the JSON until the order is delivered. */
+    private record OrderAnswer(long id, OrderStatus status, String deliveredAt, List<CustomerOrder.Line> lines) {
+
+        static OrderAnswer of(CustomerOrder order) {
+            return new OrderAnswer(order.id(), order.status(),
+                    order.deliveredAt().map(Instant::toString).orElse(null), order.lines());
+        }
     }
 
     private record StockAnswer(String error, long productId) {

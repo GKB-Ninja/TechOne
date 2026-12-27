@@ -63,12 +63,16 @@ public final class OrderService {
      * Moves an order to its next status (ORDER-03): Created, Paid, Shipped, Delivered. The time
      * of delivery is saved with the last step, because the return window starts there (A-06).
      *
+     * @throws OrderNotFoundException if there is no order with this id
      * @throws InvalidOrderStepException if this would skip or reverse a step
      */
     public void moveTo(long orderId, OrderStatus status) {
         boolean moved = status.previous()
                 .map(from -> orders.inTransaction(transaction -> {
                     boolean changed = transaction.changeStatus(orderId, from, status);
+                    if (!changed && !transaction.exists(orderId)) {
+                        throw new OrderNotFoundException(orderId);
+                    }
                     if (changed && status == OrderStatus.DELIVERED) {
                         transaction.saveDeliveryTime(orderId, clock.instant());
                     }
@@ -78,6 +82,11 @@ public final class OrderService {
         if (!moved) {
             throw new InvalidOrderStepException(orderId, status);
         }
+    }
+
+    /** The customer's own orders, oldest first (ORDER-03). */
+    public List<CustomerOrder> ordersOf(User customer) {
+        return orders.ordersOf(customer.id());
     }
 
     /** Checks the order before any stock is touched. */

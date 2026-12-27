@@ -24,6 +24,9 @@ public interface OrderTransaction {
      */
     boolean changeStatus(long orderId, OrderStatus from, OrderStatus to);
 
+    /** Whether there is an order with this id (ORDER-03). */
+    boolean exists(long orderId);
+
     /** Saves when the order was delivered (ORDER-03). */
     void saveDeliveryTime(long orderId, Instant deliveredAt);
 }

@@ -7,12 +7,14 @@ import com.techone.catalog.JdbcProductRepository;
 import com.techone.order.JdbcOrderRepository;
 import com.techone.order.OrderHandler;
 import com.techone.order.OrderService;
+import com.techone.order.OrderStepHandler;
 import com.techone.order.SimulatedPaymentGateway;
 import com.techone.user.JdbcUserRepository;
 import com.techone.user.PasswordHasher;
 import com.techone.user.Sessions;
 import com.techone.user.SignInHandler;
 import com.techone.user.SignInService;
+import com.techone.user.StaffOnly;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.sql.Connection;
@@ -79,9 +81,11 @@ public final class App {
                 new CatalogService(new JdbcProductRepository(url, user, password))));
         server.createContext("/sign-in", new SignInHandler(
                 new SignInService(users, hasher), sessions));
-        server.createContext("/orders", new OrderHandler(
-                new OrderService(new JdbcOrderRepository(url, user, password),
-                        new SimulatedPaymentGateway(), Clock.systemUTC()), sessions));
+        OrderService orders = new OrderService(new JdbcOrderRepository(url, user, password),
+                new SimulatedPaymentGateway(), Clock.systemUTC());
+        server.createContext("/orders", new OrderHandler(orders, sessions));
+        // The longer path wins, so /orders/<id>/ship and /orders/<id>/deliver come here.
+        server.createContext("/orders/", new StaffOnly(sessions, new OrderStepHandler(orders)));
         server.start();
         LOG.info("TechOne is listening on port " + port);
     }

@@ -7,7 +7,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
@@ -52,6 +54,17 @@ public final class JdbcOrderRepository implements OrderRepository {
             WHERE id = ?
             """;
 
+    private static final String EXISTS = "SELECT 1 FROM customer_order WHERE id = ?";
+
+    private static final String ORDERS_OF_CUSTOMER = """
+            SELECT o.id AS order_id, o.status, o.delivered_at,
+                   l.id AS line_id, l.product_id, l.quantity, l.unit_price
+            FROM customer_order o
+            JOIN order_line l ON l.order_id = o.id
+            WHERE o.customer_id = ?
+            ORDER BY o.id, l.id
+            """;
+
     private final String url;
     private final Properties settings;
 
@@ -76,6 +89,33 @@ public final class JdbcOrderRepository implements OrderRepository {
             }
         } catch (SQLException e) {
             throw new IllegalStateException("Could not place the order: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public List<CustomerOrder> ordersOf(long customerId) {
+        try (Connection connection = DriverManager.getConnection(url, settings);
+                PreparedStatement statement = connection.prepareStatement(ORDERS_OF_CUSTOMER)) {
+            statement.setLong(1, customerId);
+            List<CustomerOrder> orders = new ArrayList<>();
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    long orderId = rows.getLong("order_id");
+                    // One row per line: a new order starts when the order id changes.
+                    if (orders.isEmpty() || orders.get(orders.size() - 1).id() != orderId) {
+                        Optional<Instant> deliveredAt = Optional
+                                .ofNullable(rows.getObject("delivered_at", OffsetDateTime.class))
+                                .map(OffsetDateTime::toInstant);
+                        orders.add(new CustomerOrder(orderId, OrderStatus.valueOf(rows.getString("status")),
+                                deliveredAt, new ArrayList<>()));
+                    }
+                    orders.get(orders.size() - 1).lines().add(new CustomerOrder.Line(rows.getLong("line_id"),
+                            rows.getLong("product_id"), rows.getInt("quantity"), rows.getBigDecimal("unit_price")));
+                }
+            }
+            return orders;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not read the orders: " + e.getMessage(), e);
         }
     }
 
@@ -130,6 +170,18 @@ public final class JdbcOrderRepository implements OrderRepository {
                 return statement.executeUpdate() == 1;
             } catch (SQLException e) {
                 throw new IllegalStateException("Could not change order " + orderId + ": " + e.getMessage(), e);
+            }
+        }
+
+        @Override
+        public boolean exists(long orderId) {
+            try (PreparedStatement statement = connection.prepareStatement(EXISTS)) {
+                statement.setLong(1, orderId);
+                try (ResultSet rows = statement.executeQuery()) {
+                    return rows.next();
+                }
+            } catch (SQLException e) {
+                throw new IllegalStateException("Could not read order " + orderId + ": " + e.getMessage(), e);
             }
         }
 
