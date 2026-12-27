@@ -2,7 +2,7 @@
 
 An arrow means the card on the left has to be Done before the card on the right can go to Ready.
 
-Last updated by SCOPE-01 (2026-12-13): REPORT-01 removed, UI-01 and UI-02 added.
+Last updated by REQUIREMENTS-02 (2026-12-27): UI-01 and UI-02 deferred, so RELEASE-01 no longer waits for UI-02 ([scope.md](scope.md#if-we-run-out-of-time)). Before that by SCOPE-01 (2026-12-13): REPORT-01 removed, UI-01 and UI-02 added.
 
 SETUP-01, KANBAN-01, KANBAN-02 and KANBAN-03 have no dependencies either way, so they aren't in the chart.
 
@@ -34,7 +34,7 @@ flowchart LR
   RET01 --> RET06[RETURN-06 Category return rules - change]
   REQ04 --> RET06
 
-  %% browser pages
+  %% browser pages (deferred on 2026-12-27; no longer on the way to the release)
   RET05 --> UI01[UI-01 Customer pages]
   UI01 --> UI02[UI-02 Staff pages]
   RET04 --> UI02
@@ -50,7 +50,6 @@ flowchart LR
   SETUP05 --> TEST01
   TEST01 --> REL01[RELEASE-01 Release, rollback, independent setup]
   RET06 --> REL01
-  UI02 --> REL01
 
   %% report
   REL01 --> REP02[REPORT-02 Final report and demo]
@@ -75,22 +74,22 @@ flowchart LR
 | REQUIREMENTS-04 | REQUIREMENTS-02, SCOPE-01, DESIGN-01 | RETURN-06 |
 | USER-01 | SETUP-03 | INVENTORY-01, ORDER-01 |
 | CATALOG-01 | SETUP-03 | INVENTORY-01, ORDER-01 |
-| INVENTORY-01 | CATALOG-01, USER-01 | UI-02 |
+| INVENTORY-01 | CATALOG-01, USER-01 | UI-02 (deferred) |
 | ORDER-01 | CATALOG-01, USER-01 | ORDER-02, ORDER-03, TEST-02 |
 | ORDER-02 | ORDER-01 | TEST-01 |
 | ORDER-03 | ORDER-01 | RETURN-01 |
 | RETURN-01 | ORDER-03, REQUIREMENTS-02 | RETURN-05, RETURN-06 |
-| RETURN-05 | RETURN-01, DESIGN-01 | RETURN-03, UI-01 |
+| RETURN-05 | RETURN-01, DESIGN-01 | RETURN-03, UI-01 (deferred) |
 | RETURN-03 | RETURN-05 | RETURN-04 |
-| RETURN-04 | RETURN-03 | TEST-01, UI-02 |
+| RETURN-04 | RETURN-03 | TEST-01, UI-02 (deferred) |
 | RETURN-06 | RETURN-01, REQUIREMENTS-04 | RELEASE-01 |
-| UI-01 | RETURN-05 | UI-02 |
-| UI-02 | UI-01, RETURN-04, INVENTORY-01 | RELEASE-01 |
+| UI-01 (deferred) | RETURN-05 | UI-02 |
+| UI-02 (deferred) | UI-01, RETURN-04, INVENTORY-01 | nothing |
 | SETUP-04 | SETUP-02, SETUP-03 | SETUP-05 |
 | SETUP-05 | SETUP-04 | TEST-01 |
 | TEST-01 | RETURN-04, ORDER-02, SETUP-05 | RELEASE-01 |
 | TEST-02 | ORDER-01 | REPORT-02 |
-| RELEASE-01 | TEST-01, RETURN-06, UI-02 | REPORT-02 |
+| RELEASE-01 | TEST-01, RETURN-06 | REPORT-02 |
 | REPORT-02 | RELEASE-01, TEST-02 | nothing |
 
 RETURN-02 was merged into RETURN-01 on 2026-12-07 and is closed. REPORT-01 was closed as not planned on 2026-12-12 (no mid-project report to hand in), so it is no longer on the map.
@@ -101,9 +100,10 @@ USER-01 → ORDER-01 → ORDER-03 → RETURN-01 → RETURN-05 → RETURN-03 → 
 
 These 10 cards can only be done one after another, so if a slot opens up, they come first.
 
-Two other paths are just as long, so a delay on them delays the release too:
+Another path is just as long, so a delay on it delays the release too:
 
 - REQUIREMENTS-01 → REQUIREMENTS-03 → REQUIREMENTS-02 → RETURN-01, which then joins the path above
-- RETURN-04 → UI-02 → RELEASE-01, beside TEST-01
+
+The path through the staff pages (RETURN-04 → UI-02 → RELEASE-01) is gone since the pages were deferred on 2026-12-27.
 
 The numbers in card IDs only show the order we created them in. They don't mean the cards have to be done in that order. This map does.

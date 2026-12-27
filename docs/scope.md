@@ -1,6 +1,6 @@
 # Scope
 
-Card: SCOPE-01 (#26). Version 6, 2026-12-19.
+Card: SCOPE-01 (#26). Version 8, 2026-12-27.
 
 This file says what TechOne does, what it leaves out, and whether it fits in the project's six weeks. Related documents: the [proposal](proposal.md), the [risk register](risks.md) and the [architecture note](design/architecture-note.md). The scope only changes through the board (see [Changing the scope](#changing-the-scope)).
 
@@ -35,11 +35,11 @@ Inside TechOne:
 - orders and their statuses: Created → Paid → Shipped → Delivered
 - return requests, staff decisions, restocking, and the history of every return status change
 - the rules: stock checks, return eligibility, who may do what, and which status changes are allowed
-- minimal browser pages for customers and staff
+- minimal browser pages for customers and staff (deferred on 2026-12-27, see [If we run out of time](#if-we-run-out-of-time))
 
 Outside TechOne:
 
-- customers and staff, who use it through the browser pages or the JSON API
+- customers and staff, who use it through the JSON API (and through the browser pages, once they come)
 - the store owner (the client), who decides the rules but doesn't use the system day to day
 - the payment service and the delivery service. They are actors outside the boundary in the use case diagram. In the MVP they are simulated by classes inside the app (`SimulatedPaymentGateway`, `SimulatedDeliveryGateway` in the architecture overview), so no real outside system is ever called.
 - real payment providers, couriers and marketplaces, which aren't connected at all (see [Out of scope](#out-of-scope))
@@ -48,7 +48,7 @@ Outside TechOne:
 
 | Interface | Connects to | What is exchanged | Form in the MVP | Cards |
 |---|---|---|---|---|
-| Browser pages | customers and staff | pages that call the JSON API | minimal pages served by the app, with no business rules in them | UI-01, UI-02 |
+| Browser pages | customers and staff | pages that call the JSON API | deferred on 2026-12-27; when built, minimal pages served by the app, with no business rules in them | UI-01, UI-02 |
 | HTTP/JSON API | the browser pages and our acceptance tests | requests, JSON answers, HTTP status codes for errors | each Feature card adds the endpoints it needs | all Feature cards |
 | `PaymentGateway` | payment service, simulated | payment for an order | payment always succeeds (Q4) | ORDER-03 |
 | `DeliveryGateway` | delivery service, simulated | shipping and delivery of an order | the simulated service marks the order Delivered and the delivery date is saved (Q6) | ORDER-03 |
@@ -69,7 +69,7 @@ The MVP is one workflow, from order to restock:
 | # | Capability | Key rules | Cards |
 |---|---|---|---|
 | 1 | Product catalogue | each product shows its name, category, price and available stock; a product with no stock shows as out of stock | CATALOG-01 |
-| 2 | Inventory | only staff set stock; stock is zero or a positive whole number; an invalid value changes nothing | INVENTORY-01 |
+| 2 | Inventory | only staff change stock, by adding what arrived or subtracting what was sold at the counter; stock never goes below zero; an invalid amount changes nothing | INVENTORY-01 |
 | 3 | Orders within stock | one order can contain several products, and if one is short the whole order is rejected; an order never takes more than the available stock, also when two orders arrive at once; payment and delivery are simulated; order status steps can't be skipped or reversed | ORDER-01, ORDER-02, ORDER-03 |
 | 4 | Return requests | only for the customer's own delivered order, up to and including day 14 (Q1), and only one request per item, whatever happened to the first one (Q2, architecture note D5; A-12, confirmed in S2-9) | RETURN-01, changed by RETURN-06 |
 | 5 | Return approval and restock | only staff decide; a rejection needs a reason the customer can see; an item in good condition goes back into stock once; a damaged one, or one that never arrives, closes the return and the stock stays the same | RETURN-03, RETURN-04 |
@@ -80,7 +80,7 @@ Six capabilities is the top of the 4–6 range in assignment section 2.
 Supporting work that the capabilities need, not counted as capabilities of its own:
 
 - accounts and roles: USER-01
-- browser pages: UI-01 for customers, UI-02 for staff. They call the same JSON API, so the rules stay in the services (architecture note D2) and the acceptance tests stay at API level (TEST-01).
+- browser pages: UI-01 for customers, UI-02 for staff. They call the same JSON API, so the rules stay in the services (architecture note D2) and the acceptance tests stay at API level (TEST-01). Deferred on 2026-12-27 by the fallback below: the MVP is used through the JSON API.
 
 The requirement change is part of the plan: RETURN-06 gives one product category its own return rule. This is the topic's change challenge. On 2026-12-09 the instructor said no other change challenge will be given (see [Instructor decisions](#instructor-decisions-that-affect-the-scope)).
 
@@ -97,6 +97,8 @@ These are left out of the MVP but could come later. Each one would be added as a
 | Partial-line returns | Adds a quantity rule to return eligibility and to restocking. | A return covers the whole order line (Q5). |
 | A reason the customer writes on a return request | The owner chose to judge an item's condition only when the parcel is opened (client log, S2-10). | No reason field; a damaged item closes the return with stock unchanged. |
 | Staff ordering for a phone customer | Ordering is the customer's action (client log, S2-4). | Phone customers are sent to the site. |
+| Browser pages for customers and staff (UI-01, UI-02) | RETURN-05 wasn't Done at the 2026-12-22 check, so the fallback below applies; the rules come before the pages (S1-12). | Customers and staff use the JSON API, as the README shows; the acceptance tests are at API level (TEST-01). |
+| Naming each short product and its stock in a refused order (CR-12, SR-7) | It needs an API change in a Done card and was planned with the customer pages; the client agreed to wait (client log, R2-3). | The 409 answer names the first short product by its id. |
 
 ## Out of scope
 
@@ -130,6 +132,7 @@ Proposed, to be agreed at the weekly check on 2026-12-15:
 
 1. Critical-path cards come first, and their pull requests are reviewed within one working day.
 2. If every critical-path card takes 2 days, RETURN-05 is Done by 2026-12-22. If it isn't Done at the weekly check that day, UI-01 and UI-02 move to the deferred features and the MVP is used through the JSON API only. The acceptance tests are at API level either way (TEST-01).
+   - **Applied on 2026-12-27:** RETURN-05 wasn't Done on 2026-12-22, so UI-01 and UI-02 are deferred (team, in the WhatsApp group). RELEASE-01 no longer waits for UI-02. ORDER-02 and INVENTORY-01 stay: TEST-01 and NFR-3 need ORDER-02, and INVENTORY-01 is a member's TDD card (assignment sections 6 and 7).
 3. Any further cut is a scope change: it is decided at a weekly check and recorded on the board and in the change history below. We never leave a card unfinished without saying so (assignment section 11).
 
 ## Instructor decisions that affect the scope
@@ -166,3 +169,5 @@ When the instructor replies, or makes another decision that affects the scope:
 | 4 | 2026-12-16 | REQUIREMENTS-01 | Return window clarified as up to and including day 14 (the delivery day is day 0). Return rule added: an item that never arrives closes the return and the stock stays the same. Orders: one order can contain several products, all or nothing (A-10). Return requests: one per item, whatever happened to the first one, as architecture note D5 already says. Q1–Q8 marked as confirmed by the simulated client in session 1. Added links to client.md and the client log. Added USER-01's missing row as version 2, so SETUP-04's row moved from 2 to 3. |
 | 5 | 2026-12-17 | SETUP-05 | Feasibility: the test environment is chosen (a GitHub Actions runner), described plainly without quoting the assignment. No scope change. |
 | 6 | 2026-12-19 | REQUIREMENTS-03 | Client: team members take turns playing the owner instead of Kerem alone. Deferred features: a return reason written by the customer and staff ordering for a phone customer, both from session 2 (S2-10, S2-4). A-12 is marked as confirmed in S2-9. The MVP doesn't change. |
+| 7 | 2026-12-27 | REQUIREMENTS-02 | Inventory capability: staff add or subtract an amount instead of setting a total, so a stock change can't overwrite an order ([requirements.md](requirements.md), K-2, from S2-4). The capability stays the same. |
+| 8 | 2026-12-27 | REQUIREMENTS-02 | The fallback in "If we run out of time" is applied: the browser pages (UI-01, UI-02) and CR-12 move to the deferred features; RELEASE-01 no longer waits for UI-02 (team and client, 2026-12-27). |

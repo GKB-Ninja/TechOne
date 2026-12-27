@@ -1,6 +1,6 @@
 # Scenarios
 
-Card: REQUIREMENTS-03 (#19). Version 1, 2026-12-19.
+Card: REQUIREMENTS-03 (#19). Version 2, 2026-12-27.
 
 Detailed scenarios from the client sessions. Each one gives the initial state, the normal flow, the exceptions, concurrent activity where it matters, and the final state. They use the seed products and accounts, and the dates are examples. REQUIREMENTS-02 turns them into requirements and tests; until then the sources are the findings in the [client log](client-log.md).
 
@@ -43,13 +43,12 @@ Source: S1-3, S2-1, S2-3 (F-3, F-14, F-15); CR-5, CR-12. Cards: ORDER-01, UI-01.
 1. customer1 orders 2 keyboards and 1 wireless mouse in one order.
 2. The system checks every line in one transaction. The mouse is short.
 3. The system rejects the whole order: no order is created and no stock changes; the keyboards stay at 8.
-4. customer1 sees which product is short, by name ("Wireless mouse"), and how many are left (0) (CR-12).
+4. customer1 sees which product is short. In this version the answer gives its id ("Not enough stock for product <id>"); naming it ("Wireless mouse") and how many are left (0) is CR-12, deferred to a later version ([requirements.md](requirements.md), SR-7).
 5. customer1 orders again without the mouse: 2 keyboards. The order is created, and the keyboards go from 8 to 6.
 
 **Exceptions**
 - A quantity of 0 or less, or an empty order, is rejected before any stock is touched (ORDER-01).
 - A staff account can't order and gets a refusal (S2-4, CR-4).
-- Today the answer names only the product id ("Not enough stock for product <id>"). Naming the product and the amount left is CR-12, not built yet.
 
 **Concurrent activity**
 - If another order takes the last keyboards while this order runs, this order is rejected whole, as in SC-1.
@@ -90,3 +89,4 @@ Source: S1-6, S2-7, S2-8, S2-9 (F-6, F-22, F-23, F-24); A-01, A-09, A-12; CR-6, 
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-19 | First version: SC-1 to SC-3 from session 2 (REQUIREMENTS-03) |
+| 2 | 2026-12-27 | SC-2: CR-12 is deferred, so step 4 says what the customer sees in this version (REQUIREMENTS-02) |
