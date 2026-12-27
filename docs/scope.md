@@ -1,6 +1,6 @@
 # Scope
 
-Card: SCOPE-01 (#26). Version 6, 2026-12-19.
+Card: SCOPE-01 (#26). Version 7, 2026-12-28.
 
 This file says what TechOne does, what it leaves out, and whether it fits in the project's six weeks. Related documents: the [proposal](proposal.md), the [risk register](risks.md) and the [architecture note](design/architecture-note.md). The scope only changes through the board (see [Changing the scope](#changing-the-scope)).
 
@@ -41,7 +41,7 @@ Outside TechOne:
 
 - customers and staff, who use it through the browser pages or the JSON API
 - the store owner (the client), who decides the rules but doesn't use the system day to day
-- the payment service and the delivery service. They are actors outside the boundary in the use case diagram. In the MVP they are simulated by classes inside the app (`SimulatedPaymentGateway`, `SimulatedDeliveryGateway` in the architecture overview), so no real outside system is ever called.
+- the payment service and the delivery service. They are actors outside the boundary in the use case diagram. In the MVP both are simulated inside the app (`SimulatedPaymentGateway`; staff send the delivery service's message, architecture note D10), so no real outside system is ever called.
 - real payment providers, couriers and marketplaces, which aren't connected at all (see [Out of scope](#out-of-scope))
 
 ## Interfaces
@@ -51,7 +51,7 @@ Outside TechOne:
 | Browser pages | customers and staff | pages that call the JSON API | minimal pages served by the app, with no business rules in them | UI-01, UI-02 |
 | HTTP/JSON API | the browser pages and our acceptance tests | requests, JSON answers, HTTP status codes for errors | each Feature card adds the endpoints it needs | all Feature cards |
 | `PaymentGateway` | payment service, simulated | payment for an order | payment always succeeds (Q4) | ORDER-03 |
-| `DeliveryGateway` | delivery service, simulated | shipping and delivery of an order | the simulated service marks the order Delivered and the delivery date is saved (Q6) | ORDER-03 |
+| Delivery message | delivery service, simulated | that an order was delivered | staff send it for the simulated service, which has no account; the order becomes Delivered and the delivery time is saved (Q6) | ORDER-03 |
 | `Clock` | the system time | the current date and time | real clock in the app, fixed clock in tests (architecture note D3) | RETURN-01 |
 | Database | PostgreSQL 17 | all stored data through JDBC; schema changes through Flyway migrations | the `db` service in Docker Compose | SETUP-03 |
 | `/health` | Docker, the CI smoke test, whoever runs the app | 200 `{"status":"UP"}`, or 503 when the database can't be reached | needs no sign-in; the smoke test calls it after each deploy | SETUP-03, SETUP-05 |
@@ -166,3 +166,4 @@ When the instructor replies, or makes another decision that affects the scope:
 | 4 | 2026-12-16 | REQUIREMENTS-01 | Return window clarified as up to and including day 14 (the delivery day is day 0). Return rule added: an item that never arrives closes the return and the stock stays the same. Orders: one order can contain several products, all or nothing (A-10). Return requests: one per item, whatever happened to the first one, as architecture note D5 already says. Q1–Q8 marked as confirmed by the simulated client in session 1. Added links to client.md and the client log. Added USER-01's missing row as version 2, so SETUP-04's row moved from 2 to 3. |
 | 5 | 2026-12-17 | SETUP-05 | Feasibility: the test environment is chosen (a GitHub Actions runner), described plainly without quoting the assignment. No scope change. |
 | 6 | 2026-12-19 | REQUIREMENTS-03 | Client: team members take turns playing the owner instead of Kerem alone. Deferred features: a return reason written by the customer and staff ordering for a phone customer, both from session 2 (S2-10, S2-4). A-12 is marked as confirmed in S2-9. The MVP doesn't change. |
+| 7 | 2026-12-28 | ORDER-03 | Interfaces: the delivery service is simulated by a message that staff send, not by a `DeliveryGateway` class. No scope change. |

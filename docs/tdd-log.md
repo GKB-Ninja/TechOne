@@ -30,6 +30,81 @@ The Red failure has to come from the missing behaviour, not from the environment
 - Refactor: <commit link, or "none needed because …">
 -->
 
+## ORDER-03 staff ship and deliver an order, and customers see only their own orders
+
+- Who: Beytullah Arslan. Test and code drafted by AI (see the AI usage log); Beytullah made each commit and push.
+- Requirement / card: ORDER-03 (#10), "a customer sees their own orders and statuses, and never another customer's", and who triggers Shipped and Delivered (architecture note D10).
+- Test: `OrderStepHandlerTest` (6 tests), and in `OrderHandlerTest` `customerSeesOnlyTheirOwnOrders`, `onlyCustomersHaveAnOrderList`, `putGets405` and `databaseDownGets503`. `putGets405` replaces ORDER-01's `getGets405`, because `GET /orders` now has an answer.
+- Red: [38027ab](https://github.com/GKB-Ninja/TechOne/commit/38027aba0adda13dd883a69b55d442b97115eef0), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52170949798)
+  ```
+  [ERROR]   OrderHandlerTest.customerSeesOnlyTheirOwnOrders:202 expected: <200> but was: <405>
+  [ERROR]   OrderHandlerTest.databaseDownGets503:239 expected: <503> but was: <405>
+  [ERROR]   OrderHandlerTest.onlyCustomersHaveAnOrderList:222 expected: <401> but was: <405>
+  [ERROR]   OrderHandlerTest.putGets405:186 expected: <GET, POST> but was: <POST>
+  [ERROR]   OrderStepHandlerTest.databaseDownGets503:130 expected: <503> but was: <501>
+  [ERROR]   OrderStepHandlerTest.getGets405:119 expected: <405> but was: <501>
+  [ERROR]   OrderStepHandlerTest.paidOrderIsShippedThenDelivered:73 expected: <200> but was: <501>
+  [ERROR]   OrderStepHandlerTest.skippingAStepGets409:87 expected: <409> but was: <501>
+  [ERROR]   OrderStepHandlerTest.unknownOrderGets404:96 expected: <404> but was: <501>
+  [ERROR] Tests run: 64, Failures: 9, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 55 tests passed. `GET /orders` still answered 405, and the `OrderStepHandler` skeleton answered 501 to everything. `onlyStaffMoveAnOrder` passed already, because `StaffOnly` (USER-01) refuses the request before the handler runs.
+- Green: [e19a4de](https://github.com/GKB-Ninja/TechOne/commit/e19a4def7536aa434ce48a3a4f70625895376668), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52171437870)
+  ```
+  [INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.order.OrderHandlerTest
+  [INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.order.OrderStepHandlerTest
+  [INFO] Tests run: 64, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+  The SQL has no automated test yet (ORDER-02 brings a database to CI), so the built app was also run once against a temporary PostgreSQL 17: order, ship, deliver, both customers' lists, the refusals, and 503 with the database stopped.
+- Refactor: none needed because `OrderHandler` was already split into `listOrders` and `placeOrder` in the Green commit.
+
+## ORDER-03 placing an order pays it, and the delivery time is saved
+
+- Who: Beytullah Arslan. Test and code drafted by AI (see the AI usage log); Beytullah made each commit and push.
+- Requirement / card: ORDER-03 (#10), "the delivery date is saved when the order is delivered", and the Paid step. The simulated payment always succeeds (A-04), and the return window starts on the day of delivery (A-06).
+- Test: `OrderServiceTest.placedOrderIsPaid`, `OrderServiceTest.rejectedOrderIsNotCharged`, `OrderStepsTest.deliveryTimeIsSavedOnDelivery`. `OrderHandlerTest.customerGets201WithTheOrder` now expects `PAID` instead of ORDER-01's `CREATED`, and `OrderServiceTest.ordering3Of5LeavesStock2` no longer checks the status.
+- Red: [aad7131](https://github.com/GKB-Ninja/TechOne/commit/aad7131cf730bff083ae0d56dfce3a23805016af), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52170121656)
+  ```
+  [ERROR]   OrderHandlerTest.customerGets201WithTheOrder:96 expected: <PAID> but was: <CREATED>
+  [ERROR]   OrderServiceTest.placedOrderIsPaid:62 expected: <[58.90]> but was: <[]>
+  [ERROR]   OrderStepsTest.deliveryTimeIsSavedOnDelivery:68 expected: <Optional[2027-03-01T09:00:00Z]> but was: <Optional.empty>
+  [ERROR] Tests run: 56, Failures: 3, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 53 tests passed. `OrderService` had the payment service and the clock but used neither. `rejectedOrderIsNotCharged` passed already, because nothing was charged at all; it guards the Green code.
+- Green: [487d4a6](https://github.com/GKB-Ninja/TechOne/commit/487d4a60a3df3e19dcda64f082e63590552b8dc5), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52170638963)
+  ```
+  [INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.order.OrderServiceTest
+  [INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.order.OrderStepsTest
+  [INFO] Tests run: 56, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: none needed because the Green change reuses `moveTo` for the Paid step, with no duplication to remove.
+
+## ORDER-03 an order moves one step at a time
+
+- Who: Beytullah Arslan. Test and code drafted by AI (see the AI usage log); Beytullah made each commit and push.
+- Requirement / card: ORDER-03 (#10), "an order moves Created → Paid → Shipped → Delivered" and "skipping or reversing a step is rejected, and the status stays the same".
+- Test: `OrderStepsTest.orderMovesThroughEveryStep`, `OrderStepsTest.skippingAStepIsRejected`, `OrderStepsTest.reversingAStepIsRejected`
+- Red: [537ad92](https://github.com/GKB-Ninja/TechOne/commit/537ad9207bebac40e5e5104e8398f50bcf11c2bc), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52168971777)
+  ```
+  [ERROR]   OrderStepsTest.orderMovesThroughEveryStep:27 expected: <PAID> but was: <CREATED>
+  [ERROR]   OrderStepsTest.reversingAStepIsRejected:47->assertRejected:56 Expected com.techone.order.InvalidOrderStepException to be thrown, but nothing was thrown.
+  [ERROR]   OrderStepsTest.skippingAStepIsRejected:39->assertRejected:56 Expected com.techone.order.InvalidOrderStepException to be thrown, but nothing was thrown.
+  [ERROR] Tests run: 53, Failures: 3, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 50 tests passed. `OrderService.moveTo` was an empty skeleton, so no order moved and no wrong step was refused.
+- Green: [86b390f](https://github.com/GKB-Ninja/TechOne/commit/86b390ff347e65ab32cd8ffc4f78c23dad858a25), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52169484159)
+  ```
+  [INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.order.OrderStepsTest
+  [INFO] Tests run: 53, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: none needed because the rule is one conditional update and `OrderStatus.previous()`, with no duplication to remove.
+
 ## SETUP-05 POST /sign-in answers 503 and logs a warning when the database is down
 
 - Who: Beytullah Arslan. Test and code drafted by AI (Claude), checked by Beytullah; Beytullah made each commit and push.
