@@ -21,7 +21,7 @@ The retailer wants to sell a small range of technology products online. Three th
 By the final delivery on 2027-01-01, a tagged release in which:
 
 - a customer can browse the products, order within the available stock, follow the order until it is delivered, request a return within the return window, and follow the return's status
-- staff can set stock, see the returns waiting for a decision, approve or reject them, and put a returned item back in stock or close the return
+- staff can add or subtract stock, see the returns waiting for a decision, approve or reject them, and put a returned item back in stock or close the return
 - stock never goes below zero and is never oversold, even when two orders for the last unit arrive at the same time
 - every change to a return's status records who made it and when
 - someone who didn't build the release can start it with Docker Compose by following the setup guide, using synthetic data only
@@ -169,5 +169,5 @@ When the instructor replies, or makes another decision that affects the scope:
 | 4 | 2026-12-16 | REQUIREMENTS-01 | Return window clarified as up to and including day 14 (the delivery day is day 0). Return rule added: an item that never arrives closes the return and the stock stays the same. Orders: one order can contain several products, all or nothing (A-10). Return requests: one per item, whatever happened to the first one, as architecture note D5 already says. Q1–Q8 marked as confirmed by the simulated client in session 1. Added links to client.md and the client log. Added USER-01's missing row as version 2, so SETUP-04's row moved from 2 to 3. |
 | 5 | 2026-12-17 | SETUP-05 | Feasibility: the test environment is chosen (a GitHub Actions runner), described plainly without quoting the assignment. No scope change. |
 | 6 | 2026-12-19 | REQUIREMENTS-03 | Client: team members take turns playing the owner instead of Kerem alone. Deferred features: a return reason written by the customer and staff ordering for a phone customer, both from session 2 (S2-10, S2-4). A-12 is marked as confirmed in S2-9. The MVP doesn't change. |
-| 7 | 2026-12-27 | REQUIREMENTS-02 | Inventory capability: staff add or subtract an amount instead of setting a total, so a stock change can't overwrite an order ([requirements.md](requirements.md), K-2, from S2-4). The capability stays the same. |
+| 7 | 2026-12-27 | REQUIREMENTS-02 | Inventory capability and intended outcome: staff add or subtract an amount instead of setting a total, so a stock change can't overwrite an order ([requirements.md](requirements.md), K-2, from S2-4). The capability stays the same. |
 | 8 | 2026-12-27 | REQUIREMENTS-02 | The fallback in "If we run out of time" is applied: the browser pages (UI-01, UI-02) and CR-12 move to the deferred features; RELEASE-01 no longer waits for UI-02 (team and client, 2026-12-27). |

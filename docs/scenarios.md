@@ -14,9 +14,9 @@ Source: S2-2, S2-3 (F-14, F-17); CR-5, CR-13. Cards: ORDER-01, ORDER-02.
 
 **Normal flow**
 1. customer1 orders 1 monitor. customer2 orders 1 monitor at the same moment.
-2. The system processes customer1's order first. It takes the monitor out of stock (1 → 0) and creates the order with status Created.
+2. The system processes customer1's order first. It takes the monitor out of stock (1 → 0) and creates the order. Placing an order also pays it, so its status is Paid (SR-11, ORDER-03).
 3. The system processes customer2's order. There is no stock left, so it rejects the whole order and creates nothing.
-4. customer2 sees that the order was not created, which product is sold out (by name) and that nothing was taken. They may order again without it.
+4. customer2 sees that the order was not created, which product is sold out and that nothing was taken. In this version the product is given by its id; naming it is CR-12, deferred (SR-7). They may order again without it.
 5. The catalogue shows the monitor as out of stock for everyone.
 
 **Exceptions**
@@ -25,10 +25,10 @@ Source: S2-2, S2-3 (F-14, F-17); CR-5, CR-13. Cards: ORDER-01, ORDER-02.
 
 **Concurrent activity**
 - The two orders run at the same time. Exactly one of them gets the monitor; the stock never goes below 0 and the monitor is never sold twice. Showing this with a test against a real database is ORDER-02.
-- Open: a counter sale at the same time. The owner subtracts what was sold (S2-4), but INVENTORY-01 sets an absolute value, which could overwrite this order's reservation (client log, session 2, "Still open").
+- A counter sale at the same time: staff subtract what was sold (S2-4), in one conditional UPDATE like the order's, so neither change overwrites the other and the stock never goes below 0 ([requirements.md](requirements.md), K-2, SR-10; INVENTORY-01).
 
 **Final state**
-- One order (customer1) with status Created and one line for the monitor. Stock 0, shown as out of stock.
+- One order (customer1) with status Paid and one line for the monitor. Stock 0, shown as out of stock.
 - No order for customer2, and no stock change from it.
 
 ## SC-2 An order with a short product
@@ -89,4 +89,4 @@ Source: S1-6, S2-7, S2-8, S2-9 (F-6, F-22, F-23, F-24); A-01, A-09, A-12; CR-6, 
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-19 | First version: SC-1 to SC-3 from session 2 (REQUIREMENTS-03) |
-| 2 | 2026-12-27 | SC-2: CR-12 is deferred, so step 4 says what the customer sees in this version (REQUIREMENTS-02) |
+| 2 | 2026-12-27 | SC-1 and SC-2: CR-12 is deferred, so they say what the customer sees in this version. SC-1: the counter sale is settled by K-2, and a placed order is Paid (REQUIREMENTS-02, review of PR #56) |
