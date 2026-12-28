@@ -20,6 +20,7 @@ final class FakeOrderRepository implements OrderRepository {
     private final List<PlacedOrder> saved = new ArrayList<>();
     private final List<Long> reserved = new ArrayList<>();
     private final Map<Long, Instant> deliveryTimes = new HashMap<>();
+    private boolean statusChangesFail;
 
     void addProduct(long productId, String price, int availableStock) {
         prices.put(productId, new BigDecimal(price));
@@ -35,6 +36,11 @@ final class FakeOrderRepository implements OrderRepository {
         long id = saved.size() + 1;
         saved.add(new PlacedOrder(id, customerId, status, List.of()));
         return id;
+    }
+
+    /** ORDER-03: from now on the database connection drops when an order's status changes. */
+    void failOnStatusChange() {
+        statusChangesFail = true;
     }
 
     OrderStatus statusOf(long orderId) {
@@ -98,6 +104,9 @@ final class FakeOrderRepository implements OrderRepository {
 
             @Override
             public boolean changeStatus(long orderId, OrderStatus from, OrderStatus to) {
+                if (statusChangesFail) {
+                    throw new IllegalStateException("Could not change the status: connection refused");
+                }
                 // Same condition as the UPDATE: only if the order has the status "from" now.
                 for (int i = 0; i < workingOrders.size(); i++) {
                     PlacedOrder order = workingOrders.get(i);

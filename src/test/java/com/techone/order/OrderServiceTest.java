@@ -74,6 +74,19 @@ class OrderServiceTest {
     }
 
     @Test
+    @DisplayName("ORDER-03: if the order can't be marked Paid, nothing is left behind: no order, no stock change, no charge")
+    void failedPaidStepLeavesNothingBehind() {
+        repository.failOnStatusChange();
+
+        assertThrows(IllegalStateException.class,
+                () -> orders.placeOrder(customer, List.of(new RequestedLine(PRODUCT_A, 3))));
+
+        assertEquals(5, repository.stockOf(PRODUCT_A));
+        assertEquals(List.of(), repository.savedOrders());
+        assertEquals(List.of(), charged);
+    }
+
+    @Test
     @DisplayName("ORDER-01: ordering 5 of a product with stock 5 creates the order, and stock becomes 0")
     void ordering5Of5LeavesStock0() {
         orders.placeOrder(customer, List.of(new RequestedLine(PRODUCT_A, 5)));
