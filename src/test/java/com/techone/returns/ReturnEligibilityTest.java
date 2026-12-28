@@ -28,7 +28,7 @@ class ReturnEligibilityTest {
     private static final Instant NOW = Instant.parse("2027-03-05T09:00:00Z");
 
     private final FakeReturnRepository repository = new FakeReturnRepository();
-    private final ReturnService returns = new ReturnService(repository, Clock.fixed(NOW, ReturnService.STORE));
+    private final ReturnService returns = new ReturnService(repository, Clock.fixed(NOW, ReturnEligibility.STORE));
 
     private ReturnRefusedException.Reason refusal() {
         ReturnRefusedException refused = assertThrows(ReturnRefusedException.class,

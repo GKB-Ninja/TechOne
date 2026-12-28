@@ -29,7 +29,7 @@ class OneRequestPerLineTest {
     private final FakeReturnRepository repository = new FakeReturnRepository();
 
     private ReturnService at(String instant) {
-        return new ReturnService(repository, Clock.fixed(Instant.parse(instant), ReturnService.STORE));
+        return new ReturnService(repository, Clock.fixed(Instant.parse(instant), ReturnEligibility.STORE));
     }
 
     @ParameterizedTest(name = "earlier request {0}")
