@@ -70,9 +70,33 @@ A signed-in customer places an order with a POST to `/orders`. The body lists ea
   curl -X POST http://localhost:4567/orders -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"lines":[{"productId":1,"quantity":2}]}'
   ```
 
-The answer is 201 with the order: its `id`, `customerId`, `status` (`CREATED`) and its lines, each with the price at the time of the order. The stock of every product in the order goes down, and `/products` shows the new stock.
+The answer is 201 with the order: its `id`, `customerId`, `status` (`PAID`, because the simulated payment always succeeds) and its lines, each with the price at the time of the order. The stock of every product in the order goes down, and `/products` shows the new stock.
 
 The order is all or nothing. If any product doesn't have enough stock, the answer is 409 with that product's `productId`, and no stock changes. A quantity below 1, an empty order or a body that isn't this JSON gets 400. Without a valid token the answer is 401. Staff accounts get 403: only customers order (the client's decision, 2026-12-16), so staff who want to buy use a separate customer account.
+
+### Follow an order until it is delivered
+
+An order moves `CREATED` → `PAID` → `SHIPPED` → `DELIVERED`, one step at a time. Placing it already pays it. The next two steps are POST requests with a staff account's token, without a body:
+
+- `/orders/<id>/ship`: staff handed the order to the delivery service.
+- `/orders/<id>/deliver`: the delivery service delivered it. The service is simulated, so staff send its message. The time of delivery is saved.
+
+- Windows (PowerShell):
+  ```
+  $staff = (Invoke-RestMethod -Method Post -Uri http://localhost:4567/sign-in -ContentType "application/json" -Body '{"email":"staff1@techone.test","password":"change-me"}').token
+  Invoke-RestMethod -Method Post -Uri http://localhost:4567/orders/1/ship -Headers @{Authorization = "Bearer $staff"}
+  Invoke-RestMethod -Method Post -Uri http://localhost:4567/orders/1/deliver -Headers @{Authorization = "Bearer $staff"}
+  ```
+- macOS or Linux:
+  ```
+  STAFF=$(curl -s -X POST http://localhost:4567/sign-in -H "Content-Type: application/json" -d '{"email":"staff1@techone.test","password":"change-me"}' | sed 's/.*"token":"\([^"]*\)".*/\1/')
+  curl -X POST http://localhost:4567/orders/1/ship -H "Authorization: Bearer $STAFF"
+  curl -X POST http://localhost:4567/orders/1/deliver -H "Authorization: Bearer $STAFF"
+  ```
+
+The answer is 200 with the order's `id` and new `status`. Skipping, repeating or reversing a step gets 409 and changes nothing. An order that doesn't exist gets 404, a customer's token 403, and no valid token 401.
+
+A signed-in customer sees their own orders, and only those, with a GET to `/orders`. Each order has its `id`, `status`, `lines` and, once it is delivered, `deliveredAt` (in UTC).
 
 ### Reset the database to the seed data
 

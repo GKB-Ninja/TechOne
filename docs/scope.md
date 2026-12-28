@@ -1,6 +1,6 @@
 # Scope
 
-Card: SCOPE-01 (#26). Version 8, 2026-12-27.
+Card: SCOPE-01 (#26). Version 9, 2026-12-28.
 
 This file says what TechOne does, what it leaves out, and whether it fits in the project's six weeks. Related documents: the [proposal](proposal.md), the [risk register](risks.md) and the [architecture note](design/architecture-note.md). The scope only changes through the board (see [Changing the scope](#changing-the-scope)).
 
@@ -8,7 +8,7 @@ Source: assignment section 13, topic "Online Technology Store" (the guide number
 
 ## Problem
 
-The client is a small technology retailer. It is simulated: no real company is behind it (assignment section 2). Team members take turns playing its owner (Kerem Özakça in session 1, Gökhan Koray Bülbül in session 2). The client, its goals and the stakeholders are described in [client.md](client.md) (REQUIREMENTS-01 #4).
+The client is a small technology retailer. It is simulated: no real company is behind it (assignment section 2). Team members take turns playing its owner (Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2, Beytullah Arslan in the question round during REQUIREMENTS-02). The client, its goals and the stakeholders are described in [client.md](client.md) (REQUIREMENTS-01 #4).
 
 The retailer wants to sell a small range of technology products online. Three things go wrong if this is done carelessly:
 
@@ -41,7 +41,7 @@ Outside TechOne:
 
 - customers and staff, who use it through the JSON API (and through the browser pages, once they come)
 - the store owner (the client), who decides the rules but doesn't use the system day to day
-- the payment service and the delivery service. They are actors outside the boundary in the use case diagram. In the MVP they are simulated by classes inside the app (`SimulatedPaymentGateway`, `SimulatedDeliveryGateway` in the architecture overview), so no real outside system is ever called.
+- the payment service and the delivery service. They are actors outside the boundary in the use case diagram. In the MVP both are simulated inside the app (`SimulatedPaymentGateway`; staff send the delivery service's message, architecture note D10), so no real outside system is ever called.
 - real payment providers, couriers and marketplaces, which aren't connected at all (see [Out of scope](#out-of-scope))
 
 ## Interfaces
@@ -51,7 +51,7 @@ Outside TechOne:
 | Browser pages | customers and staff | pages that call the JSON API | deferred on 2026-12-27; when built, minimal pages served by the app, with no business rules in them | UI-01, UI-02 |
 | HTTP/JSON API | the browser pages and our acceptance tests | requests, JSON answers, HTTP status codes for errors | each Feature card adds the endpoints it needs | all Feature cards |
 | `PaymentGateway` | payment service, simulated | payment for an order | payment always succeeds (Q4) | ORDER-03 |
-| `DeliveryGateway` | delivery service, simulated | shipping and delivery of an order | the simulated service marks the order Delivered and the delivery date is saved (Q6) | ORDER-03 |
+| Delivery message | delivery service, simulated | that an order was delivered | staff send it for the simulated service, which has no account; the order becomes Delivered and the delivery time is saved (Q6) | ORDER-03 |
 | `Clock` | the system time | the current date and time | real clock in the app, fixed clock in tests (architecture note D3) | RETURN-01 |
 | Database | PostgreSQL 17 | all stored data through JDBC; schema changes through Flyway migrations | the `db` service in Docker Compose | SETUP-03 |
 | `/health` | Docker, the CI smoke test, whoever runs the app | 200 `{"status":"UP"}`, or 503 when the database can't be reached | needs no sign-in; the smoke test calls it after each deploy | SETUP-03, SETUP-05 |
@@ -128,7 +128,7 @@ Checked on 2026-12-13. The final delivery is due on 2027-01-01 (MS Teams).
 
 ### If we run out of time
 
-Proposed, to be agreed at the weekly check on 2026-12-15:
+Agreed at the weekly check on 2026-12-15:
 
 1. Critical-path cards come first, and their pull requests are reviewed within one working day.
 2. If every critical-path card takes 2 days, RETURN-05 is Done by 2026-12-22. If it isn't Done at the weekly check that day, UI-01 and UI-02 move to the deferred features and the MVP is used through the JSON API only. The acceptance tests are at API level either way (TEST-01).
@@ -169,5 +169,6 @@ When the instructor replies, or makes another decision that affects the scope:
 | 4 | 2026-12-16 | REQUIREMENTS-01 | Return window clarified as up to and including day 14 (the delivery day is day 0). Return rule added: an item that never arrives closes the return and the stock stays the same. Orders: one order can contain several products, all or nothing (A-10). Return requests: one per item, whatever happened to the first one, as architecture note D5 already says. Q1–Q8 marked as confirmed by the simulated client in session 1. Added links to client.md and the client log. Added USER-01's missing row as version 2, so SETUP-04's row moved from 2 to 3. |
 | 5 | 2026-12-17 | SETUP-05 | Feasibility: the test environment is chosen (a GitHub Actions runner), described plainly without quoting the assignment. No scope change. |
 | 6 | 2026-12-19 | REQUIREMENTS-03 | Client: team members take turns playing the owner instead of Kerem alone. Deferred features: a return reason written by the customer and staff ordering for a phone customer, both from session 2 (S2-10, S2-4). A-12 is marked as confirmed in S2-9. The MVP doesn't change. |
-| 7 | 2026-12-27 | REQUIREMENTS-02 | Inventory capability and intended outcome: staff add or subtract an amount instead of setting a total, so a stock change can't overwrite an order ([requirements.md](requirements.md), K-2, from S2-4). The capability stays the same. |
-| 8 | 2026-12-27 | REQUIREMENTS-02 | The fallback in "If we run out of time" is applied: the browser pages (UI-01, UI-02) and CR-12 move to the deferred features; RELEASE-01 no longer waits for UI-02 (team and client, 2026-12-27). |
+| 7 | 2026-12-28 | ORDER-03 | Interfaces: the delivery service is simulated by a message that staff send, not by a `DeliveryGateway` class. No scope change. |
+| 8 | 2026-12-28 | REQUIREMENTS-02 | Inventory capability and intended outcome: staff add or subtract an amount instead of setting a total, so a stock change can't overwrite an order ([requirements.md](requirements.md), K-2, from S2-4). The capability stays the same. |
+| 9 | 2026-12-28 | REQUIREMENTS-02 | The fallback in "If we run out of time" is applied: the browser pages (UI-01, UI-02) and CR-12 move to the deferred features; RELEASE-01 no longer waits for UI-02 (team and client, 2026-12-27). The fallback is marked as agreed at the 2026-12-15 check, and Beytullah is named among the team members who played the client. |

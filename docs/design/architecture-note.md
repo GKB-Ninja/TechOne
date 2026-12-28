@@ -1,6 +1,6 @@
 # DESIGN-01 Architecture note
 
-Card: DESIGN-01. Status: v6, for team review.
+Card: DESIGN-01. Status: v7, for team review.
 
 ## Diagrams and cards
 
@@ -44,7 +44,7 @@ The source of all six diagrams is `DESIGN-01-diagrams.drawio`. Edit that file, t
 
 The diagrams don't show USER-01's names yet. In the code, `AccountHandler` is `SignInHandler` for `/sign-in` and `StaffOnly`, which wraps every staff-only handler (D7). `AccountService` is `SignInService`, with the staff rule in `Access`. `User` has no `name`: an account only needs an e-mail and a role (risk R-08). These names go into the diagrams at their next update.
 
-ORDER-01's names aren't in the diagrams yet either. `Order` is `PlacedOrder`, and it has no `placedAt` yet: ORDER-03 adds it with the order history. The sequence diagram's `reserveStock` and `save(order)` are `OrderTransaction.reserve` and `OrderTransaction.save`, which `OrderRepository.inTransaction` runs in one database transaction (D1). Payment (`charge`, `markPaid`) comes with ORDER-03. The customer-only check is `Access.requireCustomer` (D9).
+ORDER-01's names aren't in the diagrams yet either. `Order` is `PlacedOrder`, and it has no `placedAt`: ORDER-03's order list doesn't need it. The sequence diagram's `reserveStock` and `save(order)` are `OrderTransaction.reserve` and `OrderTransaction.save`, which `OrderRepository.inTransaction` runs in one database transaction (D1). The diagram shows `commit` before `charge` and `markPaid`; since ORDER-03 all of them happen before the commit (D10), and `markPaid` is `OrderTransaction.changeStatus`. The customer-only check is `Access.requireCustomer` (D9).
 
 ## Responsibilities
 
@@ -54,7 +54,7 @@ ORDER-01's names aren't in the diagrams yet either. `Order` is `PlacedOrder`, an
 | Services | Stock, return eligibility, staff authorization, state changes. Tested without HTTP or a database. |
 | Repositories | SQL and transactions on PostgreSQL. |
 
-Services use three interfaces: `PaymentGateway`, `DeliveryGateway` and `Clock`. Payment and delivery have simulated implementations.
+Services use two interfaces for the world outside: `PaymentGateway`, with a simulated implementation, and `Clock`. There is no `DeliveryGateway` in the code: the app never calls the delivery service, it only receives its message (D10). The overview diagram still shows one, until its next update.
 
 ## Decisions
 
@@ -94,6 +94,18 @@ Trade-off: changing `SEED_PASSWORD` later needs a database reset (`docker compos
 **D9. Role rules live in `Access`, and only customers order.**
 `Access.requireStaff` and `Access.requireCustomer` decide by role; handlers only turn their answer into 401 or 403 (D2). The client decided on 2026-12-16 that staff accounts cannot order ([client log](../client-log.md), "Question during ORDER-01"; it makes candidate CR-4, "Only a signed-in customer shall be able to order", exact for staff): `POST /orders` answers 403 to staff.
 Trade-off: a staff member who wants to buy needs a separate customer account with another e-mail address. Accounts come from the seed data (no self-registration in the MVP), so that account is added in `R__seed_data.sql`.
+
+**D10. Who triggers each order step, and how a step can't be skipped.**
+
+| Step | Triggered by | How |
+|---|---|---|
+| Created | the customer | `POST /orders` |
+| Paid | the simulated payment service | in the same transaction that saves the order; it always succeeds (A-04) |
+| Shipped | staff, when they hand the order to the delivery service | `POST /orders/<id>/ship` |
+| Delivered | the simulated delivery service (A-06) | `POST /orders/<id>/deliver`. The service has no account, so staff send its message |
+
+Placing an order takes the stock, saves the order, marks it Paid and charges it in one transaction. If any of these fails, there is no order and no stock change, so a customer who gets an error can order again. Every later step goes through `OrderService.moveTo`. Each step is one conditional UPDATE (`... SET status = <next> WHERE id = ? AND status = <the step before it>`), like D1: a skipped, repeated or reversed step changes no row and is refused, also when two requests arrive at once. The delivery time comes from the injected `Clock` (D3) and is saved in the same transaction as Delivered; RETURN-01's window starts there. `GET /orders` includes each line's id, because RETURN-01 needs it to say which item comes back.
+Trade-off: staff could record a delivery that didn't happen. A real delivery service would get its own account and call the same address. The payment runs inside the database transaction, which only works because it is simulated: a real payment can't be rolled back with the database, so it would need its own step after the order is saved.
 
 ## How our tools connect
 
@@ -138,3 +150,4 @@ Each answer must come from the client or the instructor. The simulated client co
 | v4 | 2026-12-16 | REQUIREMENTS-01: Q1–Q8 confirmed by the simulated client. Q1's assumption reworded to match A-01 in the client log and RETURN-01's dates; the rule is the same. |
 | v5 | 2026-12-17 | ORDER-01: how `JdbcOrderRepository` and `OrderService` do D1, with the lines reserved in productId order; `Sessions.signedInUser` in D7; D9, role rules in `Access` and the client's decision that only customers order; ORDER-01's class names until the diagrams are updated |
 | v6 | 2026-12-17 | SETUP-05: the tools table adds the deploy to the test environment; the test environment is the runner of the **Deploy to test** job |
+| v7 | 2026-12-28 | ORDER-03: D10, who triggers each order step and how skipping a step is refused; an order is saved and paid in one transaction, unlike sequence diagram 1; `DeliveryGateway` is not in the code, because the app only receives the delivery service's message |

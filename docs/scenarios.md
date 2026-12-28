@@ -63,7 +63,7 @@ Source: S1-6, S2-7, S2-8, S2-9 (F-6, F-22, F-23, F-24); A-01, A-09, A-12; CR-6, 
 
 **Initial state**
 - customer1's order with one 24-inch monitor was delivered on 1 March (day 0), Turkey time.
-- The order page says "You can return until 15 March" (CR-14).
+- The API gives the order's last return day, 15 March (SR-14, CR-14). In this version there is no order page: it is deferred with UI-01.
 - The monitor has no return request yet.
 
 **Normal flow**
@@ -82,11 +82,11 @@ Source: S1-6, S2-7, S2-8, S2-9 (F-6, F-22, F-23, F-24); A-01, A-09, A-12; CR-6, 
 - None that changes the result: the window depends only on the delivery date and the time of the request.
 
 **Final state**
-- No return request for the monitor. The order stays Delivered and stock doesn't change. The order page says "The return window ended on 15 March".
+- No return request for the monitor. The order stays Delivered and stock doesn't change. The API gives the day the window ended, 15 March (SR-14).
 
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-19 | First version: SC-1 to SC-3 from session 2 (REQUIREMENTS-03) |
-| 2 | 2026-12-27 | SC-1 and SC-2: CR-12 is deferred, so they say what the customer sees in this version. SC-1: the counter sale is settled by K-2, and a placed order is Paid (REQUIREMENTS-02, review of PR #56) |
+| 2 | 2026-12-27 | SC-1 and SC-2: CR-12 is deferred, so they say what the customer sees in this version. SC-1: the counter sale is settled by K-2, and a placed order is Paid. SC-3: the API gives the last return day, because the order page is deferred (REQUIREMENTS-02, review of PR #56) |
