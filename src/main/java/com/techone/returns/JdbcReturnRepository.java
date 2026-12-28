@@ -9,6 +9,7 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
@@ -31,6 +32,21 @@ public final class JdbcReturnRepository implements ReturnRepository {
             VALUES (?, ?, 'REQUESTED', ?)
             RETURNING id
             """;
+
+    // RETURN-05: a return with its item, one row for each change in its history.
+    private static final String TRACKED = """
+            SELECT r.id, r.customer_id, r.status,
+                   l.order_id, l.id AS line_id, l.product_id, p.name AS product_name, l.quantity,
+                   c.from_status, c.to_status, c.changed_at, c.changed_by, c.reason
+            FROM return_request r
+            JOIN order_line l ON l.id = r.order_line_id
+            JOIN product p ON p.id = l.product_id
+            JOIN return_status_change c ON c.return_id = r.id
+            """;
+
+    private static final String RETURNS_OF_CUSTOMER = TRACKED + "WHERE r.customer_id = ? ORDER BY r.id, c.id";
+
+    private static final String RETURNS_WITH_STATUS = TRACKED + "WHERE r.status = ? ORDER BY r.id, c.id";
 
     // RETURN-05: the status only changes when the return is at the step before it.
     private static final String CHANGE_STATUS = """
@@ -92,15 +108,49 @@ public final class JdbcReturnRepository implements ReturnRepository {
         }
     }
 
-    // The queries for these two lists come with the Green commit; no code calls them yet.
     @Override
     public List<TrackedReturn> returnsOf(long customerId) {
-        throw new UnsupportedOperationException("No list yet");
+        try (Connection connection = DriverManager.getConnection(url, settings);
+                PreparedStatement statement = connection.prepareStatement(RETURNS_OF_CUSTOMER)) {
+            statement.setLong(1, customerId);
+            return readTracked(statement);
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not read the returns: " + e.getMessage(), e);
+        }
     }
 
     @Override
     public List<TrackedReturn> withStatus(ReturnStatus status) {
-        throw new UnsupportedOperationException("No list yet");
+        try (Connection connection = DriverManager.getConnection(url, settings);
+                PreparedStatement statement = connection.prepareStatement(RETURNS_WITH_STATUS)) {
+            statement.setString(1, status.name());
+            return readTracked(statement);
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not read the returns: " + e.getMessage(), e);
+        }
+    }
+
+    private static List<TrackedReturn> readTracked(PreparedStatement statement) throws SQLException {
+        List<TrackedReturn> list = new ArrayList<>();
+        try (ResultSet rows = statement.executeQuery()) {
+            while (rows.next()) {
+                long id = rows.getLong("id");
+                // One row per change: a new return starts when the id changes.
+                if (list.isEmpty() || list.getLast().id() != id) {
+                    ReturnedItem item = new ReturnedItem(rows.getLong("order_id"), rows.getLong("line_id"),
+                            rows.getLong("product_id"), rows.getString("product_name"), rows.getInt("quantity"));
+                    list.add(new TrackedReturn(id, rows.getLong("customer_id"), item,
+                            ReturnStatus.valueOf(rows.getString("status")), new ArrayList<>()));
+                }
+                list.getLast().changes().add(new ReturnStatusChange(
+                        Optional.ofNullable(rows.getString("from_status")).map(ReturnStatus::valueOf),
+                        ReturnStatus.valueOf(rows.getString("to_status")),
+                        rows.getObject("changed_at", OffsetDateTime.class).toInstant(),
+                        rows.getLong("changed_by"),
+                        Optional.ofNullable(rows.getString("reason"))));
+            }
+        }
+        return list;
     }
 
     @Override

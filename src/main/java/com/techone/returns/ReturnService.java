@@ -3,6 +3,7 @@ package com.techone.returns;
 import com.techone.user.User;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -65,5 +66,15 @@ public final class ReturnService {
                     status.previous(), status, clock.instant(), user.id(), reason));
             return moved;
         });
+    }
+
+    /** The customer's own returns, oldest first (RETURN-05, SR-18). */
+    public List<TrackedReturn> returnsOf(User customer) {
+        return returns.returnsOf(customer.id());
+    }
+
+    /** The returns staff still have to approve or reject, oldest first (RETURN-05, SR-17). */
+    public List<TrackedReturn> waitingForDecision() {
+        return returns.withStatus(ReturnStatus.REQUESTED);
     }
 }
