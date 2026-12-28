@@ -30,6 +30,87 @@ The Red failure has to come from the missing behaviour, not from the environment
 - Refactor: <commit link, or "none needed because …">
 -->
 
+## RETURN-05 customers see their own returns, and staff see the ones waiting for a decision
+
+- Who: Beytullah Arslan. Test and code drafted by AI (see the AI usage log); Beytullah made each commit and push.
+- Requirement / card: RETURN-05 (#15), what a customer sees on a return and that they don't see who decided (SR-18), and "only staff see the list of returns waiting for a decision" (SR-17, NFR-4).
+- Test: `ReturnListsTest` (9 tests). In `ReturnHandlerTest`, `badRequestsAreRefused` now uses DELETE for the 405, because `GET /returns` has an answer, and `databaseDownGets503` also asks for both lists.
+- Red: [82b8a9d](https://github.com/GKB-Ninja/TechOne/commit/82b8a9d6a142df6a0850148f6fd1a27c9320d941), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52407488098)
+  ```
+  [ERROR]   ReturnHandlerTest.badRequestsAreRefused:158 expected: <Optional[GET, POST]> but was: <Optional[POST]>
+  [ERROR]   ReturnHandlerTest.databaseDownGets503:198 expected: <503> but was: <405>
+  [ERROR]   ReturnListsTest.approvedReturnSaysWhatToDoNext:128->onlyReturn:93->list:87 expected: <200> but was: <405>
+  [ERROR]   ReturnListsTest.closedReturnSaysWhy:157->onlyReturn:93->list:87 expected: <200> but was: <405>
+  [ERROR]   ReturnListsTest.customerDoesNotSeeWhoDecided:170->onlyReturn:93->list:87 expected: <200> but was: <405>
+  [ERROR]   ReturnListsTest.customerSeesOnlyTheirOwnReturns:105->list:87 expected: <200> but was: <405>
+  [ERROR]   ReturnListsTest.onlyCustomersHaveTheirOwnList:181 expected: <401> but was: <405>
+  [ERROR]   ReturnListsTest.otherPathsAndMethodsAreRefused:216 expected: <404> but was: <201>
+  [ERROR]   ReturnListsTest.rejectedReturnGivesTheReason:143->onlyReturn:93->list:87 expected: <200> but was: <405>
+  [ERROR]   ReturnListsTest.staffSeeTheReturnsWaitingForADecision:192->list:87 expected: <200> but was: <501>
+  [ERROR] Tests run: 128, Failures: 10, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 118 tests passed. `GET /returns` was still refused with 405, the `WaitingReturnsHandler` skeleton answered 501, and `POST /returns/abc` was handled like `POST /returns`. `onlyStaffSeeTheWaitingList` already passed, because `StaffOnly` from USER-01 wraps the skeleton.
+- Green: [d8db440](https://github.com/GKB-Ninja/TechOne/commit/d8db440b6c1fdb54e7d22065079dacc27b734d15), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52408068578)
+  ```
+  [INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.returns.ReturnListsTest
+  [INFO] Tests run: 128, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+  Also checked once with the built app and a temporary PostgreSQL 17: both lists, every refusal above, and 503 from both lists after the database was stopped.
+- Refactor: none needed because both handlers have the same shape as `OrderHandler`, and the two lists share one query.
+
+## RETURN-05 every status change is saved with its time and the user who made it
+
+- Who: Beytullah Arslan. Test and code drafted by AI (see the AI usage log); Beytullah made each commit and push.
+- Requirement / card: RETURN-05 (#15), "every status change is saved with the time and the user who made it", SR-17. The status and its history change in one transaction, so one can't be saved without the other.
+- Test: `ReturnHistoryTest` (6 tests)
+- Red: [e55af90](https://github.com/GKB-Ninja/TechOne/commit/e55af90f2326277a741eba21966a9801efc1fbd8), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52406592076)
+  ```
+  [ERROR]   ReturnHistoryTest.eachStepIsSavedWithItsTimeAndUser:59 expected: <[ReturnStatusChange[from=Optional[REQUESTED], to=APPROVED, changedAt=2027-03-05T09:00:00Z, changedBy=2, reason=Optional.empty], ReturnStatusChange[from=Optional[APPROVED], to=RESTOCKED, changedAt=2027-03-06T10:30:00Z, changedBy=3, reason=Optional.empty]]> but was: <[]>
+  [ERROR]   ReturnHistoryTest.noRequestWhenTheHistoryFails:107 Expected java.lang.IllegalStateException to be thrown, but nothing was thrown.
+  [ERROR]   ReturnHistoryTest.reasonIsSavedWithTheChange:74 expected: <[ReturnStatusChange[from=Optional[REQUESTED], to=REJECTED, changedAt=2027-03-05T09:00:00Z, changedBy=2, reason=Optional[Requested by mistake]]]> but was: <[]>
+  [ERROR]   ReturnHistoryTest.requestIsTheFirstChange:45 expected: <[ReturnStatusChange[from=Optional.empty, to=REQUESTED, changedAt=2027-03-05T09:00:00Z, changedBy=7, reason=Optional.empty]]> but was: <[]>
+  [ERROR]   ReturnHistoryTest.statusStaysWhenTheHistoryFails:96 Expected java.lang.IllegalStateException to be thrown, but nothing was thrown.
+  [ERROR] Tests run: 119, Failures: 5, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 114 tests passed. The service changed the status but never saved the change, so the history was empty and a failing history stopped nothing. `rejectedStepAddsNothing` already passed: it keeps a refused step out of the history later.
+- Green: [bfce637](https://github.com/GKB-Ninja/TechOne/commit/bfce6373eded04c8f9da6c8653907ffb5b397168), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52407074794)
+  ```
+  [INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.returns.ReturnHistoryTest
+  [INFO] Tests run: 119, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+  Also checked once with a temporary PostgreSQL 17: a request saved before `V8__return_status_history.sql` got its first change, ten approvals of one return at once saved exactly one, and when the change couldn't be saved the status stayed the same.
+- Refactor: none needed because the Green change is one call in each of the two methods, inside the transaction the Red commit already had.
+
+## RETURN-05 a return's status only changes along the state diagram
+
+- Who: Beytullah Arslan. Test and code drafted by AI (see the AI usage log); Beytullah made each commit and push.
+- Requirement / card: RETURN-05 (#15), "only the transitions in the state diagram are allowed" and "any other change is rejected, and the status stays the same", SR-17.
+- Test: `ReturnStepsTest`: `stepInTheDiagramChangesTheStatus` (the 4 arrows), `anyOtherStepIsRejected` (the other 21 pairs of statuses) and `unknownReturnIsNotFound`
+- Red: [44b0588](https://github.com/GKB-Ninja/TechOne/commit/44b05883d7532649890e306d49a4dbafbb110bc3), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52405728196)
+  ```
+  [ERROR]   ReturnStepsTest.anyOtherStepIsRejected:77 Expected com.techone.returns.InvalidReturnStepException to be thrown, but nothing was thrown.
+  (the same line for each of the 21 pairs)
+  [ERROR]   ReturnStepsTest.stepInTheDiagramChangesTheStatus:68 expected: <APPROVED> but was: <REQUESTED>
+  [ERROR]   ReturnStepsTest.stepInTheDiagramChangesTheStatus:68 expected: <REJECTED> but was: <REQUESTED>
+  [ERROR]   ReturnStepsTest.stepInTheDiagramChangesTheStatus:68 expected: <RESTOCKED> but was: <APPROVED>
+  [ERROR]   ReturnStepsTest.stepInTheDiagramChangesTheStatus:68 expected: <CLOSED> but was: <APPROVED>
+  [ERROR]   ReturnStepsTest.unknownReturnIsNotFound:85 Expected com.techone.returns.ReturnNotFoundException to be thrown, but nothing was thrown.
+  [ERROR] Tests run: 113, Failures: 26, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 87 tests passed. The `ReturnService.moveTo` skeleton did nothing, so no step was made and none was refused.
+- Green: [d40e9e6](https://github.com/GKB-Ninja/TechOne/commit/d40e9e6f6e980193b802d22c5725c5a47845f21e), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52406099485)
+  ```
+  [INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.returns.ReturnStepsTest
+  [INFO] Tests run: 113, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: none needed because the steps are in one place, `ReturnStatus.previous()`, like `OrderStatus`.
+
 ## RETURN-01 POST /returns requests a return and answers as form FS-1 says
 
 - Who: Kerem Özakça. Test and code drafted by AI (Claude), checked by Kerem; Kerem made each commit and push.

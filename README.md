@@ -115,6 +115,27 @@ The answer is 201 with the request: its `id`, `orderLineId`, `status` (`REQUESTE
 
 A line that doesn't exist, or isn't on one of the customer's own orders, gets 404. An order that isn't delivered yet, a request after the last return day and a second request for the same line get 409 with the reason. Staff accounts get 403, no valid token 401, and a body that isn't this JSON 400. The rules are decision table DT-1 in [docs/requirements.md](docs/requirements.md).
 
+### Follow a return
+
+A return moves `REQUESTED` → `APPROVED` or `REJECTED`, and `APPROVED` → `RESTOCKED` or `CLOSED`. Every change is saved with its time and the user who made it. Staff will decide and restock returns with RETURN-03 and RETURN-04; until then every return stays `REQUESTED`.
+
+A signed-in customer sees their own returns, and only those, with a GET to `/returns`. Staff see the returns waiting for a decision, oldest first, with a GET to `/returns/waiting`. `$staff` and `$STAFF` hold a staff account's token, as in "Follow an order until it is delivered":
+
+- Windows (PowerShell):
+  ```
+  Invoke-RestMethod -Uri http://localhost:4567/returns -Headers @{Authorization = "Bearer $token"}
+  Invoke-RestMethod -Uri http://localhost:4567/returns/waiting -Headers @{Authorization = "Bearer $staff"}
+  ```
+- macOS or Linux:
+  ```
+  curl http://localhost:4567/returns -H "Authorization: Bearer $TOKEN"
+  curl http://localhost:4567/returns/waiting -H "Authorization: Bearer $STAFF"
+  ```
+
+Each return in the customer's list has its `id`, `orderId`, `orderLineId`, `productId`, `productName`, `quantity`, `status` and `changes`, the date of every status change (in UTC). It also has a `reason` when there is one, for a rejected or closed return, and a `nextStep` while it is approved. It doesn't say which member of staff decided. The waiting list has the item, the `customerId` and `requestedAt`.
+
+Without a valid token both lists answer 401. The customer's list answers 403 to staff, and the waiting list 403 to customers.
+
 ### Reset the database to the seed data
 
 ```
