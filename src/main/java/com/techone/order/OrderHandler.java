@@ -12,8 +12,10 @@ import com.techone.user.User;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.logging.Logger;
 
 /**
@@ -36,10 +38,16 @@ public final class OrderHandler implements HttpHandler {
 
     private final OrderService orders;
     private final Sessions sessions;
+    private final Function<Instant, LocalDate> lastReturnDay;
 
-    public OrderHandler(OrderService orders, Sessions sessions) {
+    /**
+     * @param lastReturnDay the last day a return can be requested for an order delivered at a given
+     *     time (RETURN-01, SR-14). The rule lives with the returns, so it is handed in here.
+     */
+    public OrderHandler(OrderService orders, Sessions sessions, Function<Instant, LocalDate> lastReturnDay) {
         this.orders = orders;
         this.sessions = sessions;
+        this.lastReturnDay = lastReturnDay;
     }
 
     @Override
@@ -76,7 +84,7 @@ public final class OrderHandler implements HttpHandler {
     private void listOrders(HttpExchange exchange, User customer) throws IOException {
         List<OrderAnswer> list;
         try {
-            list = orders.ordersOf(customer).stream().map(OrderAnswer::of).toList();
+            list = orders.ordersOf(customer).stream().map(order -> OrderAnswer.of(order, lastReturnDay)).toList();
         } catch (RuntimeException e) {
             LOG.warning("Order list failed: " + e.getMessage());
             JsonResponse.error(exchange, 503, "Orders are not available right now");
@@ -122,12 +130,18 @@ public final class OrderHandler implements HttpHandler {
     private record OrderRequest(List<RequestedLine> lines) {
     }
 
-    /** One order in the list. {@code deliveredAt} is left out of the JSON until the order is delivered. */
-    private record OrderAnswer(long id, OrderStatus status, String deliveredAt, List<CustomerOrder.Line> lines) {
+    /**
+     * One order in the list. {@code deliveredAt} and {@code lastReturnDay} are left out of the JSON
+     * until the order is delivered.
+     */
+    private record OrderAnswer(long id, OrderStatus status, String deliveredAt, String lastReturnDay,
+            List<CustomerOrder.Line> lines) {
 
-        static OrderAnswer of(CustomerOrder order) {
+        static OrderAnswer of(CustomerOrder order, Function<Instant, LocalDate> lastReturnDay) {
             return new OrderAnswer(order.id(), order.status(),
-                    order.deliveredAt().map(Instant::toString).orElse(null), order.lines());
+                    order.deliveredAt().map(Instant::toString).orElse(null),
+                    order.deliveredAt().map(lastReturnDay).map(LocalDate::toString).orElse(null),
+                    order.lines());
         }
     }
 

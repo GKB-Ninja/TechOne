@@ -30,6 +30,120 @@ The Red failure has to come from the missing behaviour, not from the environment
 - Refactor: <commit link, or "none needed because …">
 -->
 
+## RETURN-01 POST /returns requests a return and answers as form FS-1 says
+
+- Who: Kerem Özakça. Test and code drafted by AI (Claude), checked by Kerem; Kerem made each commit and push.
+- Requirement / card: RETURN-01 (#11), SR-13 and form FS-1 in `docs/requirements.md`: 201 with the request, 401 without signing in, 403 for staff, 404 for a line that doesn't exist or isn't the customer's, 409 with the reason for the other refusals, 400 for a body that isn't the expected JSON, 405 for another method, and 503 when the database can't be reached.
+- Test: `ReturnHandlerTest` (8 tests). The database-down test follows the working agreement line that every handler checks the same failure.
+- Red: [450e2ee](https://github.com/GKB-Ninja/TechOne/commit/450e2eebf89301c1d5c67a9a0b1450f9f8a8193a), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52400167921)
+  ```
+  [ERROR]   ReturnHandlerTest.badRequestsAreRefused:151 expected: <400> but was: <501>
+  [ERROR]   ReturnHandlerTest.customerGets201WithTheRequest:85 expected: <201> but was: <501>
+  [ERROR]   ReturnHandlerTest.databaseDownGets503:183 expected: <503> but was: <501>
+  [ERROR]   ReturnHandlerTest.onlyCustomersRequestReturns:97 expected: <401> but was: <501>
+  [ERROR]   ReturnHandlerTest.otherCustomersLineGets404:107 expected: <404> but was: <501>
+  [ERROR]   ReturnHandlerTest.secondRequestGets409:141 expected: <409> but was: <501>
+  [ERROR]   ReturnHandlerTest.undeliveredOrderGets409:117 expected: <409> but was: <501>
+  [ERROR]   ReturnHandlerTest.windowEndedGets409WithTheLastDay:128 expected: <409> but was: <501>
+  [ERROR] Tests run: 87, Failures: 8, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 79 tests passed. The `ReturnHandler` skeleton answered every request with 501, so each test failed on its status code.
+- Green: [def8c04](https://github.com/GKB-Ninja/TechOne/commit/def8c04b92f650433a46e556611ef632e1044ad5), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52400597773)
+  ```
+  [INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.returns.ReturnHandlerTest
+  [INFO] Tests run: 87, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+  The database step after it ([70574c8](https://github.com/GKB-Ninja/TechOne/commit/70574c88bb04478c1857c69465c4fb600ddb7d7a), not a TDD cycle) was checked once with the built app and a temporary PostgreSQL 17: every answer above, the last return day in store time, and 10 requests for the same line sent at once, of which exactly one was saved and nine got 409 (the UNIQUE constraint, architecture note D5).
+- Refactor: none needed because the handler has the same shape as `OrderHandler` (method, access, body, then the service's answer), with nothing repeated inside it.
+
+## RETURN-01 a delivered order in the list gives its last return day
+
+- Who: Kerem Özakça. Test and code drafted by AI (Claude), checked by Kerem; Kerem made each commit and push.
+- Requirement / card: RETURN-01 (#11), "the API gives each delivered order's last return day (15 March for a delivery on 1 March)", SR-14.
+- Test: `OrderHandlerTest.deliveredOrderGivesItsLastReturnDay`
+- Red: [333feb6](https://github.com/GKB-Ninja/TechOne/commit/333feb6a466d4f0a374cccf53c26b6df64cf7473), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52399182722)
+  ```
+  [ERROR]   OrderHandlerTest.deliveredOrderGivesItsLastReturnDay:232 expected: <2027-03-15> but was: <null>
+  [ERROR] Tests run: 79, Failures: 1, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 78 tests passed. The Red commit gave `OrderHandler` the rule (`ReturnEligibility::lastReturnDay`) but didn't use it yet, so the list had no `lastReturnDay`.
+- Green: [003bdc1](https://github.com/GKB-Ninja/TechOne/commit/003bdc177d875bdf6d9099d33916a52bf61b5418), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52399555446)
+  ```
+  [INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.order.OrderHandlerTest
+  [INFO] Tests run: 79, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: none needed because the Green change adds one field to the order list, computed by the rule that already exists.
+
+## RETURN-01 an order line can have only one return request, whatever happened to it
+
+- Who: Kerem Özakça. Test and code drafted by AI (Claude), checked by Kerem; Kerem made each commit and push.
+- Requirement / card: RETURN-01 (#11), the three criteria on earlier requests (Requested or Approved; Rejected, A-02; Restocked or Closed, A-12), decision table DT-1 rules R4 and R5.
+- Test: `OneRequestPerLineTest.earlierRequestInAnyStatusIsRefused` (one run for each of the five statuses), `OneRequestPerLineTest.windowIsCheckedBeforeTheEarlierRequest`
+- Red: [8b75734](https://github.com/GKB-Ninja/TechOne/commit/8b75734ea50bd162de7652c60aca85927837c46f), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52396700521)
+  ```
+  [ERROR]   OneRequestPerLineTest.earlierRequestInAnyStatusIsRefused:42 Expected com.techone.returns.ReturnRefusedException to be thrown, but nothing was thrown.
+  (the same line for each of the five statuses)
+  [ERROR] Tests run: 78, Failures: 5, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 73 tests passed. The service didn't look for an earlier request, so a second one was saved for each status. `windowIsCheckedBeforeTheEarlierRequest` already passed: it keeps DT-1's order (the window before the earlier request) from changing later.
+- Green: [7130f0b](https://github.com/GKB-Ninja/TechOne/commit/7130f0b592d58e8c1d8bf8a681f2734bbae9efd0), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52397299151)
+  ```
+  [INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.returns.OneRequestPerLineTest
+  [INFO] Tests run: 78, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: [1c4048b](https://github.com/GKB-Ninja/TechOne/commit/1c4048bd38fa934cc1124370ed048adf1b272b09), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52398504401), 78 tests green. The four rules had grown inside `ReturnService.requestReturn`; they now live in `ReturnEligibility`, in DT-1's order, so the card's "kept in one place (decision table DT-1)" is one class. `ReturnService` only reads the time, asks the rule and saves.
+
+## RETURN-01 only a line of the customer's own delivered order can be returned
+
+- Who: Kerem Özakça. Test and code drafted by AI (Claude), checked by Kerem; Kerem made each commit and push.
+- Requirement / card: RETURN-01 (#11), "a request for an order that isn't delivered yet, or that belongs to another customer, is rejected", DT-1 rules R1 and R2. Another customer's line is answered like a missing one, so the answer doesn't tell whether it exists (FS-1).
+- Test: `ReturnEligibilityTest.unknownLineIsNotFound`, `otherCustomersLineIsNotFound`, `undeliveredOrderIsRefused`, `otherCustomersUndeliveredOrderIsNotFound`
+- Red: [c04e1da](https://github.com/GKB-Ninja/TechOne/commit/c04e1dad9e28af675fe1befbd3663ad408a42717), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52395692070)
+  ```
+  [ERROR]   ReturnEligibilityTest.otherCustomersLineIsNotFound:51->refusal:34 Expected com.techone.returns.ReturnRefusedException to be thrown, but nothing was thrown.
+  [ERROR]   ReturnEligibilityTest.otherCustomersUndeliveredOrderIsNotFound:67->refusal:34 Unexpected exception type thrown, expected: <com.techone.returns.ReturnRefusedException> but was: <java.util.NoSuchElementException>
+  [ERROR]   ReturnEligibilityTest.undeliveredOrderIsRefused:59->refusal:34 Unexpected exception type thrown, expected: <com.techone.returns.ReturnRefusedException> but was: <java.util.NoSuchElementException>
+  [ERROR]   ReturnEligibilityTest.unknownLineIsNotFound:43->refusal:34 Unexpected exception type thrown, expected: <com.techone.returns.ReturnRefusedException> but was: <java.util.NoSuchElementException>
+  [ERROR] Tests run: 72, Failures: 4, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 68 tests passed. The service only checked the window, so another customer's line was saved, and a missing line or a missing delivery time failed with a general `NoSuchElementException` instead of a refusal with its reason.
+- Green: [4e20adb](https://github.com/GKB-Ninja/TechOne/commit/4e20adbb9907c55c7517d17b69341a0226b38801), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52396040459)
+  ```
+  [INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.returns.ReturnEligibilityTest
+  [INFO] Tests run: 72, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: none needed here; the rules were moved together into `ReturnEligibility` after cycle 3, once all four were in.
+
+## RETURN-01 a return can be requested until midnight at the end of day 14, store time
+
+- Who: Kerem Özakça. Test and code drafted by AI (Claude), checked by Kerem; Kerem made each commit and push.
+- Requirement / card: RETURN-01 (#11), "for an order delivered on 1 March, a request on 15 March (day 14) is accepted and saved as Requested" and "day 14 ends at midnight store time (Turkey, UTC+3)", assumptions A-01 and A-09, DT-1 rules R3 and R6. The delivery time is saved in UTC (ORDER-03), so the days must be counted in store time.
+- Test: `ReturnWindowTest.requestAtTheEndOfDay14IsAccepted`, `requestFromMidnightOfDay15IsRefused`, `daysAreCountedInStoreTime`. The clock is fixed (architecture note D3).
+- Red: [2d17cfe](https://github.com/GKB-Ninja/TechOne/commit/2d17cfe0001de584a638f9732867de7e0e7cb6a2), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52393263470)
+  ```
+  [ERROR]   ReturnWindowTest.daysAreCountedInStoreTime:74 expected: <[ReturnRequest[id=0, orderLineId=11, customerId=7, status=REQUESTED, requestedAt=2027-03-15T20:59:00Z]]> but was: <[]>
+  [ERROR]   ReturnWindowTest.requestAtTheEndOfDay14IsAccepted:52 expected: <[ReturnRequest[id=0, orderLineId=11, customerId=7, status=REQUESTED, requestedAt=2027-03-15T20:59:00Z]]> but was: <[]>
+  [ERROR]   ReturnWindowTest.requestFromMidnightOfDay15IsRefused:60 Expected com.techone.returns.ReturnRefusedException to be thrown, but nothing was thrown.
+  [ERROR] Tests run: 68, Failures: 3, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 65 tests passed. The `ReturnService` skeleton returned a request without saving it and refused nothing, so each test failed on its assertion. Before the Red push, a version of the Green code that counted days in UTC was also run: `daysAreCountedInStoreTime` failed with "The return window ended on 2027-03-14", so the test does guard the time zone.
+- Green: [79c52b2](https://github.com/GKB-Ninja/TechOne/commit/79c52b2ca8b07c82c3cf537323bf9f05c7343c1a), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52393613386)
+  ```
+  [INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.returns.ReturnWindowTest
+  [INFO] Tests run: 68, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: none needed because the Green change is one check and one helper for the last day.
+
 ## ORDER-03 an order that can't be paid leaves nothing behind
 
 - Who: Beytullah Arslan. Found by Kerem in the review of PR #55. Test and code drafted by AI (see the AI usage log); Beytullah made each commit and push.
