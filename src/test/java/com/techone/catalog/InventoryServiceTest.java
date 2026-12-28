@@ -1,6 +1,7 @@
 package com.techone.catalog;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigDecimal;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,6 +52,49 @@ class InventoryServiceTest {
 
         assertEquals(0, stockInCatalogue());
         assertEquals(0, newStock);
+    }
+
+    @Test
+    @DisplayName("INVENTORY-01: subtracting 4 from a product with stock 3 is rejected, and the stock stays 3")
+    void subtractingMoreThanTheStockIsRejected() {
+        assertThrows(NotEnoughStockException.class, () -> inventory.subtract(MONITOR, 4));
+
+        assertEquals(3, stockInCatalogue());
+    }
+
+    @Test
+    @DisplayName("INVENTORY-01: an amount of 0 is rejected, and the stock stays the same")
+    void amount0IsRejected() {
+        assertThrows(InvalidAmountException.class, () -> inventory.add(MONITOR, 0));
+        assertThrows(InvalidAmountException.class, () -> inventory.subtract(MONITOR, 0));
+
+        assertEquals(3, stockInCatalogue());
+    }
+
+    @Test
+    @DisplayName("INVENTORY-01: a negative amount is rejected, and the stock stays the same")
+    void negativeAmountIsRejected() {
+        assertThrows(InvalidAmountException.class, () -> inventory.add(MONITOR, -1));
+        assertThrows(InvalidAmountException.class, () -> inventory.subtract(MONITOR, -1));
+
+        assertEquals(3, stockInCatalogue());
+    }
+
+    @Test
+    @DisplayName("INVENTORY-01: adding more than the database can store is rejected, and the stock stays the same")
+    void addingTooMuchIsRejected() {
+        assertThrows(InvalidAmountException.class, () -> inventory.add(MONITOR, Integer.MAX_VALUE));
+
+        assertEquals(3, stockInCatalogue());
+    }
+
+    @Test
+    @DisplayName("INVENTORY-01: changing a product that doesn't exist is rejected, and no stock changes")
+    void unknownProductIsRejected() {
+        assertThrows(ProductNotFoundException.class, () -> inventory.add(999, 1));
+        assertThrows(ProductNotFoundException.class, () -> inventory.subtract(999, 1));
+
+        assertEquals(3, stockInCatalogue());
     }
 
     /** The monitor's stock as a customer sees it. */

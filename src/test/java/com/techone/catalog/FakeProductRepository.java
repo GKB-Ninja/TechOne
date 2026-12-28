@@ -37,4 +37,9 @@ final class FakeProductRepository implements ProductRepository, StockRepository 
                 product.id(), product.name(), product.category(), product.price(), (int) newStock));
         return OptionalInt.of((int) newStock);
     }
+
+    @Override
+    public boolean exists(long productId) {
+        return products.containsKey(productId);
+    }
 }

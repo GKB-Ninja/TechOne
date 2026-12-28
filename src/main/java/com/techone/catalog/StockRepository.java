@@ -11,4 +11,7 @@ public interface StockRepository {
      * too large to store. Returns the new stock, or empty when nothing changed.
      */
     OptionalInt change(long productId, int change);
+
+    /** Whether there is a product with this id. */
+    boolean exists(long productId);
 }
