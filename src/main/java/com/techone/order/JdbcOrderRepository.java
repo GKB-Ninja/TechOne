@@ -26,7 +26,7 @@ public final class JdbcOrderRepository implements OrderRepository {
     private static final String RESERVE = """
             UPDATE product
             SET available_stock = available_stock - ?
-            WHERE id = ? AND available_stock >= ?
+            WHERE id = ?
             RETURNING price
             """;
 
@@ -127,7 +127,6 @@ public final class JdbcOrderRepository implements OrderRepository {
             try (PreparedStatement statement = connection.prepareStatement(RESERVE)) {
                 statement.setInt(1, quantity);
                 statement.setLong(2, productId);
-                statement.setInt(3, quantity);
                 try (ResultSet rows = statement.executeQuery()) {
                     return rows.next() ? Optional.of(rows.getBigDecimal("price")) : Optional.empty();
                 }
