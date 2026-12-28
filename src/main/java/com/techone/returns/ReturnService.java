@@ -3,6 +3,7 @@ package com.techone.returns;
 import com.techone.user.User;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Optional;
 
 /**
  * RETURN-01: a customer requests a return of one whole line of their own delivered order, within
@@ -28,7 +29,7 @@ public final class ReturnService {
         Instant now = clock.instant();
         ReturnEligibility.check(orderLineId, returns.findLine(orderLineId), customer.id(), now,
                 () -> returns.hasRequest(orderLineId));
-        return returns.save(orderLineId, customer.id(), now);
+        return returns.inTransaction(transaction -> transaction.save(orderLineId, customer.id(), now));
     }
 
     /**
@@ -38,14 +39,22 @@ public final class ReturnService {
      * @throws InvalidReturnStepException for any other step; then the status stays the same
      */
     public void moveTo(User user, long returnId, ReturnStatus status) {
-        boolean moved = status.previous()
-                .map(from -> returns.changeStatus(returnId, from, status))
-                .orElse(false);
-        if (!moved) {
-            if (!returns.exists(returnId)) {
-                throw new ReturnNotFoundException(returnId);
+        moveTo(user, returnId, status, Optional.empty());
+    }
+
+    /** The same step with the reason the customer sees, for a return that is rejected or closed. */
+    public void moveTo(User user, long returnId, ReturnStatus status, Optional<String> reason) {
+        returns.inTransaction(transaction -> {
+            boolean moved = status.previous()
+                    .map(from -> transaction.changeStatus(returnId, from, status))
+                    .orElse(false);
+            if (!moved) {
+                if (!transaction.exists(returnId)) {
+                    throw new ReturnNotFoundException(returnId);
+                }
+                throw new InvalidReturnStepException(returnId, status);
             }
-            throw new InvalidReturnStepException(returnId, status);
-        }
+            return moved;
+        });
     }
 }

@@ -19,6 +19,7 @@ import java.net.http.HttpResponse;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.function.Function;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -170,17 +171,7 @@ class ReturnHandlerTest {
             }
 
             @Override
-            public ReturnRequest save(long orderLineId, long customerId, Instant requestedAt) {
-                throw new IllegalStateException("connection refused");
-            }
-
-            @Override
-            public boolean changeStatus(long returnId, ReturnStatus from, ReturnStatus to) {
-                throw new IllegalStateException("connection refused");
-            }
-
-            @Override
-            public boolean exists(long returnId) {
+            public <T> T inTransaction(Function<ReturnTransaction, T> work) {
                 throw new IllegalStateException("connection refused");
             }
         };

@@ -11,8 +11,9 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.Properties;
+import java.util.function.Function;
 
-/** RETURN-01: reads order lines and saves return requests in PostgreSQL. */
+/** RETURN-01, RETURN-05: reads order lines and saves return requests and their status in PostgreSQL. */
 public final class JdbcReturnRepository implements ReturnRepository {
 
     private static final String FIND_LINE = """
@@ -29,6 +30,15 @@ public final class JdbcReturnRepository implements ReturnRepository {
             VALUES (?, ?, 'REQUESTED', ?)
             RETURNING id
             """;
+
+    // RETURN-05: the status only changes when the return is at the step before it.
+    private static final String CHANGE_STATUS = """
+            UPDATE return_request
+            SET status = ?
+            WHERE id = ? AND status = ?
+            """;
+
+    private static final String EXISTS = "SELECT 1 FROM return_request WHERE id = ?";
 
     /** PostgreSQL's code for a broken UNIQUE constraint. */
     private static final String UNIQUE_VIOLATION = "23505";
@@ -76,40 +86,80 @@ public final class JdbcReturnRepository implements ReturnRepository {
         }
     }
 
-    /**
-     * Saves the request. If another request for the same line was saved in the meantime, the
-     * UNIQUE constraint refuses this one, and the answer is the same as for a line that already had
-     * a request (architecture note D5).
-     */
     @Override
-    public ReturnRequest save(long orderLineId, long customerId, Instant requestedAt) {
-        try (Connection connection = DriverManager.getConnection(url, settings);
-                PreparedStatement statement = connection.prepareStatement(SAVE)) {
-            statement.setLong(1, orderLineId);
-            statement.setLong(2, customerId);
-            statement.setObject(3, requestedAt.atOffset(ZoneOffset.UTC));
-            try (ResultSet rows = statement.executeQuery()) {
-                rows.next();
-                return new ReturnRequest(rows.getLong("id"), orderLineId, customerId, ReturnStatus.REQUESTED,
-                        requestedAt);
+    public <T> T inTransaction(Function<ReturnTransaction, T> work) {
+        try (Connection connection = DriverManager.getConnection(url, settings)) {
+            connection.setAutoCommit(false);
+            try {
+                T result = work.apply(new JdbcReturnTransaction(connection));
+                connection.commit();
+                return result;
+            } catch (RuntimeException e) {
+                connection.rollback();
+                throw e;
             }
         } catch (SQLException e) {
-            if (UNIQUE_VIOLATION.equals(e.getSQLState())) {
-                throw new ReturnRefusedException(ReturnRefusedException.Reason.ALREADY_REQUESTED,
-                        "This item already has a return request");
-            }
-            throw new IllegalStateException("Could not save the return of line " + orderLineId + ": " + e.getMessage(), e);
+            throw new IllegalStateException("Could not save the return: " + e.getMessage(), e);
         }
     }
 
-    // RETURN-05: the SQL for these two comes with the status history table, later on this branch.
-    @Override
-    public boolean changeStatus(long returnId, ReturnStatus from, ReturnStatus to) {
-        throw new UnsupportedOperationException("Not in the database yet");
-    }
+    /** The steps of one change, all on the same connection and so in the same transaction. */
+    private record JdbcReturnTransaction(Connection connection) implements ReturnTransaction {
 
-    @Override
-    public boolean exists(long returnId) {
-        throw new UnsupportedOperationException("Not in the database yet");
+        /**
+         * Saves the request. If another request for the same line was saved in the meantime, the
+         * UNIQUE constraint refuses this one, and the answer is the same as for a line that already
+         * had a request (architecture note D5).
+         */
+        @Override
+        public ReturnRequest save(long orderLineId, long customerId, Instant requestedAt) {
+            try (PreparedStatement statement = connection.prepareStatement(SAVE)) {
+                statement.setLong(1, orderLineId);
+                statement.setLong(2, customerId);
+                statement.setObject(3, requestedAt.atOffset(ZoneOffset.UTC));
+                try (ResultSet rows = statement.executeQuery()) {
+                    rows.next();
+                    return new ReturnRequest(rows.getLong("id"), orderLineId, customerId, ReturnStatus.REQUESTED,
+                            requestedAt);
+                }
+            } catch (SQLException e) {
+                if (UNIQUE_VIOLATION.equals(e.getSQLState())) {
+                    throw new ReturnRefusedException(ReturnRefusedException.Reason.ALREADY_REQUESTED,
+                            "This item already has a return request");
+                }
+                throw new IllegalStateException(
+                        "Could not save the return of line " + orderLineId + ": " + e.getMessage(), e);
+            }
+        }
+
+        @Override
+        public boolean changeStatus(long returnId, ReturnStatus from, ReturnStatus to) {
+            try (PreparedStatement statement = connection.prepareStatement(CHANGE_STATUS)) {
+                statement.setString(1, to.name());
+                statement.setLong(2, returnId);
+                statement.setString(3, from.name());
+                return statement.executeUpdate() == 1;
+            } catch (SQLException e) {
+                throw new IllegalStateException("Could not change return " + returnId + ": " + e.getMessage(), e);
+            }
+        }
+
+        @Override
+        public boolean exists(long returnId) {
+            try (PreparedStatement statement = connection.prepareStatement(EXISTS)) {
+                statement.setLong(1, returnId);
+                try (ResultSet rows = statement.executeQuery()) {
+                    return rows.next();
+                }
+            } catch (SQLException e) {
+                throw new IllegalStateException("Could not read return " + returnId + ": " + e.getMessage(), e);
+            }
+        }
+
+        // The history table comes with the Green commit; no code calls this yet.
+        @Override
+        public void saveChange(long returnId, ReturnStatusChange change) {
+            throw new UnsupportedOperationException("No history table yet");
+        }
     }
 }

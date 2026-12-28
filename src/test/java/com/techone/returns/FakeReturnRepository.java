@@ -7,12 +7,18 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 
-/** RETURN-01: an in-memory stand-in for the order lines and return requests in the database. */
+/**
+ * RETURN-01: an in-memory stand-in for the order lines and return requests in the database. Like a
+ * real transaction, the work only changes them if it finishes without throwing (RETURN-05).
+ */
 final class FakeReturnRepository implements ReturnRepository {
 
     private final Map<Long, ReturnableLine> lines = new HashMap<>();
     private final List<ReturnRequest> saved = new ArrayList<>();
+    private final List<HistoryEntry> history = new ArrayList<>();
+    private boolean historyFails;
 
     void addLine(long orderLineId, long customerId, OrderStatus orderStatus, Instant deliveredAt) {
         lines.put(orderLineId,
@@ -30,6 +36,16 @@ final class FakeReturnRepository implements ReturnRepository {
         return saved.stream().filter(request -> request.id() == returnId).findFirst().orElseThrow().status();
     }
 
+    /** RETURN-05: the changes saved for this return, oldest first. */
+    List<ReturnStatusChange> historyOf(long returnId) {
+        return history.stream().filter(entry -> entry.returnId() == returnId).map(HistoryEntry::change).toList();
+    }
+
+    /** RETURN-05: from now on the database connection drops when a change is added to the history. */
+    void failOnHistory() {
+        historyFails = true;
+    }
+
     List<ReturnRequest> savedRequests() {
         return saved;
     }
@@ -45,29 +61,53 @@ final class FakeReturnRepository implements ReturnRepository {
     }
 
     @Override
-    public ReturnRequest save(long orderLineId, long customerId, Instant requestedAt) {
-        ReturnRequest request = new ReturnRequest(
-                saved.size() + 1, orderLineId, customerId, ReturnStatus.REQUESTED, requestedAt);
-        saved.add(request);
-        return request;
-    }
-
-    @Override
-    public boolean changeStatus(long returnId, ReturnStatus from, ReturnStatus to) {
-        // Same condition as in the database: only if the return has the status "from" now.
-        for (int i = 0; i < saved.size(); i++) {
-            ReturnRequest request = saved.get(i);
-            if (request.id() == returnId && request.status() == from) {
-                saved.set(i, new ReturnRequest(
-                        returnId, request.orderLineId(), request.customerId(), to, request.requestedAt()));
-                return true;
+    public <T> T inTransaction(Function<ReturnTransaction, T> work) {
+        List<ReturnRequest> workingRequests = new ArrayList<>(saved);
+        List<HistoryEntry> workingHistory = new ArrayList<>(history);
+        T result = work.apply(new ReturnTransaction() {
+            @Override
+            public ReturnRequest save(long orderLineId, long customerId, Instant requestedAt) {
+                ReturnRequest request = new ReturnRequest(
+                        workingRequests.size() + 1, orderLineId, customerId, ReturnStatus.REQUESTED, requestedAt);
+                workingRequests.add(request);
+                return request;
             }
-        }
-        return false;
+
+            @Override
+            public boolean changeStatus(long returnId, ReturnStatus from, ReturnStatus to) {
+                // Same condition as the UPDATE: only if the return has the status "from" now.
+                for (int i = 0; i < workingRequests.size(); i++) {
+                    ReturnRequest request = workingRequests.get(i);
+                    if (request.id() == returnId && request.status() == from) {
+                        workingRequests.set(i, new ReturnRequest(
+                                returnId, request.orderLineId(), request.customerId(), to, request.requestedAt()));
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            @Override
+            public boolean exists(long returnId) {
+                return workingRequests.stream().anyMatch(request -> request.id() == returnId);
+            }
+
+            @Override
+            public void saveChange(long returnId, ReturnStatusChange change) {
+                if (historyFails) {
+                    throw new IllegalStateException("Could not save the change: connection refused");
+                }
+                workingHistory.add(new HistoryEntry(returnId, change));
+            }
+        });
+        // Commit: only reached when the work didn't throw.
+        saved.clear();
+        saved.addAll(workingRequests);
+        history.clear();
+        history.addAll(workingHistory);
+        return result;
     }
 
-    @Override
-    public boolean exists(long returnId) {
-        return saved.stream().anyMatch(request -> request.id() == returnId);
+    private record HistoryEntry(long returnId, ReturnStatusChange change) {
     }
 }
