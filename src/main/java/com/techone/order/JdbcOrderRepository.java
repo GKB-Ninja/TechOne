@@ -6,6 +6,10 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
@@ -37,6 +41,30 @@ public final class JdbcOrderRepository implements OrderRepository {
             VALUES (?, ?, ?, ?)
             """;
 
+    // ORDER-03: the status only changes when the order is at the step before it.
+    private static final String CHANGE_STATUS = """
+            UPDATE customer_order
+            SET status = ?
+            WHERE id = ? AND status = ?
+            """;
+
+    private static final String SAVE_DELIVERY_TIME = """
+            UPDATE customer_order
+            SET delivered_at = ?
+            WHERE id = ?
+            """;
+
+    private static final String EXISTS = "SELECT 1 FROM customer_order WHERE id = ?";
+
+    private static final String ORDERS_OF_CUSTOMER = """
+            SELECT o.id AS order_id, o.status, o.delivered_at,
+                   l.id AS line_id, l.product_id, l.quantity, l.unit_price
+            FROM customer_order o
+            JOIN order_line l ON l.order_id = o.id
+            WHERE o.customer_id = ?
+            ORDER BY o.id, l.id
+            """;
+
     private final String url;
     private final Properties settings;
 
@@ -61,6 +89,33 @@ public final class JdbcOrderRepository implements OrderRepository {
             }
         } catch (SQLException e) {
             throw new IllegalStateException("Could not place the order: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public List<CustomerOrder> ordersOf(long customerId) {
+        try (Connection connection = DriverManager.getConnection(url, settings);
+                PreparedStatement statement = connection.prepareStatement(ORDERS_OF_CUSTOMER)) {
+            statement.setLong(1, customerId);
+            List<CustomerOrder> orders = new ArrayList<>();
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    long orderId = rows.getLong("order_id");
+                    // One row per line: a new order starts when the order id changes.
+                    if (orders.isEmpty() || orders.get(orders.size() - 1).id() != orderId) {
+                        Optional<Instant> deliveredAt = Optional
+                                .ofNullable(rows.getObject("delivered_at", OffsetDateTime.class))
+                                .map(OffsetDateTime::toInstant);
+                        orders.add(new CustomerOrder(orderId, OrderStatus.valueOf(rows.getString("status")),
+                                deliveredAt, new ArrayList<>()));
+                    }
+                    orders.get(orders.size() - 1).lines().add(new CustomerOrder.Line(rows.getLong("line_id"),
+                            rows.getLong("product_id"), rows.getInt("quantity"), rows.getBigDecimal("unit_price")));
+                }
+            }
+            return orders;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not read the orders: " + e.getMessage(), e);
         }
     }
 
@@ -103,6 +158,42 @@ public final class JdbcOrderRepository implements OrderRepository {
                 return orderId;
             } catch (SQLException e) {
                 throw new IllegalStateException("Could not save the order: " + e.getMessage(), e);
+            }
+        }
+
+        @Override
+        public boolean changeStatus(long orderId, OrderStatus from, OrderStatus to) {
+            try (PreparedStatement statement = connection.prepareStatement(CHANGE_STATUS)) {
+                statement.setString(1, to.name());
+                statement.setLong(2, orderId);
+                statement.setString(3, from.name());
+                return statement.executeUpdate() == 1;
+            } catch (SQLException e) {
+                throw new IllegalStateException("Could not change order " + orderId + ": " + e.getMessage(), e);
+            }
+        }
+
+        @Override
+        public boolean exists(long orderId) {
+            try (PreparedStatement statement = connection.prepareStatement(EXISTS)) {
+                statement.setLong(1, orderId);
+                try (ResultSet rows = statement.executeQuery()) {
+                    return rows.next();
+                }
+            } catch (SQLException e) {
+                throw new IllegalStateException("Could not read order " + orderId + ": " + e.getMessage(), e);
+            }
+        }
+
+        @Override
+        public void saveDeliveryTime(long orderId, Instant deliveredAt) {
+            try (PreparedStatement statement = connection.prepareStatement(SAVE_DELIVERY_TIME)) {
+                statement.setObject(1, deliveredAt.atOffset(ZoneOffset.UTC));
+                statement.setLong(2, orderId);
+                statement.executeUpdate();
+            } catch (SQLException e) {
+                throw new IllegalStateException(
+                        "Could not save the delivery of order " + orderId + ": " + e.getMessage(), e);
             }
         }
     }
