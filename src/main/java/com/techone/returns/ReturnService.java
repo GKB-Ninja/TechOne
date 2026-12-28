@@ -2,12 +2,21 @@ package com.techone.returns;
 
 import com.techone.user.User;
 import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 
 /**
  * RETURN-01: a customer requests a return of one whole line of their own delivered order, within
  * 14 days of the delivery (SR-13, form FS-1, decision table DT-1).
  */
 public final class ReturnService {
+
+    /** Store time (A-09): Turkey. The delivery day and day 14 are dates in this zone. */
+    static final ZoneId STORE = ZoneId.of("Europe/Istanbul");
+
+    /** The delivery day is day 0, and a request is accepted until the end of day 14 (A-01). */
+    static final int LAST_DAY = 14;
 
     private final ReturnRepository returns;
     private final Clock clock;
@@ -23,7 +32,18 @@ public final class ReturnService {
      * @throws ReturnRefusedException if a rule in DT-1 refuses it; then nothing is saved
      */
     public ReturnRequest requestReturn(User customer, long orderLineId) {
-        // Not written yet: the RETURN-01 tests fail until it is.
-        return new ReturnRequest(0, orderLineId, customer.id(), ReturnStatus.REQUESTED, clock.instant());
+        ReturnableLine line = returns.findLine(orderLineId).orElseThrow();
+        Instant now = clock.instant();
+        LocalDate lastDay = lastReturnDay(line.deliveredAt().orElseThrow());
+        if (!now.isBefore(lastDay.plusDays(1).atStartOfDay(STORE).toInstant())) {
+            throw new ReturnRefusedException(ReturnRefusedException.Reason.WINDOW_ENDED,
+                    "The return window ended on " + lastDay);
+        }
+        return returns.save(orderLineId, customer.id(), now);
+    }
+
+    /** The last day a return can be requested for an order delivered at this time (SR-14). */
+    static LocalDate lastReturnDay(Instant deliveredAt) {
+        return deliveredAt.atZone(STORE).toLocalDate().plusDays(LAST_DAY);
     }
 }
