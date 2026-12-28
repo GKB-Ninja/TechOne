@@ -22,8 +22,9 @@ public final class OrderService {
 
     /**
      * Places an order for the customer and returns it. In one transaction, each line takes its
-     * quantity out of the product's stock, then the order is saved with status Created. Then the
-     * payment service charges the total, and the order becomes Paid (ORDER-03).
+     * quantity out of the product's stock, the order is saved with status Created, it becomes Paid,
+     * and the payment service charges the total (ORDER-03). If any of these fails, nothing is left
+     * behind, so a customer who gets an error can safely order again.
      *
      * <p>The lines are reserved in productId order. In the database a reserved product stays locked
      * until the transaction ends, so two orders for the same products lock them in the same order
@@ -34,7 +35,7 @@ public final class OrderService {
      */
     public PlacedOrder placeOrder(User customer, List<RequestedLine> lines) {
         requireValid(lines);
-        PlacedOrder created = orders.inTransaction(transaction -> {
+        return orders.inTransaction(transaction -> {
             List<OrderLine> placed = new ArrayList<>();
             List<RequestedLine> byProduct = lines.stream()
                     .sorted(Comparator.comparingLong(RequestedLine::productId))
@@ -45,12 +46,12 @@ public final class OrderService {
                 placed.add(new OrderLine(line.productId(), line.quantity(), price));
             }
             long id = transaction.save(customer.id(), placed);
-            return new PlacedOrder(id, customer.id(), OrderStatus.CREATED, List.copyOf(placed));
+            // Always changes it: this transaction has just saved the order as Created.
+            transaction.changeStatus(id, OrderStatus.CREATED, OrderStatus.PAID);
+            // Charged last, so an order that is short or can't be marked Paid is never charged.
+            payments.charge(id, total(placed));
+            return new PlacedOrder(id, customer.id(), OrderStatus.PAID, List.copyOf(placed));
         });
-        // Paid only after the order is saved, so an order that is short is never charged.
-        payments.charge(created.id(), total(created.lines()));
-        moveTo(created.id(), OrderStatus.PAID);
-        return new PlacedOrder(created.id(), created.customerId(), OrderStatus.PAID, created.lines());
     }
 
     private static BigDecimal total(List<OrderLine> lines) {
