@@ -1,6 +1,6 @@
 # DESIGN-01 Architecture note
 
-Card: DESIGN-01. Status: v8, for team review.
+Card: DESIGN-01. Status: v9, for team review.
 
 ## Diagrams and cards
 
@@ -47,6 +47,8 @@ The diagrams don't show USER-01's names yet. In the code, `AccountHandler` is `S
 ORDER-01's names aren't in the diagrams yet either. `Order` is `PlacedOrder`, and it has no `placedAt`: ORDER-03's order list doesn't need it. The sequence diagram's `reserveStock` and `save(order)` are `OrderTransaction.reserve` and `OrderTransaction.save`, which `OrderRepository.inTransaction` runs in one database transaction (D1). The diagram shows `commit` before `charge` and `markPaid`; since ORDER-03 all of them happen before the commit (D10), and `markPaid` is `OrderTransaction.changeStatus`. The customer-only check is `Access.requireCustomer` (D9).
 
 RETURN-01's names match the diagrams: `ReturnHandler`, `ReturnService` and `ReturnRequest`. The eligibility rule is one class, `ReturnEligibility`, which is decision table DT-1 in the [requirements](../requirements.md); RETURN-06's `ReturnPolicy` (D4) changes it for one category. `ReturnableLine` is what the rule needs to know about an order line.
+
+RETURN-05 follows the state diagram, and `ReturnStatusChange` is the class in the class diagram. The diagram's `approve`, `reject`, `restock` and `closeWithoutRestock` are one method, `ReturnService.moveTo` (D11). `ReturnRequest` has no `reason`, `decidedAt`, `decisionNote` or "decided by": they are in the history, where each change has its time, its user and the reason the customer sees. `TrackedReturn` is a return with its item (`ReturnedItem`) and its history, for the two lists.
 
 ## Responsibilities
 
@@ -111,6 +113,12 @@ Trade-off: a staff member who wants to buy needs a separate customer account wit
 Placing an order takes the stock, saves the order, marks it Paid and charges it in one transaction. If any of these fails, there is no order and no stock change, so a customer who gets an error can order again. Every later step goes through `OrderService.moveTo`. Each step is one conditional UPDATE (`... SET status = <next> WHERE id = ? AND status = <the step before it>`), like D1: a skipped, repeated or reversed step changes no row and is refused, also when two requests arrive at once. The delivery time comes from the injected `Clock` (D3) and is saved in the same transaction as Delivered; RETURN-01's window starts there. `GET /orders` includes each line's id, because RETURN-01 needs it to say which item comes back.
 Trade-off: staff could record a delivery that didn't happen. A real delivery service would get its own account and call the same address. The payment runs inside the database transaction, which only works because it is simulated: a real payment can't be rolled back with the database, so it would need its own step after the order is saved.
 
+**D11. A return's status and its history change in one transaction.**
+Every change goes through `ReturnService.moveTo`. `ReturnStatus.previous()` holds the arrows of the state diagram: each status has exactly one status before it. The step is one conditional UPDATE (`... SET status = <next> WHERE id = ? AND status = <the one before it>`), like D10, so any other step changes no row and is refused, also when two requests arrive at once. In the same transaction the change is saved in `return_status_change` (`V8__return_status_history.sql`) with its time, its user and its reason. The request itself is the first change. If the history can't be saved, the status stays the same, so there is never a decision without a name and a time (SR-17).
+The history has the user's id, but `GET /returns` leaves it out: a customer doesn't see who decided (SR-18). Staff read the waiting list at `GET /returns/waiting`, wrapped by `StaffOnly` (D7).
+RETURN-03 and RETURN-04 add who may make each change, and that a rejection needs a reason. RETURN-04 also changes the stock in the same transaction.
+Trade-off: the current status is saved twice, in `return_request` and as the last change in the history. The transaction keeps them equal.
+
 ## How our tools connect
 
 | Tool | What we use it for | How it connects |
@@ -156,3 +164,4 @@ Each answer must come from the client or the instructor. The simulated client co
 | v6 | 2026-12-17 | SETUP-05: the tools table adds the deploy to the test environment; the test environment is the runner of the **Deploy to test** job |
 | v7 | 2026-12-28 | ORDER-03: D10, who triggers each order step and how skipping a step is refused; an order is saved and paid in one transaction, unlike sequence diagram 1; `DeliveryGateway` is not in the code, because the app only receives the delivery service's message |
 | v8 | 2026-12-29 | RETURN-01: its names against the diagrams and `ReturnEligibility` as DT-1; D3 and D5 in the code (store time for the window, the UNIQUE constraint and its 409) |
+| v9 | 2026-12-29 | RETURN-05: D11, a return's status and its history change in one transaction; its names against the class diagram |

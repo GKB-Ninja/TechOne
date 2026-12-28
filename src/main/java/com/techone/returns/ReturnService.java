@@ -3,6 +3,8 @@ package com.techone.returns;
 import com.techone.user.User;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * RETURN-01: a customer requests a return of one whole line of their own delivered order, within
@@ -28,6 +30,51 @@ public final class ReturnService {
         Instant now = clock.instant();
         ReturnEligibility.check(orderLineId, returns.findLine(orderLineId), customer.id(), now,
                 () -> returns.hasRequest(orderLineId));
-        return returns.save(orderLineId, customer.id(), now);
+        return returns.inTransaction(transaction -> {
+            ReturnRequest request = transaction.save(orderLineId, customer.id(), now);
+            transaction.saveChange(request.id(), new ReturnStatusChange(
+                    Optional.empty(), request.status(), now, customer.id(), Optional.empty()));
+            return request;
+        });
+    }
+
+    /**
+     * Moves a return to this status, if the state diagram has that step (RETURN-05, SR-17). The
+     * change is saved in the return's history with its time and the user who made it, in the same
+     * transaction as the new status.
+     *
+     * @throws ReturnNotFoundException if there is no return with this id
+     * @throws InvalidReturnStepException for any other step; then the status stays the same
+     */
+    public void moveTo(User user, long returnId, ReturnStatus status) {
+        moveTo(user, returnId, status, Optional.empty());
+    }
+
+    /** The same step with the reason the customer sees, for a return that is rejected or closed. */
+    public void moveTo(User user, long returnId, ReturnStatus status, Optional<String> reason) {
+        returns.inTransaction(transaction -> {
+            boolean moved = status.previous()
+                    .map(from -> transaction.changeStatus(returnId, from, status))
+                    .orElse(false);
+            if (!moved) {
+                if (!transaction.exists(returnId)) {
+                    throw new ReturnNotFoundException(returnId);
+                }
+                throw new InvalidReturnStepException(returnId, status);
+            }
+            transaction.saveChange(returnId, new ReturnStatusChange(
+                    status.previous(), status, clock.instant(), user.id(), reason));
+            return moved;
+        });
+    }
+
+    /** The customer's own returns, oldest first (RETURN-05, SR-18). */
+    public List<TrackedReturn> returnsOf(User customer) {
+        return returns.returnsOf(customer.id());
+    }
+
+    /** The returns staff still have to approve or reject, oldest first (RETURN-05, SR-17). */
+    public List<TrackedReturn> waitingForDecision() {
+        return returns.withStatus(ReturnStatus.REQUESTED);
     }
 }

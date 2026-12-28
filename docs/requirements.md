@@ -41,7 +41,7 @@ The client agreed these priorities on 2026-12-27 ([client log](client-log.md#que
 | UR-4 | A customer shall be able to follow each order until it is delivered, and see only their own orders. | user, functional | S1-4, S1-5, S2-1, F-5, F-16, A-04, A-06 | Goal 4, and returns can't start before delivery (F-16). | Must for the steps (returns need them), Should for the list | UR-2 | Implemented (ORDER-03) | 1 | SR-11, SR-12 |
 | UR-5 | A customer shall be able to ask to return an item from their own delivered order within 14 days, with the same rule for everyone. | user, functional, domain (Turkey's Distance Contracts Regulation gives buyers 14 days to withdraw from an online purchase) | S1-5 to S1-8, S2-5, S2-7, S2-9, F-6, F-7, F-22, F-24, A-01, A-02, A-05, A-09, A-12, CR-2, CR-6, CR-15 | Goal 2. The owner wants no exceptions: "If I make one exception, everyone wants one" (S2-7). | Must | UR-4 | Implemented (RETURN-01) | 1 | SR-13, SR-14, decision table DT-1, SC-3 |
 | UR-6 | Only staff shall decide a return and put a returned item back in stock. A damaged item shall never go back on sale, and a return shall never add stock twice. | user, functional | S1-9, S1-10, S2-5, S2-6, S2-10, F-9, F-10, F-11, F-19, F-21, A-03, A-08, A-11, CR-3, CR-8, CR-9 | Goal 3. | Must | UR-5 | Agreed (RETURN-03, RETURN-04) | 1 | SR-15, SR-16, form FS-2 |
-| UR-7 | A customer shall be able to see where each of their returns is, and until when an item can still be returned, without calling the store. | user, functional | S2-8, F-23, CR-14, CR-16, CR-17 | Goal 4. "Most calls are 'can I still return this?'" (S2-8). | Should | UR-5, UR-6 | Agreed (RETURN-05, RETURN-01; the pages are deferred with UI-01) | 1 | SR-14, SR-17, SR-18 |
+| UR-7 | A customer shall be able to see where each of their returns is, and until when an item can still be returned, without calling the store. | user, functional | S2-8, F-23, CR-14, CR-16, CR-17 | Goal 4. "Most calls are 'can I still return this?'" (S2-8). | Should | UR-5, UR-6 | Implemented in the API (RETURN-01, RETURN-05); the pages are deferred with UI-01 | 1 | SR-14, SR-17, SR-18 |
 | UR-8 | Staff shall be able to run the store from simple pages, and customers shall be able to shop and return from them, without an API tool. | user, functional | Scope (SCOPE-01); F-13 (the rules come before the pages) | The owner and staff don't use API tools. | Could | UR-1 to UR-7 | Deferred (UI-01, UI-02, deferred on 2026-12-27 by the scope's fallback) | 1 | NFR-2, UI-01 and UI-02 criteria |
 
 ## System requirements
@@ -167,14 +167,14 @@ Each system requirement refines one or more user requirements. Exceptions, bound
 **SR-17 Return status and history.** A return's status shall change only Requested → Approved or Rejected, and Approved → Restocked or Closed. Any other change shall be rejected and the status shall stay the same. Every change shall be saved with its time and the user who made it. Staff shall see the list of returns waiting for a decision.
 - Classification: system, functional. Refines UR-6, UR-7. Source: S1-9, F-9, CR-7; the state diagram; RETURN-05's card.
 - Rationale: the owner wants a name and a time on every decision (S1-9), and a return that could jump or go back between states could add stock twice or reopen a closed request (goal 3). Staff need the waiting list to decide at all.
-- Priority: Must. Depends on: SR-13. Status: Agreed (RETURN-05, #15). Version: 1.
-- Verification: test in RETURN-05; the code and the state diagram agree (review).
+- Priority: Must. Depends on: SR-13. Status: Implemented (RETURN-05, #15); staff make the decisions with RETURN-03 and RETURN-04. Version: 1.
+- Verification: test, `ReturnStepsTest`, `ReturnHistoryTest`, `ReturnListsTest`; the steps are in `ReturnStatus.previous()`, and they agree with the state diagram (review).
 
 **SR-18 What the customer sees on a return.** For each of their own returns, a customer shall see the order and the item, the current status with the date of every change, the reason if it was rejected, what to do after approval (send or bring the item, and that the return is closed if it doesn't arrive), and why it was closed (damaged or never received). The customer shall not see which member of staff decided; that is saved for the owner (SR-17). A customer shall never see another customer's returns.
 - Classification: system, functional. Refines UR-7. Source: S2-8, S2-9, F-23, F-24, CR-16, CR-17.
 - Rationale: what the customer sees answers the questions they would otherwise call the store about (S2-8, goal 4); who decided is kept for the owner only, as he asked (S2-8).
-- Priority: Should. Depends on: SR-17. Status: Agreed (RETURN-05, in the API); the page is deferred with UI-01. Version: 1.
-- Verification: test in RETURN-05.
+- Priority: Should. Depends on: SR-17. Status: Implemented (RETURN-05, `GET /returns`); the page is deferred with UI-01. Version: 1.
+- Verification: test, `ReturnListsTest`.
 
 ### Rules for staff that the system doesn't enforce
 
@@ -219,7 +219,7 @@ Each NFR names what is measured, the threshold and the conditions. TEST-01 (#38)
 - Measure: the stored hash format and its parameters; the share of staff-only endpoints with an automated test for the 401 and the 403 answer; plain passwords or hashes found in the repository.
 - Conditions: the code on `main` and the seed data; the check is repeated for each new staff-only endpoint: changing stock (INVENTORY-01), marking an order shipped or delivered (ORDER-03, `POST /orders/<id>/ship` and `/deliver`, PR #55), deciding a return (RETURN-03), recording a returned item (RETURN-04) and the list of returns waiting for a decision (RETURN-05).
 - Threshold: 600,000 iterations or more and 16-byte salts; 100% of staff-only endpoints tested for both answers; 0 real passwords or hashes in the repository. The placeholder `change-me` in `.env.example` and the README isn't a real password and doesn't count (risk R-08).
-- Priority: Must. Depends on: SR-2. Status: Implemented for USER-01 (`PasswordHasherTest`, `StaffOnlyTest`) and ORDER-03 (`OrderStepHandlerTest.onlyStaffMoveAnOrder`); each staff-only card adds its endpoint's tests. Version: 1.
+- Priority: Must. Depends on: SR-2. Status: Implemented for USER-01 (`PasswordHasherTest`, `StaffOnlyTest`), ORDER-03 (`OrderStepHandlerTest.onlyStaffMoveAnOrder`) and RETURN-05 (`ReturnListsTest.onlyStaffSeeTheWaitingList`); each staff-only card adds its endpoint's tests. Version: 1.
 - Verification: test and review (the reviewer of every PR that touches seed data or configuration checks it, R-08).
 
 ## Organisational requirements
@@ -348,4 +348,4 @@ The working agreement asks that a card's criteria change with a comment saying w
 
 | Version | Date | Change |
 |---|---|---|
-| 1 | 2026-12-27 | First version: UR-1 to UR-8, SR-1 to SR-18, NFR-1 to NFR-4, OR-1 to OR-6, FS-1, FS-2, DT-1, the candidates, conflicts K-1 to K-6 and the card changes (REQUIREMENTS-02). Priorities and team proposals agreed with the client on 2026-12-27; the pages and CR-12 deferred. UR-4, SR-11 and SR-12 marked Implemented after ORDER-03 merged (review of PR #56); UR-5, SR-13 and SR-14 after RETURN-01 (2026-12-29) |
+| 1 | 2026-12-27 | First version: UR-1 to UR-8, SR-1 to SR-18, NFR-1 to NFR-4, OR-1 to OR-6, FS-1, FS-2, DT-1, the candidates, conflicts K-1 to K-6 and the card changes (REQUIREMENTS-02). Priorities and team proposals agreed with the client on 2026-12-27; the pages and CR-12 deferred. UR-4, SR-11 and SR-12 marked Implemented after ORDER-03 merged (review of PR #56); UR-5, SR-13 and SR-14 after RETURN-01, and UR-7, SR-17 and SR-18 after RETURN-05 (2026-12-29) |
