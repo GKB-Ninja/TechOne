@@ -50,6 +50,11 @@ public final class ReturnService {
             throw new ReturnRefusedException(ReturnRefusedException.Reason.WINDOW_ENDED,
                     "The return window ended on " + lastDay);
         }
+        // R4, R5: one request per line, whatever happened to the first one (A-02, A-12).
+        if (returns.hasRequest(orderLineId)) {
+            throw new ReturnRefusedException(ReturnRefusedException.Reason.ALREADY_REQUESTED,
+                    "This item already has a return request");
+        }
         return returns.save(orderLineId, customer.id(), now);
     }
 
