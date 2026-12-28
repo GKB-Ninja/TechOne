@@ -1,6 +1,6 @@
 # DESIGN-01 Architecture note
 
-Card: DESIGN-01. Status: v7, for team review.
+Card: DESIGN-01. Status: v8, for team review.
 
 ## Diagrams and cards
 
@@ -46,6 +46,8 @@ The diagrams don't show USER-01's names yet. In the code, `AccountHandler` is `S
 
 ORDER-01's names aren't in the diagrams yet either. `Order` is `PlacedOrder`, and it has no `placedAt`: ORDER-03's order list doesn't need it. The sequence diagram's `reserveStock` and `save(order)` are `OrderTransaction.reserve` and `OrderTransaction.save`, which `OrderRepository.inTransaction` runs in one database transaction (D1). The diagram shows `commit` before `charge` and `markPaid`; since ORDER-03 all of them happen before the commit (D10), and `markPaid` is `OrderTransaction.changeStatus`. The customer-only check is `Access.requireCustomer` (D9).
 
+RETURN-01's names match the diagrams: `ReturnHandler`, `ReturnService` and `ReturnRequest`. The eligibility rule is one class, `ReturnEligibility`, which is decision table DT-1 in the [requirements](../requirements.md); RETURN-06's `ReturnPolicy` (D4) changes it for one category. `ReturnableLine` is what the rule needs to know about an order line.
+
 ## Responsibilities
 
 | Layer | Responsibility |
@@ -69,6 +71,7 @@ Trade-off: more classes.
 
 **D3. Time comes from an injected Clock.**
 Day 14 and day 15 can be tested with a fixed clock.
+In the code (RETURN-01): `ReturnService` takes a `Clock`, and the window is counted in store time, `Europe/Istanbul` (A-09), because ORDER-03 saves the delivery time in UTC.
 Trade-off: every service that needs the time takes a `Clock` in its constructor.
 
 **D4. One 14-day return rule in v1.**
@@ -77,7 +80,8 @@ Trade-off: a small refactor later instead of an unused structure now.
 
 **D5. Unique constraint on the order line in the return table.**
 If two return requests for the same item arrive at the same time, only one is saved.
-Trade-off: the second request fails in the database, and the service has to turn that error into the same "already requested" answer.
+In the code (RETURN-01): `return_request.order_line_id` is UNIQUE (`V7__return_requests.sql`). `JdbcReturnRepository` turns the broken constraint into the same refusal as an earlier request, so the customer gets 409 either way. Ten requests for the same line sent at once saved exactly one.
+Trade-off: the second request fails in the database, and the repository has to turn that error into the same "already requested" answer.
 
 **D6. Gson reads and writes JSON.**
 Chosen by the team on USER-01 (#17), 2026-12-14. `/sign-in` is the first endpoint that reads a JSON body, and reading JSON by hand gets escapes and missing fields wrong. Answers written with Gson are escaped correctly too.
@@ -151,3 +155,4 @@ Each answer must come from the client or the instructor. The simulated client co
 | v5 | 2026-12-17 | ORDER-01: how `JdbcOrderRepository` and `OrderService` do D1, with the lines reserved in productId order; `Sessions.signedInUser` in D7; D9, role rules in `Access` and the client's decision that only customers order; ORDER-01's class names until the diagrams are updated |
 | v6 | 2026-12-17 | SETUP-05: the tools table adds the deploy to the test environment; the test environment is the runner of the **Deploy to test** job |
 | v7 | 2026-12-28 | ORDER-03: D10, who triggers each order step and how skipping a step is refused; an order is saved and paid in one transaction, unlike sequence diagram 1; `DeliveryGateway` is not in the code, because the app only receives the delivery service's message |
+| v8 | 2026-12-29 | RETURN-01: its names against the diagrams and `ReturnEligibility` as DT-1; D3 and D5 in the code (store time for the window, the UNIQUE constraint and its 409) |

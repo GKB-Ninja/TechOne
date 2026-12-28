@@ -96,7 +96,24 @@ An order moves `CREATED` → `PAID` → `SHIPPED` → `DELIVERED`, one step at a
 
 The answer is 200 with the order's `id` and new `status`. Skipping, repeating or reversing a step gets 409 and changes nothing. An order that doesn't exist gets 404, a customer's token 403, and no valid token 401.
 
-A signed-in customer sees their own orders, and only those, with a GET to `/orders`. Each order has its `id`, `status`, `lines` and, once it is delivered, `deliveredAt` (in UTC).
+A signed-in customer sees their own orders, and only those, with a GET to `/orders`. Each order has its `id`, `status`, `lines` and, once it is delivered, `deliveredAt` (in UTC) and `lastReturnDay`, the last day a return can be requested.
+
+### Request a return
+
+A signed-in customer asks to return one whole line of a delivered order with a POST to `/returns`. The body names the line by its `id` from the order list:
+
+- Windows (PowerShell):
+  ```
+  Invoke-RestMethod -Method Post -Uri http://localhost:4567/returns -Headers @{Authorization = "Bearer $token"} -ContentType "application/json" -Body '{"orderLineId":1}'
+  ```
+- macOS or Linux:
+  ```
+  curl -X POST http://localhost:4567/returns -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"orderLineId":1}'
+  ```
+
+The answer is 201 with the request: its `id`, `orderLineId`, `status` (`REQUESTED`) and `requestedAt`. A return can be requested from the delivery until midnight at the end of day 14, store time (Turkey): for an order delivered on 1 March, until the end of 15 March. Each line can have only one request, whatever happened to it.
+
+A line that doesn't exist, or isn't on one of the customer's own orders, gets 404. An order that isn't delivered yet, a request after the last return day and a second request for the same line get 409 with the reason. Staff accounts get 403, no valid token 401, and a body that isn't this JSON 400. The rules are decision table DT-1 in [docs/requirements.md](docs/requirements.md).
 
 ### Reset the database to the seed data
 
