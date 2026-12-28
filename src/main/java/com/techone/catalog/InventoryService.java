@@ -14,13 +14,11 @@ public final class InventoryService {
 
     /** Adds the units that arrived to the product's stock and returns the new stock. */
     public int add(long productId, int amount) {
-        // Red: nothing changes yet.
-        return 0;
+        return stock.change(productId, amount).orElseThrow();
     }
 
     /** Subtracts the units sold at the counter from the product's stock and returns the new stock. */
     public int subtract(long productId, int amount) {
-        // Red: nothing changes yet.
-        return 0;
+        return stock.change(productId, -amount).orElseThrow();
     }
 }
