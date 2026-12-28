@@ -84,7 +84,7 @@ public final class OrderHandler implements HttpHandler {
     private void listOrders(HttpExchange exchange, User customer) throws IOException {
         List<OrderAnswer> list;
         try {
-            list = orders.ordersOf(customer).stream().map(OrderAnswer::of).toList();
+            list = orders.ordersOf(customer).stream().map(order -> OrderAnswer.of(order, lastReturnDay)).toList();
         } catch (RuntimeException e) {
             LOG.warning("Order list failed: " + e.getMessage());
             JsonResponse.error(exchange, 503, "Orders are not available right now");
@@ -130,12 +130,18 @@ public final class OrderHandler implements HttpHandler {
     private record OrderRequest(List<RequestedLine> lines) {
     }
 
-    /** One order in the list. {@code deliveredAt} is left out of the JSON until the order is delivered. */
-    private record OrderAnswer(long id, OrderStatus status, String deliveredAt, List<CustomerOrder.Line> lines) {
+    /**
+     * One order in the list. {@code deliveredAt} and {@code lastReturnDay} are left out of the JSON
+     * until the order is delivered.
+     */
+    private record OrderAnswer(long id, OrderStatus status, String deliveredAt, String lastReturnDay,
+            List<CustomerOrder.Line> lines) {
 
-        static OrderAnswer of(CustomerOrder order) {
+        static OrderAnswer of(CustomerOrder order, Function<Instant, LocalDate> lastReturnDay) {
             return new OrderAnswer(order.id(), order.status(),
-                    order.deliveredAt().map(Instant::toString).orElse(null), order.lines());
+                    order.deliveredAt().map(Instant::toString).orElse(null),
+                    order.deliveredAt().map(lastReturnDay).map(LocalDate::toString).orElse(null),
+                    order.lines());
         }
     }
 
