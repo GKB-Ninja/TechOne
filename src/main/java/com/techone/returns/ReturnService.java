@@ -29,11 +29,18 @@ public final class ReturnService {
         Instant now = clock.instant();
         ReturnEligibility.check(orderLineId, returns.findLine(orderLineId), customer.id(), now,
                 () -> returns.hasRequest(orderLineId));
-        return returns.inTransaction(transaction -> transaction.save(orderLineId, customer.id(), now));
+        return returns.inTransaction(transaction -> {
+            ReturnRequest request = transaction.save(orderLineId, customer.id(), now);
+            transaction.saveChange(request.id(), new ReturnStatusChange(
+                    Optional.empty(), request.status(), now, customer.id(), Optional.empty()));
+            return request;
+        });
     }
 
     /**
-     * Moves a return to this status, if the state diagram has that step (RETURN-05, SR-17).
+     * Moves a return to this status, if the state diagram has that step (RETURN-05, SR-17). The
+     * change is saved in the return's history with its time and the user who made it, in the same
+     * transaction as the new status.
      *
      * @throws ReturnNotFoundException if there is no return with this id
      * @throws InvalidReturnStepException for any other step; then the status stays the same
@@ -54,6 +61,8 @@ public final class ReturnService {
                 }
                 throw new InvalidReturnStepException(returnId, status);
             }
+            transaction.saveChange(returnId, new ReturnStatusChange(
+                    status.previous(), status, clock.instant(), user.id(), reason));
             return moved;
         });
     }

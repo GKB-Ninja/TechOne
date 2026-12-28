@@ -38,6 +38,11 @@ public final class JdbcReturnRepository implements ReturnRepository {
             WHERE id = ? AND status = ?
             """;
 
+    private static final String SAVE_CHANGE = """
+            INSERT INTO return_status_change (return_id, from_status, to_status, changed_at, changed_by, reason)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """;
+
     private static final String EXISTS = "SELECT 1 FROM return_request WHERE id = ?";
 
     /** PostgreSQL's code for a broken UNIQUE constraint. */
@@ -156,10 +161,20 @@ public final class JdbcReturnRepository implements ReturnRepository {
             }
         }
 
-        // The history table comes with the Green commit; no code calls this yet.
         @Override
         public void saveChange(long returnId, ReturnStatusChange change) {
-            throw new UnsupportedOperationException("No history table yet");
+            try (PreparedStatement statement = connection.prepareStatement(SAVE_CHANGE)) {
+                statement.setLong(1, returnId);
+                statement.setString(2, change.from().map(ReturnStatus::name).orElse(null));
+                statement.setString(3, change.to().name());
+                statement.setObject(4, change.changedAt().atOffset(ZoneOffset.UTC));
+                statement.setLong(5, change.changedBy());
+                statement.setString(6, change.reason().orElse(null));
+                statement.executeUpdate();
+            } catch (SQLException e) {
+                throw new IllegalStateException(
+                        "Could not save the change of return " + returnId + ": " + e.getMessage(), e);
+            }
         }
     }
 }
