@@ -30,4 +30,14 @@ public final class ReturnService {
                 () -> returns.hasRequest(orderLineId));
         return returns.save(orderLineId, customer.id(), now);
     }
+
+    /**
+     * Moves a return to this status, if the state diagram has that step (RETURN-05, SR-17).
+     *
+     * @throws ReturnNotFoundException if there is no return with this id
+     * @throws InvalidReturnStepException for any other step; then the status stays the same
+     */
+    public void moveTo(User user, long returnId, ReturnStatus status) {
+        // Skeleton for the failing test: no step is made or refused yet.
+    }
 }

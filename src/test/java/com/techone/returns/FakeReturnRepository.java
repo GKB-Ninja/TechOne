@@ -19,10 +19,15 @@ final class FakeReturnRepository implements ReturnRepository {
                 new ReturnableLine(orderLineId, customerId, orderStatus, Optional.ofNullable(deliveredAt)));
     }
 
-    /** An earlier request for the line, already in this status (RETURN-03 to RETURN-05 move it on). */
-    void addRequest(long orderLineId, long customerId, ReturnStatus status) {
-        saved.add(new ReturnRequest(saved.size() + 1, orderLineId, customerId, status,
-                Instant.parse("2027-03-02T09:00:00Z")));
+    /** An earlier request for the line, already in this status. Returns its id. */
+    long addRequest(long orderLineId, long customerId, ReturnStatus status) {
+        long id = saved.size() + 1;
+        saved.add(new ReturnRequest(id, orderLineId, customerId, status, Instant.parse("2027-03-02T09:00:00Z")));
+        return id;
+    }
+
+    ReturnStatus statusOf(long returnId) {
+        return saved.stream().filter(request -> request.id() == returnId).findFirst().orElseThrow().status();
     }
 
     List<ReturnRequest> savedRequests() {
@@ -45,5 +50,24 @@ final class FakeReturnRepository implements ReturnRepository {
                 saved.size() + 1, orderLineId, customerId, ReturnStatus.REQUESTED, requestedAt);
         saved.add(request);
         return request;
+    }
+
+    @Override
+    public boolean changeStatus(long returnId, ReturnStatus from, ReturnStatus to) {
+        // Same condition as in the database: only if the return has the status "from" now.
+        for (int i = 0; i < saved.size(); i++) {
+            ReturnRequest request = saved.get(i);
+            if (request.id() == returnId && request.status() == from) {
+                saved.set(i, new ReturnRequest(
+                        returnId, request.orderLineId(), request.customerId(), to, request.requestedAt()));
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean exists(long returnId) {
+        return saved.stream().anyMatch(request -> request.id() == returnId);
     }
 }

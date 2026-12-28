@@ -14,4 +14,13 @@ public interface ReturnRepository {
 
     /** Saves a new request with status Requested and returns it. */
     ReturnRequest save(long orderLineId, long customerId, Instant requestedAt);
+
+    /**
+     * Changes the return's status, but only if it is {@code from} now, so two requests can't both
+     * make a step (RETURN-05). Returns whether the status changed.
+     */
+    boolean changeStatus(long returnId, ReturnStatus from, ReturnStatus to);
+
+    /** Whether there is a return with this id (RETURN-05). */
+    boolean exists(long returnId);
 }

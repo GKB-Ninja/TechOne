@@ -101,4 +101,15 @@ public final class JdbcReturnRepository implements ReturnRepository {
             throw new IllegalStateException("Could not save the return of line " + orderLineId + ": " + e.getMessage(), e);
         }
     }
+
+    // RETURN-05: the SQL for these two comes with the status history table, later on this branch.
+    @Override
+    public boolean changeStatus(long returnId, ReturnStatus from, ReturnStatus to) {
+        throw new UnsupportedOperationException("Not in the database yet");
+    }
+
+    @Override
+    public boolean exists(long returnId) {
+        throw new UnsupportedOperationException("Not in the database yet");
+    }
 }

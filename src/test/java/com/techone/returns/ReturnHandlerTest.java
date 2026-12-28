@@ -173,6 +173,16 @@ class ReturnHandlerTest {
             public ReturnRequest save(long orderLineId, long customerId, Instant requestedAt) {
                 throw new IllegalStateException("connection refused");
             }
+
+            @Override
+            public boolean changeStatus(long returnId, ReturnStatus from, ReturnStatus to) {
+                throw new IllegalStateException("connection refused");
+            }
+
+            @Override
+            public boolean exists(long returnId) {
+                throw new IllegalStateException("connection refused");
+            }
         };
         server.createContext("/returns-database-down", new ReturnHandler(
                 new ReturnService(databaseDown, Clock.fixed(NOW, ReturnEligibility.STORE)), sessions));
