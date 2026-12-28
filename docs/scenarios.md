@@ -1,6 +1,6 @@
 # Scenarios
 
-Card: REQUIREMENTS-03 (#19). Version 1, 2026-12-19.
+Card: REQUIREMENTS-03 (#19). Version 2, 2026-12-27.
 
 Detailed scenarios from the client sessions. Each one gives the initial state, the normal flow, the exceptions, concurrent activity where it matters, and the final state. They use the seed products and accounts, and the dates are examples. REQUIREMENTS-02 turns them into requirements and tests; until then the sources are the findings in the [client log](client-log.md).
 
@@ -14,9 +14,9 @@ Source: S2-2, S2-3 (F-14, F-17); CR-5, CR-13. Cards: ORDER-01, ORDER-02.
 
 **Normal flow**
 1. customer1 orders 1 monitor. customer2 orders 1 monitor at the same moment.
-2. The system processes customer1's order first. It takes the monitor out of stock (1 → 0) and creates the order with status Created.
+2. The system processes customer1's order first. It takes the monitor out of stock (1 → 0) and creates the order. Placing an order also pays it, so its status is Paid (SR-11, ORDER-03).
 3. The system processes customer2's order. There is no stock left, so it rejects the whole order and creates nothing.
-4. customer2 sees that the order was not created, which product is sold out (by name) and that nothing was taken. They may order again without it.
+4. customer2 sees that the order was not created, which product is sold out and that nothing was taken. In this version the product is given by its id; naming it is CR-12, deferred (SR-7). They may order again without it.
 5. The catalogue shows the monitor as out of stock for everyone.
 
 **Exceptions**
@@ -25,10 +25,10 @@ Source: S2-2, S2-3 (F-14, F-17); CR-5, CR-13. Cards: ORDER-01, ORDER-02.
 
 **Concurrent activity**
 - The two orders run at the same time. Exactly one of them gets the monitor; the stock never goes below 0 and the monitor is never sold twice. Showing this with a test against a real database is ORDER-02.
-- Open: a counter sale at the same time. The owner subtracts what was sold (S2-4), but INVENTORY-01 sets an absolute value, which could overwrite this order's reservation (client log, session 2, "Still open").
+- A counter sale at the same time: staff subtract what was sold (S2-4), in one conditional UPDATE like the order's, so neither change overwrites the other and the stock never goes below 0 ([requirements.md](requirements.md), K-2, SR-10; INVENTORY-01).
 
 **Final state**
-- One order (customer1) with status Created and one line for the monitor. Stock 0, shown as out of stock.
+- One order (customer1) with status Paid and one line for the monitor. Stock 0, shown as out of stock.
 - No order for customer2, and no stock change from it.
 
 ## SC-2 An order with a short product
@@ -43,13 +43,12 @@ Source: S1-3, S2-1, S2-3 (F-3, F-14, F-15); CR-5, CR-12. Cards: ORDER-01, UI-01.
 1. customer1 orders 2 keyboards and 1 wireless mouse in one order.
 2. The system checks every line in one transaction. The mouse is short.
 3. The system rejects the whole order: no order is created and no stock changes; the keyboards stay at 8.
-4. customer1 sees which product is short, by name ("Wireless mouse"), and how many are left (0) (CR-12).
+4. customer1 sees which product is short. In this version the answer gives its id ("Not enough stock for product <id>"); naming it ("Wireless mouse") and how many are left (0) is CR-12, deferred to a later version ([requirements.md](requirements.md), SR-7).
 5. customer1 orders again without the mouse: 2 keyboards. The order is created, and the keyboards go from 8 to 6.
 
 **Exceptions**
 - A quantity of 0 or less, or an empty order, is rejected before any stock is touched (ORDER-01).
 - A staff account can't order and gets a refusal (S2-4, CR-4).
-- Today the answer names only the product id ("Not enough stock for product <id>"). Naming the product and the amount left is CR-12, not built yet.
 
 **Concurrent activity**
 - If another order takes the last keyboards while this order runs, this order is rejected whole, as in SC-1.
@@ -64,7 +63,7 @@ Source: S1-6, S2-7, S2-8, S2-9 (F-6, F-22, F-23, F-24); A-01, A-09, A-12; CR-6, 
 
 **Initial state**
 - customer1's order with one 24-inch monitor was delivered on 1 March (day 0), Turkey time.
-- The order page says "You can return until 15 March" (CR-14).
+- The API gives the order's last return day, 15 March (SR-14, CR-14). In this version there is no order page: it is deferred with UI-01.
 - The monitor has no return request yet.
 
 **Normal flow**
@@ -83,10 +82,11 @@ Source: S1-6, S2-7, S2-8, S2-9 (F-6, F-22, F-23, F-24); A-01, A-09, A-12; CR-6, 
 - None that changes the result: the window depends only on the delivery date and the time of the request.
 
 **Final state**
-- No return request for the monitor. The order stays Delivered and stock doesn't change. The order page says "The return window ended on 15 March".
+- No return request for the monitor. The order stays Delivered and stock doesn't change. The API gives the day the window ended, 15 March (SR-14).
 
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-19 | First version: SC-1 to SC-3 from session 2 (REQUIREMENTS-03) |
+| 2 | 2026-12-27 | SC-1 and SC-2: CR-12 is deferred, so they say what the customer sees in this version. SC-1: the counter sale is settled by K-2, and a placed order is Paid. SC-3: the API gives the last return day, because the order page is deferred (REQUIREMENTS-02, review of PR #56) |

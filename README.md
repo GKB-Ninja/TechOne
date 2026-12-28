@@ -15,7 +15,7 @@ What is in and out of scope, and why: [docs/scope.md](docs/scope.md).
 | Database | PostgreSQL 17 |
 | Database migrations | Flyway |
 | Web server | Java built-in HTTP server, no framework |
-| Browser pages | Plain HTML, CSS and JavaScript served by the app, no framework |
+| Browser pages | Plain HTML, CSS and JavaScript served by the app, no framework. Deferred on 2026-12-27 (`docs/scope.md`): for now TechOne is used through its JSON API |
 | Packaging and local run | Docker and Docker Compose |
 
 ## Run the app with Docker
@@ -142,6 +142,7 @@ Every pull request is built and tested automatically. A pull request can only be
 - [Proposal](docs/proposal.md): team, method, client, MVP, stack, candidate requirements, how we get feedback, for scope approval
 - [Scope](docs/scope.md): problem, system boundary, interfaces, MVP, deferred and out-of-scope features, feasibility, instructor decisions
 - [Client and stakeholders](docs/client.md): the simulated client, its goals, operating context, and who decides what
+- [Requirements](docs/requirements.md): the requirements baseline: user, system, non-functional and organisational requirements, form-based specifications, the return decision table and the resolved conflicts
 - [Client log](docs/client-log.md): client sessions with questions, findings and decisions, and the numbered assumptions we use until the client answers
 - [Risk register](docs/risks.md): risks with owner, likelihood, impact and mitigation, reviewed at every weekly check
 - [Working agreement](docs/working-agreement.md): board rules, card format, WIP limits, Definition of Done, release readiness

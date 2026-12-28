@@ -1,6 +1,6 @@
 # Project proposal: TechOne
 
-Card: SCOPE-01 (#26). Version 5, 2026-12-19.
+Card: SCOPE-01 (#26). Version 6, 2026-12-27.
 
 Assignment asks each team to submit a concise proposal for scope approval. When the instructor replies, we record it in [scope.md](scope.md#instructor-decisions-that-affect-the-scope) and keep a copy of the messages in `docs/evidence/instructor/`. To keep this file short, the details live in the linked documents.
 
@@ -22,7 +22,7 @@ Kanban has no fixed roles. Every member does requirements work, tests, implement
 
 ## Client
 
-A small technology retailer selling a small range of products, such as laptops, displays and accessories. The client is simulated: no real company is behind it. Team members take turns playing the retailer's owner (Kerem Özakça in session 1, Gökhan Koray Bülbül in session 2). On 2026-12-09 the instructor told us in person that a team member may play the client ([scope.md, Instructor decisions](scope.md#instructor-decisions-that-affect-the-scope)). REQUIREMENTS-01 (#4) records the full client profile in `docs/client.md`.
+A small technology retailer selling a small range of products, such as laptops, displays and accessories. The client is simulated: no real company is behind it. Team members take turns playing the retailer's owner (Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2, Beytullah Arslan in the question round during REQUIREMENTS-02). On 2026-12-09 the instructor told us in person that a team member may play the client ([scope.md, Instructor decisions](scope.md#instructor-decisions-that-affect-the-scope)). REQUIREMENTS-01 (#4) records the full client profile in `docs/client.md`.
 
 ## Problem and expected value
 
@@ -36,22 +36,22 @@ A small technology retailer selling a small range of products, such as laptops, 
 
 ## System boundary
 
-Inside: products and stock, accounts and roles, orders and their statuses, return requests with decisions, restocking and status history, the business rules, and minimal browser pages. Outside: customers and staff (using the pages or the JSON API), the store owner, and the payment and delivery services, which are simulated inside the app so no real outside system is called. Full boundary and interface table: [scope.md](scope.md#system-boundary).
+Inside: products and stock, accounts and roles, orders and their statuses, return requests with decisions, restocking and status history, the business rules, and minimal browser pages (deferred on 2026-12-27). Outside: customers and staff (using the JSON API, and the pages once they come), the store owner, and the payment and delivery services, which are simulated inside the app so no real outside system is called. Full boundary and interface table: [scope.md](scope.md#system-boundary).
 
 ## Core capabilities (the MVP)
 
 1. Product catalogue (CATALOG-01)
-2. Inventory: staff set stock (INVENTORY-01)
+2. Inventory: staff add or subtract stock (INVENTORY-01)
 3. Orders within stock, also under simultaneous orders, with simulated payment and delivery (ORDER-01, ORDER-02, ORDER-03)
 4. Return requests within the return window (RETURN-01)
 5. Return approval by staff and restocking (RETURN-03, RETURN-04)
 6. Return status tracking (RETURN-05)
 
-Supporting work: accounts and roles (USER-01) and minimal browser pages for customers and staff (UI-01, UI-02). Workflow and key rules: [scope.md, MVP](scope.md#mvp).
+Supporting work: accounts and roles (USER-01) and minimal browser pages for customers and staff (UI-01, UI-02), deferred on 2026-12-27 by the scope's fallback. Workflow and key rules: [scope.md, MVP](scope.md#mvp).
 
 ## Deferred features and out of scope
 
-**Deferred** (could come later): order cancellation with stock release, refunds for approved returns, partial-line returns.
+**Deferred** (could come later): order cancellation with stock release, refunds for approved returns, partial-line returns, a return reason written by the customer, staff ordering for a phone customer, the browser pages (UI-01, UI-02), and naming each short product and its stock in a refused order (CR-12).
 
 **Out of scope:** production payment gateways, external marketplace integration, warranty repair workflows, real couriers, real customer data, self-registration, notifications, and a public launch. Reasons: [scope.md](scope.md#deferred-features).
 
@@ -84,7 +84,7 @@ The five highest risks from the [risk register](risks.md):
 | Tests | JUnit 5 |
 | Database | PostgreSQL 17, schema changes with Flyway |
 | Web server | Java built-in HTTP server, no framework |
-| Browser pages | Plain HTML, CSS and JavaScript served by the app, no framework (planned: UI-01, UI-02) |
+| Browser pages | Plain HTML, CSS and JavaScript served by the app, no framework (UI-01, UI-02, deferred on 2026-12-27) |
 | Packaging and local run | Docker and Docker Compose |
 | Continuous integration | GitHub Actions: build, test and line coverage on every pull request and on `main`; a Docker image tagged with the commit hash in GitHub Container Registry; each `main` build deployed to a test environment and checked with `/health` |
 | Version control and board | Git, GitHub, and a GitHub Projects Kanban board |
@@ -152,3 +152,4 @@ The topic's change challenge: a different return eligibility rule for one produc
 | 3 | 2026-12-16 | SETUP-04: coverage and the versioned image are no longer planned; the toolchain lists them |
 | 4 | 2026-12-17 | SETUP-05: the test deploy is no longer planned; the toolchain lists it. R-04 is now only the rollback rehearsal, retitled and listed after R-05 |
 | 5 | 2026-12-19 | REQUIREMENTS-03: team members take turns playing the client. The second elicitation technique is the walkthrough of the running app; Q3 is marked as confirmed in S1-9 |
+| 6 | 2026-12-27 | REQUIREMENTS-02: the browser pages are deferred by the scope's fallback; staff add or subtract stock; the deferred list matches `scope.md` (it was missing the return reason and staff ordering for a phone customer from REQUIREMENTS-03, and now has the pages and CR-12); Beytullah is named among the team members who played the client |

@@ -1,6 +1,6 @@
 # Client and stakeholders
 
-Card: REQUIREMENTS-01 (#4). Version 2, 2026-12-19.
+Card: REQUIREMENTS-01 (#4). Version 3, 2026-12-28.
 
 **The client is simulated.** No real company or real customer is behind this project. The team wrote this profile for the role-play, and team members take turns playing the store's owner. What the client says in the sessions is in the [client log](client-log.md).
 
@@ -10,7 +10,7 @@ Card: REQUIREMENTS-01 (#4). Version 2, 2026-12-19.
 |---|---|
 | Business | A small technology retailer with a small range of laptops, displays and accessories |
 | Represented by | The store's owner |
-| Played by | A member of our team, in turns: Kerem Özakça in session 1, Gökhan Koray Bülbül in session 2. Each session record in the [client log](client-log.md) names who played the owner. The instructor allowed a team member in this role on 2026-12-09 ([scope.md](scope.md#instructor-decisions-that-affect-the-scope)); the team decided on 2026-12-19 that members take turns. |
+| Played by | A member of our team, in turns: Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2, Beytullah Arslan in the question round during REQUIREMENTS-02. Each session record in the [client log](client-log.md) names who played the owner. The instructor allowed a team member in this role on 2026-12-09 ([scope.md](scope.md#instructor-decisions-that-affect-the-scope)); the team decided on 2026-12-19 that members take turns. |
 
 TechOne is the name of our product, not of the store.
 
@@ -42,7 +42,7 @@ This was the starting point for the role-play. The owner confirmed it in session
 | Role | Uses TechOne? | Goals | Conflicts | Decision authority | Contact |
 |---|---|---|---|---|---|
 | **Store owner** (the client) | No. Affected by it: wrong stock or a wrong return costs the store money. | Goals 1–4 above | Wants strict return limits, while customers want generous ones. Wants control over who decides returns, while staff want to decide quickly. | Sets the rules: the return window, who may decide returns, and which features matter most. Accepts the release. | The member playing the owner, in turns: a session about once a week, arranged in the team's group chat |
-| **Store staff** | Yes, they operate it: set stock, decide returns, restock items. | Correct stock numbers, one list of returns waiting for a decision, and clear rules to point to | Need time to check a returned item, while the customer wants a quick answer. | Decide each return and the condition of the returned item, within the owner's rules. Can't change the rules. | Through the client role-player |
+| **Store staff** | Yes, they operate it: add or subtract stock, decide returns, restock items. | Correct stock numbers, one list of returns waiting for a decision, and clear rules to point to | Need time to check a returned item, while the customer wants a quick answer. | Decide each return and the condition of the returned item, within the owner's rules. Can't change the rules. | Through the client role-player |
 | **Customer** | Yes: browses, orders, requests returns and follows them. | Get what they ordered, know whether an item can still be returned, and see where the return is | Want more time and fewer conditions than the owner may allow. | None over the rules. Decide only what they order and whether they ask for a return. | Through the client role-player |
 
 ### When they disagree
@@ -62,3 +62,4 @@ We ask them in the team's group chat, marked as a question to the client, and co
 |---|---|---|
 | 1 | 2026-12-16 | First version (REQUIREMENTS-01) |
 | 2 | 2026-12-19 | REQUIREMENTS-03: team members take turns playing the owner (Kerem in session 1, Gökhan Koray in session 2) |
+| 3 | 2026-12-28 | REQUIREMENTS-02: staff add or subtract stock instead of setting it (K-2); who played the owner now includes the question during ORDER-01 and Beytullah's question round (review of PR #56) |
