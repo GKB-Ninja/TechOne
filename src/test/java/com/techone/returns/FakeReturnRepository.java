@@ -19,6 +19,12 @@ final class FakeReturnRepository implements ReturnRepository {
                 new ReturnableLine(orderLineId, customerId, orderStatus, Optional.ofNullable(deliveredAt)));
     }
 
+    /** An earlier request for the line, already in this status (RETURN-03 to RETURN-05 move it on). */
+    void addRequest(long orderLineId, long customerId, ReturnStatus status) {
+        saved.add(new ReturnRequest(saved.size() + 1, orderLineId, customerId, status,
+                Instant.parse("2027-03-02T09:00:00Z")));
+    }
+
     List<ReturnRequest> savedRequests() {
         return saved;
     }
