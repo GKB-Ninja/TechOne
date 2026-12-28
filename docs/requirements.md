@@ -38,7 +38,7 @@ The client agreed these priorities on 2026-12-27 ([client log](client-log.md#que
 | UR-1 | Anyone shall be able to see the products with their category, price and stock, and see which ones are sold out, without signing in. | user, functional | S1-2, F-2, A-07, CR-4 | Customers decide before they make an account; the owner wants no barrier to looking. | Must | none | Implemented (CATALOG-01) | 1 | SR-1 |
 | UR-2 | A customer shall be able to order one or more products in one order, and never get more than the store has. | user, functional, domain (stock can't be sold twice) | S1-3, S2-1, S2-2, S2-3, F-3, F-14, F-17, CR-1, CR-5, CR-13 | Goal 1. The store once sold its last 27-inch monitor twice and lost the customer (S2-2). | Must | UR-1 | Implemented except two orders at once (ORDER-02) | 1 | SR-3 to SR-8, NFR-3, SC-1, SC-2 |
 | UR-3 | Staff shall be able to correct a product's stock when goods arrive or are sold at the counter, without breaking orders placed at the same time. | user, functional | S2-4 (corrected 2026-12-20), F-18 | Counter sales and deliveries happen outside TechOne; if the stock isn't corrected, goal 1 fails. | Must | UR-2 | Agreed (INVENTORY-01) | 1 | SR-9, SR-10 |
-| UR-4 | A customer shall be able to follow each order until it is delivered, and see only their own orders. | user, functional | S1-4, S1-5, S2-1, F-5, F-16, A-04, A-06 | Goal 4, and returns can't start before delivery (F-16). | Must for the steps (returns need them), Should for the list | UR-2 | Agreed (ORDER-03) | 1 | SR-11, SR-12 |
+| UR-4 | A customer shall be able to follow each order until it is delivered, and see only their own orders. | user, functional | S1-4, S1-5, S2-1, F-5, F-16, A-04, A-06 | Goal 4, and returns can't start before delivery (F-16). | Must for the steps (returns need them), Should for the list | UR-2 | Implemented (ORDER-03) | 1 | SR-11, SR-12 |
 | UR-5 | A customer shall be able to ask to return an item from their own delivered order within 14 days, with the same rule for everyone. | user, functional, domain (Turkey's Distance Contracts Regulation gives buyers 14 days to withdraw from an online purchase) | S1-5 to S1-8, S2-5, S2-7, S2-9, F-6, F-7, F-22, F-24, A-01, A-02, A-05, A-09, A-12, CR-2, CR-6, CR-15 | Goal 2. The owner wants no exceptions: "If I make one exception, everyone wants one" (S2-7). | Must | UR-4 | Agreed (RETURN-01) | 1 | SR-13, SR-14, decision table DT-1, SC-3 |
 | UR-6 | Only staff shall decide a return and put a returned item back in stock. A damaged item shall never go back on sale, and a return shall never add stock twice. | user, functional | S1-9, S1-10, S2-5, S2-6, S2-10, F-9, F-10, F-11, F-19, F-21, A-03, A-08, A-11, CR-3, CR-8, CR-9 | Goal 3. | Must | UR-5 | Agreed (RETURN-03, RETURN-04) | 1 | SR-15, SR-16, form FS-2 |
 | UR-7 | A customer shall be able to see where each of their returns is, and until when an item can still be returned, without calling the store. | user, functional | S2-8, F-23, CR-14, CR-16, CR-17 | Goal 4. "Most calls are 'can I still return this?'" (S2-8). | Should | UR-5, UR-6 | Agreed (RETURN-05, RETURN-01; the pages are deferred with UI-01) | 1 | SR-14, SR-17, SR-18 |
@@ -126,14 +126,14 @@ Each system requirement refines one or more user requirements. Exceptions, bound
 **SR-11 Order steps.** An order shall move only Created → Paid → Shipped → Delivered. The simulated payment, which always succeeds (A-04), marks it Paid when it is placed; staff mark it Shipped; the simulated delivery service marks it Delivered (A-06), and in this version staff send that message for it. ORDER-03 (PR #55) documents who triggers each step. A step that skips or reverses shall be rejected, and the status shall stay the same. When the order becomes Delivered, the system shall save the delivery date and time.
 - Classification: system, functional. Refines UR-4. Source: S1-4, S1-5, S2-1, F-5, F-16, A-04, A-06; ORDER-03's card; the state diagram.
 - Rationale: returns start from the delivery date (F-5); payment always succeeds in this version (A-04).
-- Priority: Must. Depends on: SR-5. Status: Agreed (ORDER-03, #10). Version: 1.
-- Verification: test in ORDER-03.
+- Priority: Must. Depends on: SR-5. Status: Implemented (ORDER-03, #10). Version: 1.
+- Verification: test, `OrderStepsTest`, `OrderStepHandlerTest`, `OrderServiceTest.placedOrderIsPaid`, `rejectedOrderIsNotCharged`, `failedPaidStepLeavesNothingBehind`.
 
 **SR-12 Own orders.** A signed-in customer shall see their own orders with their status and lines, and never another customer's.
 - Classification: system, functional. Refines UR-4. Source: S2-1, F-16.
 - Rationale: customers want to see their orders later without calling the store (goal 4), and an order list must never show someone else's orders.
-- Priority: Should ("that matters least", S2-1). Depends on: SR-11. Status: Agreed (ORDER-03). Version: 1.
-- Verification: test in ORDER-03 (customer2 gets none of customer1's orders).
+- Priority: Should ("that matters least", S2-1). Depends on: SR-11. Status: Implemented (ORDER-03). Version: 1.
+- Verification: test, `OrderHandlerTest.customerSeesOnlyTheirOwnOrders` (customer2 gets none of customer1's orders), `OrderHandlerTest.onlyCustomersHaveAnOrderList`.
 
 ### Returns
 
@@ -219,7 +219,7 @@ Each NFR names what is measured, the threshold and the conditions. TEST-01 (#38)
 - Measure: the stored hash format and its parameters; the share of staff-only endpoints with an automated test for the 401 and the 403 answer; plain passwords or hashes found in the repository.
 - Conditions: the code on `main` and the seed data; the check is repeated for each new staff-only endpoint: changing stock (INVENTORY-01), marking an order shipped or delivered (ORDER-03, `POST /orders/<id>/ship` and `/deliver`, PR #55), deciding a return (RETURN-03), recording a returned item (RETURN-04) and the list of returns waiting for a decision (RETURN-05).
 - Threshold: 600,000 iterations or more and 16-byte salts; 100% of staff-only endpoints tested for both answers; 0 real passwords or hashes in the repository. The placeholder `change-me` in `.env.example` and the README isn't a real password and doesn't count (risk R-08).
-- Priority: Must. Depends on: SR-2. Status: Implemented for USER-01 (`PasswordHasherTest`, `StaffOnlyTest`); each staff-only card adds its endpoint's tests. Version: 1.
+- Priority: Must. Depends on: SR-2. Status: Implemented for USER-01 (`PasswordHasherTest`, `StaffOnlyTest`) and ORDER-03 (`OrderStepHandlerTest.onlyStaffMoveAnOrder`); each staff-only card adds its endpoint's tests. Version: 1.
 - Verification: test and review (the reviewer of every PR that touches seed data or configuration checks it, R-08).
 
 ## Organisational requirements
@@ -348,4 +348,4 @@ The working agreement asks that a card's criteria change with a comment saying w
 
 | Version | Date | Change |
 |---|---|---|
-| 1 | 2026-12-27 | First version: UR-1 to UR-8, SR-1 to SR-18, NFR-1 to NFR-4, OR-1 to OR-6, FS-1, FS-2, DT-1, the candidates, conflicts K-1 to K-6 and the card changes (REQUIREMENTS-02). Priorities and team proposals agreed with the client on 2026-12-27; the pages and CR-12 deferred |
+| 1 | 2026-12-27 | First version: UR-1 to UR-8, SR-1 to SR-18, NFR-1 to NFR-4, OR-1 to OR-6, FS-1, FS-2, DT-1, the candidates, conflicts K-1 to K-6 and the card changes (REQUIREMENTS-02). Priorities and team proposals agreed with the client on 2026-12-27; the pages and CR-12 deferred. UR-4, SR-11 and SR-12 marked Implemented after ORDER-03 merged (review of PR #56) |
