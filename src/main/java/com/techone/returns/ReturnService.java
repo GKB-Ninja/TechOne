@@ -1,5 +1,6 @@
 package com.techone.returns;
 
+import com.techone.order.OrderStatus;
 import com.techone.user.User;
 import java.time.Clock;
 import java.time.Instant;
@@ -32,9 +33,19 @@ public final class ReturnService {
      * @throws ReturnRefusedException if a rule in DT-1 refuses it; then nothing is saved
      */
     public ReturnRequest requestReturn(User customer, long orderLineId) {
-        ReturnableLine line = returns.findLine(orderLineId).orElseThrow();
+        // DT-1, R1: another customer's line is answered like a missing one.
+        ReturnableLine line = returns.findLine(orderLineId)
+                .filter(found -> found.customerId() == customer.id())
+                .orElseThrow(() -> new ReturnRefusedException(ReturnRefusedException.Reason.NOT_FOUND,
+                        "No order line " + orderLineId + " on your orders"));
+        // R2: the window starts at the delivery.
+        if (line.orderStatus() != OrderStatus.DELIVERED || line.deliveredAt().isEmpty()) {
+            throw new ReturnRefusedException(ReturnRefusedException.Reason.NOT_DELIVERED,
+                    "The order isn't delivered yet");
+        }
         Instant now = clock.instant();
-        LocalDate lastDay = lastReturnDay(line.deliveredAt().orElseThrow());
+        // R3: until midnight at the end of day 14, store time.
+        LocalDate lastDay = lastReturnDay(line.deliveredAt().get());
         if (!now.isBefore(lastDay.plusDays(1).atStartOfDay(STORE).toInstant())) {
             throw new ReturnRefusedException(ReturnRefusedException.Reason.WINDOW_ENDED,
                     "The return window ended on " + lastDay);
