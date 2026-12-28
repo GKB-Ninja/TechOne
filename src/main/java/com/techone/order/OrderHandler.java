@@ -12,8 +12,10 @@ import com.techone.user.User;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.logging.Logger;
 
 /**
@@ -36,10 +38,16 @@ public final class OrderHandler implements HttpHandler {
 
     private final OrderService orders;
     private final Sessions sessions;
+    private final Function<Instant, LocalDate> lastReturnDay;
 
-    public OrderHandler(OrderService orders, Sessions sessions) {
+    /**
+     * @param lastReturnDay the last day a return can be requested for an order delivered at a given
+     *     time (RETURN-01, SR-14). The rule lives with the returns, so it is handed in here.
+     */
+    public OrderHandler(OrderService orders, Sessions sessions, Function<Instant, LocalDate> lastReturnDay) {
         this.orders = orders;
         this.sessions = sessions;
+        this.lastReturnDay = lastReturnDay;
     }
 
     @Override

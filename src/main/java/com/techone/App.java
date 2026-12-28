@@ -9,6 +9,7 @@ import com.techone.order.OrderHandler;
 import com.techone.order.OrderService;
 import com.techone.order.OrderStepHandler;
 import com.techone.order.SimulatedPaymentGateway;
+import com.techone.returns.ReturnEligibility;
 import com.techone.user.JdbcUserRepository;
 import com.techone.user.PasswordHasher;
 import com.techone.user.Sessions;
@@ -83,7 +84,7 @@ public final class App {
                 new SignInService(users, hasher), sessions));
         OrderService orders = new OrderService(new JdbcOrderRepository(url, user, password),
                 new SimulatedPaymentGateway(), Clock.systemUTC());
-        server.createContext("/orders", new OrderHandler(orders, sessions));
+        server.createContext("/orders", new OrderHandler(orders, sessions, ReturnEligibility::lastReturnDay));
         // The longer path wins, so /orders/<id>/ship and /orders/<id>/deliver come here.
         server.createContext("/orders/", new StaffOnly(sessions, new OrderStepHandler(orders)));
         server.start();

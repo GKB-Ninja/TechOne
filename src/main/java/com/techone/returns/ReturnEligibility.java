@@ -12,7 +12,7 @@ import java.util.function.BooleanSupplier;
  * {@code docs/requirements.md}. The conditions are checked in DT-1's order, and the first one that
  * fails decides the answer.
  */
-final class ReturnEligibility {
+public final class ReturnEligibility {
 
     /** Store time (A-09): Turkey. The delivery day and day 14 are dates in this zone. */
     static final ZoneId STORE = ZoneId.of("Europe/Istanbul");
@@ -57,7 +57,7 @@ final class ReturnEligibility {
     }
 
     /** The last day a return can be requested for an order delivered at this time (SR-14). */
-    static LocalDate lastReturnDay(Instant deliveredAt) {
+    public static LocalDate lastReturnDay(Instant deliveredAt) {
         return deliveredAt.atZone(STORE).toLocalDate().plusDays(LAST_DAY);
     }
 }

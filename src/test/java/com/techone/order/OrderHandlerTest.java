@@ -8,6 +8,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.sun.net.httpserver.HttpServer;
+import com.techone.returns.ReturnEligibility;
 import com.techone.user.Role;
 import com.techone.user.Sessions;
 import com.techone.user.User;
@@ -56,7 +57,7 @@ class OrderHandlerTest {
         repository.addProduct(PRODUCT_A, "24.50", 5);
         repository.addProduct(PRODUCT_C, "189.00", 0);
         server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
-        server.createContext("/orders", new OrderHandler(orders, sessions));
+        server.createContext("/orders", new OrderHandler(orders, sessions, ReturnEligibility::lastReturnDay));
         server.start();
         url = URI.create("http://localhost:" + server.getAddress().getPort() + "/orders");
     }
@@ -217,6 +218,22 @@ class OrderHandlerTest {
     }
 
     @Test
+    @DisplayName("RETURN-01: a delivered order in the list gives its last return day; an order not delivered gives none")
+    void deliveredOrderGivesItsLastReturnDay() throws Exception {
+        // Delivered at 09:00 UTC on 1 March, 12:00 store time: day 14 is 15 March (SR-14).
+        PlacedOrder delivered = orders.placeOrder(customer, List.of(new RequestedLine(PRODUCT_A, 1)));
+        orders.placeOrder(customer, List.of(new RequestedLine(PRODUCT_A, 1)));
+        orders.moveTo(delivered.id(), OrderStatus.SHIPPED);
+        orders.moveTo(delivered.id(), OrderStatus.DELIVERED);
+
+        JsonArray list = JsonParser.parseString(send("GET", url, sessions.start(customer)).body()).getAsJsonArray();
+
+        JsonObject first = list.get(0).getAsJsonObject();
+        assertEquals("2027-03-15", first.has("lastReturnDay") ? first.get("lastReturnDay").getAsString() : null);
+        assertFalse(list.get(1).getAsJsonObject().has("lastReturnDay"));
+    }
+
+    @Test
     @DisplayName("ORDER-03: the order list needs a signed-in customer: anonymous 401, staff 403")
     void onlyCustomersHaveAnOrderList() throws Exception {
         assertEquals(401, send("GET", url, null).statusCode());
@@ -228,7 +245,7 @@ class OrderHandlerTest {
     void databaseDownGets503() throws Exception {
         server.createContext("/orders-database-down",
                 new OrderHandler(new OrderService(
-                        new DatabaseDownOrderRepository(), new SimulatedPaymentGateway(), Clock.systemUTC()), sessions));
+                        new DatabaseDownOrderRepository(), new SimulatedPaymentGateway(), Clock.systemUTC()), sessions, ReturnEligibility::lastReturnDay));
         URI address = url.resolve("/orders-database-down");
         String token = sessions.start(customer);
 
