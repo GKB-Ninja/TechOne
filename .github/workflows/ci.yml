@@ -27,6 +27,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
+    # ORDER-02: a PostgreSQL 17 database of its own for the integration tests (see docs/ci.md,
+    # "Test database"). It starts empty in every run and is thrown away after it; the tests bring it
+    # to the app's schema with Flyway. The password only guards this throwaway database, so it isn't a secret.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: techone_test
+          POSTGRES_USER: techone
+          POSTGRES_PASSWORD: techone-ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U techone -d techone_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
       - name: Check out the code
         uses: actions/checkout@v6
@@ -40,6 +58,12 @@ jobs:
 
       - name: Build and run all tests
         run: mvn --batch-mode --no-transfer-progress verify
+        env:
+          TEST_DB_URL: jdbc:postgresql://localhost:5432/techone_test
+          TEST_DB_USER: techone
+          TEST_DB_PASSWORD: techone-ci
+          # A missing test database fails the run instead of skipping the integration tests
+          TEST_DB_REQUIRED: "true"
 
       # SETUP-04: mvn verify also writes a JaCoCo coverage report (target/site/jacoco/).
       # This step shows the line coverage on the run's Summary page. What is counted: docs/ci.md, "Coverage".
