@@ -9,6 +9,7 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.function.Function;
@@ -89,6 +90,17 @@ public final class JdbcReturnRepository implements ReturnRepository {
         } catch (SQLException e) {
             throw new IllegalStateException("Could not read the returns of line " + orderLineId + ": " + e.getMessage(), e);
         }
+    }
+
+    // The queries for these two lists come with the Green commit; no code calls them yet.
+    @Override
+    public List<TrackedReturn> returnsOf(long customerId) {
+        throw new UnsupportedOperationException("No list yet");
+    }
+
+    @Override
+    public List<TrackedReturn> withStatus(ReturnStatus status) {
+        throw new UnsupportedOperationException("No list yet");
     }
 
     @Override

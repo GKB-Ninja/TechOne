@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * RETURN-01: an in-memory stand-in for the order lines and return requests in the database. Like a
@@ -17,12 +18,19 @@ final class FakeReturnRepository implements ReturnRepository {
 
     private final Map<Long, ReturnableLine> lines = new HashMap<>();
     private final List<ReturnRequest> saved = new ArrayList<>();
+    private final Map<Long, ReturnedItem> items = new HashMap<>();
     private final List<HistoryEntry> history = new ArrayList<>();
     private boolean historyFails;
 
     void addLine(long orderLineId, long customerId, OrderStatus orderStatus, Instant deliveredAt) {
         lines.put(orderLineId,
                 new ReturnableLine(orderLineId, customerId, orderStatus, Optional.ofNullable(deliveredAt)));
+    }
+
+    /** RETURN-05: a line of a delivered order, with the product that the lists show. */
+    void addDeliveredItem(long customerId, Instant deliveredAt, ReturnedItem item) {
+        addLine(item.orderLineId(), customerId, OrderStatus.DELIVERED, deliveredAt);
+        items.put(item.orderLineId(), item);
     }
 
     /** An earlier request for the line, already in this status. Returns its id. */
@@ -58,6 +66,24 @@ final class FakeReturnRepository implements ReturnRepository {
     @Override
     public boolean hasRequest(long orderLineId) {
         return saved.stream().anyMatch(request -> request.orderLineId() == orderLineId);
+    }
+
+    @Override
+    public List<TrackedReturn> returnsOf(long customerId) {
+        return tracked(request -> request.customerId() == customerId);
+    }
+
+    @Override
+    public List<TrackedReturn> withStatus(ReturnStatus status) {
+        return tracked(request -> request.status() == status);
+    }
+
+    private List<TrackedReturn> tracked(Predicate<ReturnRequest> wanted) {
+        return saved.stream()
+                .filter(wanted)
+                .map(request -> new TrackedReturn(request.id(), request.customerId(),
+                        items.get(request.orderLineId()), request.status(), historyOf(request.id())))
+                .toList();
     }
 
     @Override

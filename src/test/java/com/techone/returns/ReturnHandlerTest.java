@@ -9,6 +9,7 @@ import com.sun.net.httpserver.HttpServer;
 import com.techone.order.OrderStatus;
 import com.techone.user.Role;
 import com.techone.user.Sessions;
+import com.techone.user.StaffOnly;
 import com.techone.user.User;
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -18,6 +19,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 import org.junit.jupiter.api.AfterEach;
@@ -145,19 +147,19 @@ class ReturnHandlerTest {
     }
 
     @Test
-    @DisplayName("RETURN-01: a body that isn't the expected JSON gets 400, and another method 405")
+    @DisplayName("RETURN-01: a body that isn't the expected JSON gets 400, and a method other than GET and POST 405")
     void badRequestsAreRefused() throws Exception {
         String token = sessions.start(customer);
 
         assertEquals(400, post(token, "not json").statusCode());
         assertEquals(400, post(token, "{}").statusCode());
-        HttpResponse<String> get = send(url, "GET", token, "");
-        assertEquals(405, get.statusCode());
-        assertEquals(Optional.of("POST"), get.headers().firstValue("Allow"));
+        HttpResponse<String> delete = send(url, "DELETE", token, "");
+        assertEquals(405, delete.statusCode());
+        assertEquals(Optional.of("GET, POST"), delete.headers().firstValue("Allow"));
     }
 
     @Test
-    @DisplayName("RETURN-01: when the database can't be reached, the customer gets 503")
+    @DisplayName("RETURN-01, RETURN-05: when the database can't be reached, a request and both lists get 503")
     void databaseDownGets503() throws Exception {
         ReturnRepository databaseDown = new ReturnRepository() {
             @Override
@@ -171,16 +173,30 @@ class ReturnHandlerTest {
             }
 
             @Override
+            public List<TrackedReturn> returnsOf(long customerId) {
+                throw new IllegalStateException("connection refused");
+            }
+
+            @Override
+            public List<TrackedReturn> withStatus(ReturnStatus status) {
+                throw new IllegalStateException("connection refused");
+            }
+
+            @Override
             public <T> T inTransaction(Function<ReturnTransaction, T> work) {
                 throw new IllegalStateException("connection refused");
             }
         };
-        server.createContext("/returns-database-down", new ReturnHandler(
-                new ReturnService(databaseDown, Clock.fixed(NOW, ReturnEligibility.STORE)), sessions));
+        ReturnService broken = new ReturnService(databaseDown, Clock.fixed(NOW, ReturnEligibility.STORE));
+        server.createContext("/returns-database-down", new ReturnHandler(broken, sessions));
+        server.createContext("/waiting-database-down", new StaffOnly(sessions, new WaitingReturnsHandler(broken)));
+        URI address = url.resolve("/returns-database-down");
+        String token = sessions.start(customer);
 
-        HttpResponse<String> response =
-                send(url.resolve("/returns-database-down"), "POST", sessions.start(customer), "{\"orderLineId\":11}");
-
-        assertEquals(503, response.statusCode());
+        assertEquals(503, send(address, "POST", token, "{\"orderLineId\":11}").statusCode());
+        // RETURN-05: the two lists answer the same way.
+        assertEquals(503, send(address, "GET", token, "").statusCode());
+        assertEquals(503,
+                send(url.resolve("/waiting-database-down"), "GET", sessions.start(staff), "").statusCode());
     }
 }

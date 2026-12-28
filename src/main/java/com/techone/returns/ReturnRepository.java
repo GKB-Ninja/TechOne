@@ -1,5 +1,6 @@
 package com.techone.returns;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -11,6 +12,12 @@ public interface ReturnRepository {
 
     /** Whether this order line already has a return request, whatever its status. */
     boolean hasRequest(long orderLineId);
+
+    /** This customer's returns with their items and history, oldest first (RETURN-05). */
+    List<TrackedReturn> returnsOf(long customerId);
+
+    /** Every return that has this status now, with its item and history, oldest first (RETURN-05). */
+    List<TrackedReturn> withStatus(ReturnStatus status);
 
     /**
      * Runs the work in one transaction (RETURN-05). If the work throws, everything it did is
