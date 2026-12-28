@@ -38,6 +38,14 @@ public final class ReturnService {
      * @throws InvalidReturnStepException for any other step; then the status stays the same
      */
     public void moveTo(User user, long returnId, ReturnStatus status) {
-        // Skeleton for the failing test: no step is made or refused yet.
+        boolean moved = status.previous()
+                .map(from -> returns.changeStatus(returnId, from, status))
+                .orElse(false);
+        if (!moved) {
+            if (!returns.exists(returnId)) {
+                throw new ReturnNotFoundException(returnId);
+            }
+            throw new InvalidReturnStepException(returnId, status);
+        }
     }
 }
