@@ -30,6 +30,27 @@ The Red failure has to come from the missing behaviour, not from the environment
 - Refactor: <commit link, or "none needed because …">
 -->
 
+## ORDER-03 an order that can't be paid leaves nothing behind
+
+- Who: Beytullah Arslan. Found by Kerem in the review of PR #55. Test and code drafted by AI (see the AI usage log); Beytullah made each commit and push.
+- Requirement / card: ORDER-03 (#10), the Paid step, and ORDER-01's rule that a refused order changes nothing. The order was saved in one transaction and marked Paid in a second one. If the second one failed, the customer got 503, but the order and the taken stock stayed.
+- Test: `OrderServiceTest.failedPaidStepLeavesNothingBehind`
+- Red: [3a4e8e7](https://github.com/GKB-Ninja/TechOne/commit/3a4e8e75337b2f5917de18e69f46ef62f9651c24), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52347434787)
+  ```
+  [ERROR]   OrderServiceTest.failedPaidStepLeavesNothingBehind:84 expected: <5> but was: <2>
+  [ERROR] Tests run: 65, Failures: 1, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 64 tests passed. The order for 3 failed at the Paid step, but the stock stayed at 2 instead of going back to 5.
+- Green: [6f035f3](https://github.com/GKB-Ninja/TechOne/commit/6f035f3715e6fd7b457cc698ca1c324a826b40f5), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52348028825)
+  ```
+  [INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.order.OrderServiceTest
+  [INFO] Tests run: 65, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+  Also checked once with the built app and a temporary PostgreSQL 17, where a trigger made the Paid step fail: the answer was 503, and there was no order and no stock change.
+- Refactor: none needed because the change made `placeOrder` shorter: one transaction instead of two.
+
 ## ORDER-03 staff ship and deliver an order, and customers see only their own orders
 
 - Who: Beytullah Arslan. Test and code drafted by AI (see the AI usage log); Beytullah made each commit and push.
