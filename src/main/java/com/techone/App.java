@@ -98,7 +98,7 @@ public final class App {
         ReturnService returns = new ReturnService(
                 new JdbcReturnRepository(url, user, password), Clock.systemUTC());
         server.createContext("/returns", new ReturnHandler(returns, sessions));
-        // The longer path wins, so /returns/<id>/approve and /returns/<id>/reject come here.
+        // The longer path wins, so /returns/<id>/approve, /reject and /record come here.
         server.createContext("/returns/", new StaffOnly(sessions, new ReturnDecisionHandler(returns, sessions)));
         server.createContext("/returns/waiting", new StaffOnly(sessions, new WaitingReturnsHandler(returns)));
         server.start();
