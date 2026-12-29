@@ -159,7 +159,7 @@ When the item of an `APPROVED` return arrives, staff open the parcel and record 
 
 - `GOOD`: complete and undamaged. The units of the order line go back in stock, and the return becomes `RESTOCKED`.
 - `DAMAGED`: damaged or incomplete. The stock stays the same, and the return becomes `CLOSED`.
-- `NEVER_RECEIVED`: the item never arrived. The stock stays the same, and the return becomes `CLOSED`. The store's rule is to wait at least 14 days after the approval first; the app doesn't check this.
+- `NEVER_RECEIVED`: the item never arrived. The stock stays the same, and the return becomes `CLOSED`. The store's rule is to wait at least 14 days after the approval first; the app doesn't check this. Staff can't list approved returns yet (CR-19 in [docs/srs.md](docs/srs.md)), so they note the `id` and the date when they approve.
 
 - Windows (PowerShell):
   ```

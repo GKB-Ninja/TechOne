@@ -15,7 +15,7 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 | UR-3 | SR-2, SR-9, SR-10 | INVENTORY-01 (#7) | Implemented |
 | UR-4 | SR-11, SR-12 | ORDER-03 (#10) | Implemented |
 | UR-5 | SR-13, DT-1; scenario SC-3 | RETURN-01 (#11) | Implemented |
-| UR-6 | SR-2, SR-15, SR-16, SR-17, NFR-2, NFR-4, FS-2 | RETURN-03 (#13), RETURN-04 (#14) | Decisions implemented; restocking agreed; NFR-2 deferred |
+| UR-6 | SR-2, SR-15, SR-16, SR-17, NFR-2, NFR-4, FS-2 | RETURN-03 (#13), RETURN-04 (#14) | Implemented; NFR-2 deferred |
 | UR-7 | SR-14, SR-17, SR-18 | RETURN-01 (#11), RETURN-05 (#15) | Implemented in the API; the pages deferred |
 | UR-8 | SR-7, NFR-2 | UI-01 (#42), UI-02 (#43) | Deferred |
 
@@ -32,13 +32,13 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 | SR-7 | (CR-12, after the baseline) | none yet | Deferred (K-3) |
 | SR-8 | ORDER-01 (#8), ORDER-02 (#9) | `OrderServiceTest.linesAreReservedInProductIdOrder`; integration `LastUnitTest` (100 runs) | Implemented |
 | SR-9 | INVENTORY-01 (#7) | `InventoryServiceTest`, `StockHandlerTest`; integration `StockChangeDatabaseTest` | Implemented |
-| SR-10 | INVENTORY-01 (#7) | integration `StockChangeDatabaseTest` | Implemented |
+| SR-10 | INVENTORY-01 (#7) | integration `StockChangeDatabaseTest`, `ReturnStepsDatabaseTest.restockAndOrderAtOnceBothCount` | Implemented |
 | SR-11 | ORDER-03 (#10) | `OrderStepsTest`, `OrderStepHandlerTest`, `OrderServiceTest.placedOrderIsPaid`, `rejectedOrderIsNotCharged`, `failedPaidStepLeavesNothingBehind`; integration `JdbcOrderRepositoryTest.stepsAreSaved` | Implemented |
 | SR-12 | ORDER-03 (#10) | `OrderHandlerTest.customerSeesOnlyTheirOwnOrders`, `onlyCustomersHaveAnOrderList`; integration `JdbcOrderRepositoryTest.placedOrderIsSaved` | Implemented |
 | SR-13 | RETURN-01 (#11) | `ReturnWindowTest`, `ReturnEligibilityTest`, `OneRequestPerLineTest`, `ReturnHandlerTest`; integration `JdbcReturnRepositoryTest` | Implemented |
 | SR-14 | RETURN-01 (#11) | `OrderHandlerTest.deliveredOrderGivesItsLastReturnDay` | Implemented in the API |
-| SR-15 | RETURN-03 (#13) | `ReturnDecisionTest`, `ReturnDecisionHandlerTest` | Implemented |
-| SR-16 | RETURN-04 (#14) | to come with RETURN-04 | Agreed |
+| SR-15 | RETURN-03 (#13) | `ReturnDecisionTest`, `ReturnDecisionHandlerTest`; integration `ReturnStepsDatabaseTest.onlyOneDecisionIsSaved` | Implemented |
+| SR-16 | RETURN-04 (#14) | `RecordItemTest`, `RecordItemHandlerTest`; integration `ReturnStepsDatabaseTest` | Implemented |
 | SR-17 | RETURN-05 (#15) | `ReturnStepsTest`, `ReturnHistoryTest`, `ReturnListsTest`; integration `JdbcReturnRepositoryTest.stepsAreSavedInTheHistory`, `wrongStepChangesNothing` | Implemented |
 | SR-18 | RETURN-05 (#15) | `ReturnListsTest`; integration `JdbcReturnRepositoryTest.requestIsSavedWithItsFirstChange` | Implemented in the API |
 
@@ -49,7 +49,7 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 | NFR-1 | TEST-01 (#38) | a measurement under the conditions in the SRS | Agreed |
 | NFR-2 | TEST-01 (#38), UI-02 (#43) | a usability check once the staff pages exist | Deferred |
 | NFR-3 | ORDER-02 (#9) | integration `LastUnitTest`: 100 runs on every pull request and on `main`, 0 failed | Implemented |
-| NFR-4 | USER-01 (#17) and every staff-only card | `PasswordHasherTest`, `StaffOnlyTest`, `OrderStepHandlerTest.onlyStaffMoveAnOrder`, `onlyStaffRecordADelivery`, `ReturnListsTest.onlyStaffSeeTheWaitingList`, `StockHandlerTest.onlyStaffChangeStock`, `ReturnDecisionHandlerTest.onlyStaffDecide`; review of seed data and configuration (R-08) | Implemented for the cards so far |
+| NFR-4 | USER-01 (#17) and every staff-only card | `PasswordHasherTest`, `StaffOnlyTest`, `OrderStepHandlerTest.onlyStaffMoveAnOrder`, `onlyStaffRecordADelivery`, `ReturnListsTest.onlyStaffSeeTheWaitingList`, `StockHandlerTest.onlyStaffChangeStock`, `ReturnDecisionHandlerTest.onlyStaffDecide`, `RecordItemHandlerTest.onlyStaffRecordTheItem`; review of seed data and configuration (R-08) | Implemented for the cards so far |
 
 ## Organisational requirements
 
@@ -67,7 +67,7 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 | ID | For | Card | How it is checked |
 |---|---|---|---|
 | FS-1 | SR-13 | RETURN-01 (#11) | `ReturnHandlerTest` (every answer in the form) |
-| FS-2 | SR-16 | RETURN-04 (#14) | to come with RETURN-04 |
+| FS-2 | SR-16 | RETURN-04 (#14) | `RecordItemTest`, `RecordItemHandlerTest` |
 | DT-1 | SR-13 | RETURN-01 (#11) | `ReturnEligibility` is the table in code; `ReturnWindowTest` (R3, R6), `ReturnEligibilityTest` (R1, R2), `OneRequestPerLineTest` (R4, R5) |
 | BR-1 | SR-16, SR-17 | none: a rule for staff | not tested; the approval date is saved (SR-17), but staff can't list approved returns until CR-19 |
 | BR-2 | SR-9 | none: a rule for staff | not tested |
