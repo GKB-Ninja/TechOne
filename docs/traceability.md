@@ -1,6 +1,6 @@
 # Traceability matrix
 
-Card: REQUIREMENTS-04 (#34). Version 2, 2026-12-29.
+Card: REQUIREMENTS-04 (#34). Version 3, 2026-12-30.
 
 Each requirement in the [SRS](srs.md), with the card that implements it, the tests that check it and its status. It is updated in the same pull request as the SRS and the code (OR-5): a card adds its tests here when it is merged, and after the baseline a change in the [change log](change-log.md) updates its rows.
 
@@ -10,8 +10,8 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 
 | ID | Refined by | Cards | Status |
 |---|---|---|---|
-| UR-1 | SR-1, NFR-1 | CATALOG-01 (#6) | Implemented; NFR-1 agreed |
-| UR-2 | SR-3 to SR-8, SR-10, NFR-1, NFR-3; scenarios SC-1, SC-2 | ORDER-01 (#8), ORDER-02 (#9) | Implemented; SR-7 deferred, NFR-1 agreed |
+| UR-1 | SR-1, NFR-1 | CATALOG-01 (#6) | Implemented |
+| UR-2 | SR-3 to SR-8, SR-10, NFR-1, NFR-3; scenarios SC-1, SC-2 | ORDER-01 (#8), ORDER-02 (#9) | Implemented; SR-7 deferred |
 | UR-3 | SR-2, SR-9, SR-10 | INVENTORY-01 (#7) | Implemented |
 | UR-4 | SR-11, SR-12 | ORDER-03 (#10) | Implemented |
 | UR-5 | SR-13, DT-1; scenario SC-3 | RETURN-01 (#11) | Implemented |
@@ -59,7 +59,7 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 
 | ID | Card | How it is checked | Result | Status |
 |---|---|---|---|---|
-| NFR-1 | TEST-01 (#38) | `ResponseTimeCheck` in the test environment, under the conditions in the SRS | [not measured yet](test-report.md#nfr-1-response-time-on-the-busiest-day) | Agreed |
+| NFR-1 | TEST-01 (#38) | `ResponseTimeCheck` in the test environment, under the conditions in the SRS | [met](test-report.md#nfr-1-response-time-on-the-busiest-day), 100 % within 2 seconds, no 5xx error | Implemented |
 | NFR-2 | TEST-01 (#38), UI-02 (#43) | a usability check once the staff pages exist | [can't be checked in this version](test-report.md#nfr-2-a-new-staff-member-finishes-a-first-return) | Deferred |
 | NFR-3 | ORDER-02 (#9) | integration `LastUnitTest`: 100 runs on every pull request and on `main` | [met](test-report.md#nfr-3-no-oversell-under-concurrent-orders), 0 failed | Implemented |
 | NFR-4 | USER-01 (#17), TEST-01 (#38) and every staff-only card | `AccessProtectionTest` for the whole app; `PasswordHasherTest`, `StaffOnlyTest`, `OrderStepHandlerTest.onlyStaffMoveAnOrder`, `onlyStaffRecordADelivery`, `ReturnListsTest.onlyStaffSeeTheWaitingList`, `StockHandlerTest.onlyStaffChangeStock`, `ReturnDecisionHandlerTest.onlyStaffDecide`, `RecordItemHandlerTest.onlyStaffRecordTheItem`; review of seed data and configuration (R-08) | [met](test-report.md#nfr-4-credentials-and-staff-only-actions) | Implemented for the cards so far |
@@ -93,3 +93,4 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 |---|---|---|
 | 1 | 2026-12-29 | First version, for the first baseline (REQUIREMENTS-04). After the SRS review: the user requirements' lists, the cards and status of OR-1 to OR-6, BR-4 |
 | 2 | 2026-12-29 | TEST-01: the acceptance scenarios, and the results of the NFR checks |
+| 3 | 2026-12-30 | TEST-01: NFR-1 is measured and met, so NFR-1, UR-1 and UR-2 no longer wait for it |
