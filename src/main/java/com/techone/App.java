@@ -3,7 +3,9 @@ package com.techone;
 import com.sun.net.httpserver.HttpServer;
 import com.techone.catalog.CatalogHandler;
 import com.techone.catalog.CatalogService;
+import com.techone.catalog.InventoryService;
 import com.techone.catalog.JdbcProductRepository;
+import com.techone.catalog.StockHandler;
 import com.techone.order.JdbcOrderRepository;
 import com.techone.order.OrderHandler;
 import com.techone.order.OrderService;
@@ -81,8 +83,9 @@ public final class App {
 
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
         server.createContext("/health", new HealthHandler(database));
-        server.createContext("/products", new CatalogHandler(
-                new CatalogService(new JdbcProductRepository(url, user, password))));
+        JdbcProductRepository products = new JdbcProductRepository(url, user, password);
+        server.createContext("/products", new CatalogHandler(new CatalogService(products)));
+        server.createContext("/stock/", new StaffOnly(sessions, new StockHandler(new InventoryService(products))));
         server.createContext("/sign-in", new SignInHandler(
                 new SignInService(users, hasher), sessions));
         OrderService orders = new OrderService(new JdbcOrderRepository(url, user, password),
