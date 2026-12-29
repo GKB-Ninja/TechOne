@@ -1,12 +1,12 @@
 # Scenarios
 
-Card: REQUIREMENTS-03 (#19). Version 3, 2026-12-29.
+Card: REQUIREMENTS-03 (#19). Version 4, 2026-12-29.
 
-Detailed scenarios from the client sessions. Each one gives the initial state, the normal flow, the exceptions, concurrent activity where it matters, and the final state. They use the seed products and accounts, and the dates are examples. REQUIREMENTS-02 turns them into requirements and tests; until then the sources are the findings in the [client log](client-log.md).
+Detailed scenarios from the client sessions. Each one gives the initial state, the normal flow, the exceptions, concurrent activity where it matters, and the final state. They use the seed products and accounts, and the dates are examples. REQUIREMENTS-02 turned them into requirements ([srs.md](srs.md)), and since TEST-01 each one is an acceptance test that runs in CI ([test report](test-report.md#acceptance-scenarios)). Their sources are the findings in the [client log](client-log.md).
 
 ## SC-1 Two customers order the last item
 
-Source: S2-2, S2-3 (F-14, F-17); CR-5, CR-13. Cards: ORDER-01, ORDER-02.
+Source: S2-2, S2-3 (F-14, F-17); CR-5, CR-13. Cards: ORDER-01, ORDER-02. Acceptance test: AT-6.
 
 **Initial state**
 - The 27-inch monitor has an available stock of 1.
@@ -33,7 +33,7 @@ Source: S2-2, S2-3 (F-14, F-17); CR-5, CR-13. Cards: ORDER-01, ORDER-02.
 
 ## SC-2 An order with a short product
 
-Source: S1-3, S2-1, S2-3 (F-3, F-14, F-15); CR-5, CR-12. Cards: ORDER-01, UI-01.
+Source: S1-3, S2-1, S2-3 (F-3, F-14, F-15); CR-5, CR-12. Cards: ORDER-01, UI-01. Acceptance test: AT-5.
 
 **Initial state**
 - Mechanical keyboard: stock 8. Wireless mouse: stock 0 (shown as out of stock). USB-C cable: stock 25.
@@ -59,7 +59,7 @@ Source: S1-3, S2-1, S2-3 (F-3, F-14, F-15); CR-5, CR-12. Cards: ORDER-01, UI-01.
 
 ## SC-3 A return requested after the window
 
-Source: S1-6, S2-7, S2-8, S2-9 (F-6, F-22, F-23, F-24); A-01, A-09, A-12; CR-6, CR-14, CR-15. Cards: RETURN-01, RETURN-05.
+Source: S1-6, S2-7, S2-8, S2-9 (F-6, F-22, F-23, F-24); A-01, A-09, A-12; CR-6, CR-14, CR-15. Cards: RETURN-01, RETURN-05. Acceptance test: AT-4.
 
 **Initial state**
 - customer1's order with one 24-inch monitor was delivered on 1 March (day 0), Turkey time.
@@ -91,3 +91,4 @@ Source: S1-6, S2-7, S2-8, S2-9 (F-6, F-22, F-23, F-24); A-01, A-09, A-12; CR-6, 
 | 1 | 2026-12-19 | First version: SC-1 to SC-3 from session 2 (REQUIREMENTS-03) |
 | 2 | 2026-12-27 | SC-1 and SC-2: CR-12 is deferred, so they say what the customer sees in this version. SC-1: the counter sale is settled by K-2, and a placed order is Paid. SC-3: the API gives the last return day, because the order page is deferred (REQUIREMENTS-02, review of PR #56) |
 | 3 | 2026-12-29 | SC-1 names ORDER-02's test (ORDER-02) |
+| 4 | 2026-12-29 | Each scenario names its acceptance test (TEST-01) |

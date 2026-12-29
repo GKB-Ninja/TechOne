@@ -1,10 +1,10 @@
 # Traceability matrix
 
-Card: REQUIREMENTS-04 (#34). Version 1, 2026-12-29.
+Card: REQUIREMENTS-04 (#34). Version 2, 2026-12-29.
 
 Each requirement in the [SRS](srs.md), with the card that implements it, the tests that check it and its status. It is updated in the same pull request as the SRS and the code (OR-5): a card adds its tests here when it is merged, and after the baseline a change in the [change log](change-log.md) updates its rows.
 
-**Tests.** Unit tests replace the database with a fake. Integration tests (`LastUnitTest`, `StockChangeDatabaseTest` and the `Jdbc*Test` classes) run against the CI job's own PostgreSQL 17 ([docs/ci.md](ci.md#test-database)). Every test runs on every pull request and on `main`; the Red and Green runs of each Feature card are in the [TDD log](tdd-log.md). A test class named without a method means all its tests.
+**Tests.** Unit tests replace the database with a fake. Integration tests (`LastUnitTest`, `StockChangeDatabaseTest`, `ReturnStepsDatabaseTest` and the `Jdbc*Test` classes) run against the CI job's own PostgreSQL 17 ([docs/ci.md](ci.md#test-database)). Acceptance tests (`MainWorkflowTest`, `AccessProtectionTest`) use the API of the whole running app with the same database. The results of the acceptance, integration and NFR checks are in the [test report](test-report.md) (TEST-01). Every test runs on every pull request and on `main`; the Red and Green runs of each Feature card are in the [TDD log](tdd-log.md). A test class named without a method means all its tests.
 
 ## User requirements
 
@@ -42,14 +42,27 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 | SR-17 | RETURN-05 (#15) | `ReturnStepsTest`, `ReturnHistoryTest`, `ReturnListsTest`; integration `JdbcReturnRepositoryTest.stepsAreSavedInTheHistory`, `wrongStepChangesNothing` | Implemented |
 | SR-18 | RETURN-05 (#15) | `ReturnListsTest`; integration `JdbcReturnRepositoryTest.requestIsSavedWithItsFirstChange` | Implemented in the API |
 
+## Acceptance scenarios
+
+`MainWorkflowTest` runs them through the API on every pull request and on `main`. Each one is written out in the [test report](test-report.md#acceptance-scenarios).
+
+| ID | Scenario | Requirements | Test |
+|---|---|---|---|
+| AT-1 | the main workflow, from the order to the restock | SR-1, SR-2, SR-5, SR-11, SR-12, SR-13 to SR-18 | `goodItemGoesBackInStock` |
+| AT-2 | a rejected return | SR-13, SR-15, SR-17, SR-18 | `rejectedReturnIsFinal` |
+| AT-3 | a damaged item | SR-16, SR-17, SR-18 | `damagedItemIsNotRestocked` |
+| AT-4 | SC-3, a return requested after the window | SR-13, DT-1 (R3, R6) | `returnWindowEndsAfterDay14` |
+| AT-5 | SC-2, an order with a short product | SR-4 to SR-6 | `shortProductRefusesTheWholeOrder` |
+| AT-6 | SC-1, two customers order the last item | SR-1, SR-6, SR-8 | `lastItemIsSoldOnce` |
+
 ## Non-functional requirements
 
-| ID | Card | How it is checked | Status |
-|---|---|---|---|
-| NFR-1 | TEST-01 (#38) | a measurement under the conditions in the SRS | Agreed |
-| NFR-2 | TEST-01 (#38), UI-02 (#43) | a usability check once the staff pages exist | Deferred |
-| NFR-3 | ORDER-02 (#9) | integration `LastUnitTest`: 100 runs on every pull request and on `main`, 0 failed | Implemented |
-| NFR-4 | USER-01 (#17) and every staff-only card | `PasswordHasherTest`, `StaffOnlyTest`, `OrderStepHandlerTest.onlyStaffMoveAnOrder`, `onlyStaffRecordADelivery`, `ReturnListsTest.onlyStaffSeeTheWaitingList`, `StockHandlerTest.onlyStaffChangeStock`, `ReturnDecisionHandlerTest.onlyStaffDecide`, `RecordItemHandlerTest.onlyStaffRecordTheItem`; review of seed data and configuration (R-08) | Implemented for the cards so far |
+| ID | Card | How it is checked | Result | Status |
+|---|---|---|---|---|
+| NFR-1 | TEST-01 (#38) | `ResponseTimeCheck` in the test environment, under the conditions in the SRS | [not measured yet](test-report.md#nfr-1-response-time-on-the-busiest-day) | Agreed |
+| NFR-2 | TEST-01 (#38), UI-02 (#43) | a usability check once the staff pages exist | [can't be checked in this version](test-report.md#nfr-2-a-new-staff-member-finishes-a-first-return) | Deferred |
+| NFR-3 | ORDER-02 (#9) | integration `LastUnitTest`: 100 runs on every pull request and on `main` | [met](test-report.md#nfr-3-no-oversell-under-concurrent-orders), 0 failed | Implemented |
+| NFR-4 | USER-01 (#17), TEST-01 (#38) and every staff-only card | `AccessProtectionTest` for the whole app; `PasswordHasherTest`, `StaffOnlyTest`, `OrderStepHandlerTest.onlyStaffMoveAnOrder`, `onlyStaffRecordADelivery`, `ReturnListsTest.onlyStaffSeeTheWaitingList`, `StockHandlerTest.onlyStaffChangeStock`, `ReturnDecisionHandlerTest.onlyStaffDecide`, `RecordItemHandlerTest.onlyStaffRecordTheItem`; review of seed data and configuration (R-08) | [met](test-report.md#nfr-4-credentials-and-staff-only-actions) | Implemented for the cards so far |
 
 ## Organisational requirements
 
@@ -79,3 +92,4 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-29 | First version, for the first baseline (REQUIREMENTS-04). After the SRS review: the user requirements' lists, the cards and status of OR-1 to OR-6, BR-4 |
+| 2 | 2026-12-29 | TEST-01: the acceptance scenarios, and the results of the NFR checks |

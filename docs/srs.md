@@ -1,6 +1,6 @@
 # Software requirements specification (SRS)
 
-Cards: REQUIREMENTS-02 (#5), REQUIREMENTS-04 (#34). Version 3, 2026-12-29. Status: baseline 1 (`requirements-baseline-1`): reviewed in role by the client role-player on 2026-12-29, with the review's fixes ([review record](srs-review.md)). Since version 2, only statuses and tests changed ([version history](#version-history)).
+Cards: REQUIREMENTS-02 (#5), REQUIREMENTS-04 (#34). Version 4, 2026-12-29. Status: baseline 1 (`requirements-baseline-1`): reviewed in role by the client role-player on 2026-12-29, with the review's fixes ([review record](srs-review.md)). Since version 2, only statuses and tests changed ([version history](#version-history)).
 
 ## Introduction
 
@@ -256,7 +256,7 @@ Six diagrams model the requirements: a use case diagram with the system boundary
 
 ## Non-functional requirements
 
-Each NFR names what is measured, the threshold and the conditions. TEST-01 (#38) runs the checks and records the results; for one it can't run, it writes down why.
+Each NFR names what is measured, the threshold and the conditions. TEST-01 (#38) runs the checks and records the results in the [test report](test-report.md); for one it can't run, it writes down why.
 
 **NFR-1 Response time on the busiest day.** With 20 customers using the store at the same time, at least 95% of `GET /products` and `POST /orders` requests shall be answered within 2 seconds, and none with a 5xx error.
 - Classification: system, non-functional (performance). Refines UR-1, UR-2. Source: S1-1, S1-11, F-1, F-12, CR-10.
@@ -264,7 +264,7 @@ Each NFR names what is measured, the threshold and the conditions. TEST-01 (#38)
 - Measure: the response time of each request, from sending it to the last byte, and the 95th percentile per endpoint.
 - Conditions (team proposal): workload 20 virtual customers, each repeating "view the catalogue, then order 1 unit of a random product" with no pause, for 5 minutes after a 30-second warm-up. Data: 40 products (the store's size, F-1), each with a stock of 100,000, so no order fails for lack of stock. TEST-01 loads them into the test environment's fresh database before the run; the seed data isn't enough (6 products, 46 units in all, so almost every order would get 409 within seconds). Environment: the test environment, the **Deploy to test** runner with the app and PostgreSQL 17 in Docker Compose (`docs/ci.md`, "Test environment"); the load tool runs on the same machine, and the runner's type is recorded with the result.
 - Priority: Should. Depends on: SR-1, SR-5. Status: Agreed. Version: 1.
-- Verification: measurement in TEST-01. Known limitation: a shared CI runner is not the store's server, so the result shows the order of magnitude, not a promise for production.
+- Verification: measurement in TEST-01, with `ResponseTimeCheck` ([how](ci.md#response-time-check-nfr-1), [result](test-report.md#nfr-1-response-time-on-the-busiest-day)). Known limitation: a shared CI runner is not the store's server, so the result shows the order of magnitude, not a promise for production.
 
 **NFR-2 A new staff member finishes a first return.** A member of staff who has never used TechOne shall be able to approve a waiting return and record the item as received in good condition within 5 minutes, without help.
 - Classification: system, non-functional (usability). Refines UR-6, UR-8. Source: S1-11, F-12, CR-11.
@@ -272,7 +272,7 @@ Each NFR names what is measured, the threshold and the conditions. TEST-01 (#38)
 - Measure: time from opening the staff sign-in page to seeing the return as Restocked; whether the person asked for help.
 - Conditions (team proposal): participants are at least 2 people who haven't used TechOne's staff pages and didn't build them (for example classmates), each given a staff account and one Requested return. The task is given in one sentence ("approve the return of the 24-inch monitor and put it back in stock"); nobody explains the pages. Desktop browser, the app running locally from the README.
 - Threshold: every participant finishes within 5 minutes without help.
-- Priority: Should. Depends on: SR-15, SR-16, UI-02. Status: Deferred: it can't be measured in this version, because the staff pages (UI-02) are deferred. TEST-01 records this as a limitation, with the reason. Version: 1.
+- Priority: Should. Depends on: SR-15, SR-16, UI-02. Status: Deferred: it can't be measured in this version, because the staff pages (UI-02) are deferred. TEST-01 records this as a limitation, with the reason ([test report](test-report.md#nfr-2-a-new-staff-member-finishes-a-first-return)). Version: 1.
 - Verification: usability check, with each participant's time recorded, once UI-02 exists.
 
 **NFR-3 No oversell under concurrent orders.** Over 100 repeated runs of two orders for the last unit of a product sent at the same time, exactly one order shall be created each time, the other shall get the insufficient-stock answer, and the available stock shall end at 0. No run may end with stock below 0 or with two orders.
@@ -290,7 +290,7 @@ Each NFR names what is measured, the threshold and the conditions. TEST-01 (#38)
 - Measure: the stored hash format and its parameters; the share of staff-only endpoints with an automated test for the 401 and the 403 answer; plain passwords or hashes found in the repository.
 - Conditions: the code on `main` and the seed data; the check is repeated for each new staff-only endpoint: changing stock (INVENTORY-01, `POST /stock/<id>/add` and `/subtract`), marking an order shipped or delivered (ORDER-03, `POST /orders/<id>/ship` and `/deliver`, PR #55), deciding a return (RETURN-03, `POST /returns/<id>/approve` and `/reject`), recording a returned item (RETURN-04, `POST /returns/<id>/record`) and the list of returns waiting for a decision (RETURN-05).
 - Threshold: 600,000 iterations or more and 16-byte salts; 100% of staff-only endpoints tested for both answers; 0 real passwords or hashes in the repository. The placeholder `change-me` in `.env.example` and the README isn't a real password and doesn't count (risk R-08).
-- Priority: Must. Depends on: SR-2. Status: Implemented for USER-01 (`PasswordHasherTest`, `StaffOnlyTest`), ORDER-03 (`OrderStepHandlerTest.onlyStaffMoveAnOrder`, `onlyStaffRecordADelivery`), RETURN-05 (`ReturnListsTest.onlyStaffSeeTheWaitingList`), INVENTORY-01 (`StockHandlerTest.onlyStaffChangeStock`), RETURN-03 (`ReturnDecisionHandlerTest.onlyStaffDecide`) and RETURN-04 (`RecordItemHandlerTest.onlyStaffRecordTheItem`); each staff-only card adds its endpoint's tests. Version: 1.
+- Priority: Must. Depends on: SR-2. Status: Implemented for USER-01 (`PasswordHasherTest`, `StaffOnlyTest`), ORDER-03 (`OrderStepHandlerTest.onlyStaffMoveAnOrder`, `onlyStaffRecordADelivery`), RETURN-05 (`ReturnListsTest.onlyStaffSeeTheWaitingList`), INVENTORY-01 (`StockHandlerTest.onlyStaffChangeStock`), RETURN-03 (`ReturnDecisionHandlerTest.onlyStaffDecide`) and RETURN-04 (`RecordItemHandlerTest.onlyStaffRecordTheItem`); each staff-only card adds its endpoint's tests. TEST-01's `AccessProtectionTest` checks the stored hashes and every staff-only endpoint in the running app. Version: 1.
 - Verification: test and review (the reviewer of every PR that touches seed data or configuration checks it, R-08).
 
 ## Organisational requirements
@@ -435,3 +435,4 @@ The working agreement asks that a card's criteria change with a comment saying w
 | 1 | 2026-12-27 | First version: UR-1 to UR-8, SR-1 to SR-18, NFR-1 to NFR-4, OR-1 to OR-6, FS-1, FS-2, DT-1, the candidates, conflicts K-1 to K-6 and the card changes (REQUIREMENTS-02). Priorities and team proposals agreed with the client on 2026-12-27; the pages and CR-12 deferred. UR-4, SR-11 and SR-12 marked Implemented after ORDER-03 merged (review of PR #56); UR-5, SR-13 and SR-14 after RETURN-01, UR-7, SR-17 and SR-18 after RETURN-05, UR-2, SR-8 and NFR-3 after ORDER-02, UR-3, SR-9 and SR-10 after INVENTORY-01, and SR-15 after RETURN-03 (2026-12-29). INVENTORY-01 also added to SR-9 what happens to an addition that is too large to store, and RETURN-03 added SR-15's status codes and BR-3 (A-13) |
 | 2 | 2026-12-29 | REQUIREMENTS-04: `requirements.md` becomes this SRS. New sections: introduction, scope, stakeholders, glossary, interfaces, models, assumptions and change history; no requirement's rule changed, so each is still version 1. The baseline is reviewed by the client role-player, not from outside the team. After the client role-player's review ([review record](srs-review.md)): the user requirements' lists of system requirements agree with the Refines lines, errors for SR-11, SR-12, SR-17 and SR-18, one term "out of stock", BR-4, BR-1 and K-6 corrected, CR-18 to CR-20 deferred, RETURN-06's impact on UR-5 and SR-14 |
 | 3 | 2026-12-29 | RETURN-04: UR-6 and SR-16 marked Implemented; the new tests added to SR-10, SR-15, SR-16 and NFR-4. No requirement changed, so each is still version 1 and the change log has no row for it |
+| 4 | 2026-12-29 | TEST-01: links to the [test report](test-report.md) with the results of the NFR checks; `AccessProtectionTest` added to NFR-4. No requirement changed, so each is still version 1 and the change log has no row for it |
