@@ -117,7 +117,7 @@ A line that doesn't exist, or isn't on one of the customer's own orders, gets 40
 
 ### Follow a return
 
-A return moves `REQUESTED` → `APPROVED` or `REJECTED`, and `APPROVED` → `RESTOCKED` or `CLOSED`. Every change is saved with its time and the user who made it. Staff approve and reject returns (below); putting an item back in stock or closing a return comes with RETURN-04.
+A return moves `REQUESTED` → `APPROVED` or `REJECTED`, and `APPROVED` → `RESTOCKED` or `CLOSED`. Every change is saved with its time and the user who made it. Staff approve or reject a return, and then record what happened to the item (both below).
 
 A signed-in customer sees their own returns, and only those, with a GET to `/returns`. Staff see the returns waiting for a decision, oldest first, with a GET to `/returns/waiting`. `$staff` and `$STAFF` hold a staff account's token, as in "Follow an order until it is delivered":
 
@@ -152,6 +152,25 @@ Staff approve or reject a return that is `REQUESTED`. Both are POST requests wit
   ```
 
 The answer is 200 with the return's `id` and new `status`. A decision is final: deciding the same return again gets 409. A rejection without a reason gets 400, and a return that doesn't exist 404. A customer's token gets 403, and no valid token 401. In all these cases nothing changes.
+
+### Record a returned item
+
+When the item of an `APPROVED` return arrives, staff open the parcel and record what they found, with a POST and a staff account's token. `1` is the return's `id`, and `outcome` is one of these:
+
+- `GOOD`: complete and undamaged. The units of the order line go back in stock, and the return becomes `RESTOCKED`.
+- `DAMAGED`: damaged or incomplete. The stock stays the same, and the return becomes `CLOSED`.
+- `NEVER_RECEIVED`: the item never arrived. The stock stays the same, and the return becomes `CLOSED`. The store's rule is to wait at least 14 days after the approval first; the app doesn't check this.
+
+- Windows (PowerShell):
+  ```
+  Invoke-RestMethod -Method Post -Uri http://localhost:4567/returns/1/record -Headers @{Authorization = "Bearer $staff"} -ContentType "application/json" -Body '{"outcome":"GOOD"}'
+  ```
+- macOS or Linux:
+  ```
+  curl -X POST http://localhost:4567/returns/1/record -H "Authorization: Bearer $STAFF" -H "Content-Type: application/json" -d '{"outcome":"GOOD"}'
+  ```
+
+The answer is 200 with the return's `id` and new `status`. `/products` shows the new stock at once, and the customer sees in their list why a return was closed. A return can be recorded only once: recording it again, or recording one that isn't `APPROVED`, gets 409, so it never adds stock twice. Another or a missing `outcome` gets 400, and a return that doesn't exist 404. A customer's token gets 403, and no valid token 401. In all these cases nothing changes.
 
 ### Change a product's stock
 
