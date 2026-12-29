@@ -117,7 +117,7 @@ A line that doesn't exist, or isn't on one of the customer's own orders, gets 40
 
 ### Follow a return
 
-A return moves `REQUESTED` → `APPROVED` or `REJECTED`, and `APPROVED` → `RESTOCKED` or `CLOSED`. Every change is saved with its time and the user who made it. Staff will decide and restock returns with RETURN-03 and RETURN-04; until then every return stays `REQUESTED`.
+A return moves `REQUESTED` → `APPROVED` or `REJECTED`, and `APPROVED` → `RESTOCKED` or `CLOSED`. Every change is saved with its time and the user who made it. Staff approve and reject returns (below); putting an item back in stock or closing a return comes with RETURN-04.
 
 A signed-in customer sees their own returns, and only those, with a GET to `/returns`. Staff see the returns waiting for a decision, oldest first, with a GET to `/returns/waiting`. `$staff` and `$STAFF` hold a staff account's token, as in "Follow an order until it is delivered":
 
@@ -135,6 +135,23 @@ A signed-in customer sees their own returns, and only those, with a GET to `/ret
 Each return in the customer's list has its `id`, `orderId`, `orderLineId`, `productId`, `productName`, `quantity`, `status` and `changes`, the date of every status change (in UTC). It also has a `reason` when there is one, for a rejected or closed return, and a `nextStep` while it is approved. It doesn't say which member of staff decided. The waiting list has the item, the `customerId` and `requestedAt`.
 
 Without a valid token both lists answer 401. The customer's list answers 403 to staff, and the waiting list 403 to customers.
+
+### Decide a return
+
+Staff approve or reject a return that is `REQUESTED`. Both are POST requests with a staff account's token, and `1` is the return's `id` from the waiting list. A rejection needs a `reason`, which the customer sees in their list:
+
+- Windows (PowerShell):
+  ```
+  Invoke-RestMethod -Method Post -Uri http://localhost:4567/returns/1/approve -Headers @{Authorization = "Bearer $staff"}
+  Invoke-RestMethod -Method Post -Uri http://localhost:4567/returns/1/reject -Headers @{Authorization = "Bearer $staff"} -ContentType "application/json" -Body '{"reason":"Requested by mistake"}'
+  ```
+- macOS or Linux:
+  ```
+  curl -X POST http://localhost:4567/returns/1/approve -H "Authorization: Bearer $STAFF"
+  curl -X POST http://localhost:4567/returns/1/reject -H "Authorization: Bearer $STAFF" -H "Content-Type: application/json" -d '{"reason":"Requested by mistake"}'
+  ```
+
+The answer is 200 with the return's `id` and new `status`. A decision is final: deciding the same return again gets 409. A rejection without a reason gets 400, and a return that doesn't exist 404. A customer's token gets 403, and no valid token 401. In all these cases nothing changes.
 
 ### Change a product's stock
 

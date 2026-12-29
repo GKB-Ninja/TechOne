@@ -45,7 +45,7 @@ public final class ReturnHandler implements HttpHandler {
     @Override
     public void handle(HttpExchange exchange) throws IOException {
         try (exchange) {
-            // The server also sends longer paths here, such as /returns/abc.
+            // The server also sends longer paths here, such as /returnsabc.
             if (!exchange.getRequestURI().getPath().equals(exchange.getHttpContext().getPath())) {
                 JsonResponse.error(exchange, 404, "Not found");
                 return;

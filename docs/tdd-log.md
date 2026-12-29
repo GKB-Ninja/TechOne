@@ -30,6 +30,64 @@ The Red failure has to come from the missing behaviour, not from the environment
 - Refactor: <commit link, or "none needed because …">
 -->
 
+## RETURN-03 staff decide a return at /returns/<id>/approve and /reject, and everyone else is refused
+
+- Who: Beytullah Arslan. Test and code drafted by AI (see the AI usage log); Beytullah made each commit and push.
+- Requirement / card: RETURN-03 (#13), staff approve or reject, the customer can see the reason, "customers and anonymous users can't approve or reject a return (403 and 401)", and a return that is not Requested can't be decided; SR-15, NFR-4.
+- Test: `ReturnDecisionHandlerTest` (13 tests)
+- Red: [1a979a0](https://github.com/GKB-Ninja/TechOne/commit/1a979a066acdf6620b740765abcea7a59d8dc316), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52496914229)
+  ```
+  [ERROR]   ReturnDecisionHandlerTest.customerSeesTheReason:113 expected: <200> but was: <501>
+  [ERROR]   ReturnDecisionHandlerTest.databaseDownGets503:184 expected: <503> but was: <501>
+  [ERROR]   ReturnDecisionHandlerTest.decidedReturnGets409:146 expected: <200> but was: <501>
+  [ERROR]   ReturnDecisionHandlerTest.getGets405:172 expected: <405> but was: <501>
+  [ERROR]   ReturnDecisionHandlerTest.onlyStaffDecide:140 expected: <200> but was: <501>
+  [ERROR]   ReturnDecisionHandlerTest.rejectionWithoutAReasonGets400:126 expected: <400> but was: <501>
+  (the same failure for each of its 6 bodies)
+  [ERROR]   ReturnDecisionHandlerTest.staffApprove:100 expected: <200> but was: <501>
+  [ERROR]   ReturnDecisionHandlerTest.unknownReturnGets404:158 expected: <404> but was: <501>
+  [ERROR] Tests run: 274, Failures: 13, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 261 tests passed. The `ReturnDecisionHandler` skeleton answered 501 to every request. In `onlyStaffDecide` the 403 and 401 already passed, because `StaffOnly` from USER-01 wraps the skeleton; it failed where staff decide.
+- Green: [9c4a332](https://github.com/GKB-Ninja/TechOne/commit/9c4a332919148856497b22c97e81ef18e32fe9c1), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52505469394)
+  ```
+  [INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.149 s -- in com.techone.returns.ReturnDecisionHandlerTest
+  [INFO] Tests run: 421, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+  CI tests the branch merged with `main`, and INVENTORY-01 was merged in between. That is why the total grew.
+  Also checked once with the built app and a temporary PostgreSQL 17: every answer above, and 20 decisions on one return sent at once: one got 200 and 19 got 409.
+- Refactor: none needed because the handler has the same shape as `OrderStepHandler` and `StockHandler`.
+
+## RETURN-03 only a Requested return can be decided, and a rejection needs a reason
+
+- Who: Beytullah Arslan. Test and code drafted by AI (see the AI usage log); Beytullah made each commit and push.
+- Requirement / card: RETURN-03 (#13), "staff can approve a Requested return", "staff can reject a Requested return with a reason", "a rejection without a reason is refused" and "deciding a return that is not Requested is rejected, and nothing changes" (SR-15). A reason only on Rejected and Closed comes from the review of PR #58.
+- Test: `ReturnDecisionTest` (16 tests)
+- Red: [fc02ed4](https://github.com/GKB-Ninja/TechOne/commit/fc02ed471094c839d484df090dc235fe966b1700), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52495618694)
+  ```
+  [ERROR]   ReturnDecisionTest.onlyRequestedCanBeApproved:89 Expected com.techone.returns.InvalidReturnStepException to be thrown, but nothing was thrown.
+  [ERROR]   ReturnDecisionTest.onlyRequestedCanBeRejected:100 Expected com.techone.returns.InvalidReturnStepException to be thrown, but nothing was thrown.
+  (each of these two for the 4 other statuses)
+  [ERROR]   ReturnDecisionTest.otherStepsHaveNoReason:118 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+  [ERROR]   ReturnDecisionTest.rejectionNeedsAReason:78 Expected com.techone.returns.MissingReasonException to be thrown, but nothing was thrown.
+  (the same failure for each of its 4 reasons)
+  [ERROR]   ReturnDecisionTest.staffApprove:53 expected: <APPROVED> but was: <REQUESTED>
+  [ERROR]   ReturnDecisionTest.staffReject:65 expected: <REJECTED> but was: <REQUESTED>
+  [ERROR]   ReturnDecisionTest.unknownReturnIsNotFound:108 Expected com.techone.returns.ReturnNotFoundException to be thrown, but nothing was thrown.
+  [ERROR] Tests run: 261, Failures: 16, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 245 tests passed. The `approve` and `reject` skeletons decided nothing, and `moveTo` accepted a reason on an approval.
+- Green: [d23c0cf](https://github.com/GKB-Ninja/TechOne/commit/d23c0cf8604e6fbf128ae8fd333ad296c6c8c54e), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52495906144)
+  ```
+  [INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.085 s -- in com.techone.returns.ReturnDecisionTest
+  [INFO] Tests run: 261, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: none needed because both methods use the existing `moveTo` and add only the rule about the reason.
+
 ## INVENTORY-01 staff change a product's stock with POST /stock, and everyone else is refused
 
 - Who: Gökhan Koray Bülbül. Test and code drafted by AI (see the AI usage log); Gökhan Koray made each commit and push.

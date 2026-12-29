@@ -1,6 +1,6 @@
 # DESIGN-01 Architecture note
 
-Card: DESIGN-01. Status: v11, for team review.
+Card: DESIGN-01. Status: v12, for team review.
 
 ## Diagrams and cards
 
@@ -48,7 +48,7 @@ ORDER-01's names aren't in the diagrams yet either. `Order` is `PlacedOrder`, an
 
 RETURN-01's names match the diagrams: `ReturnHandler`, `ReturnService` and `ReturnRequest`. The eligibility rule is one class, `ReturnEligibility`, which is decision table DT-1 in the [requirements](../requirements.md); RETURN-06's `ReturnPolicy` (D4) changes it for one category. `ReturnableLine` is what the rule needs to know about an order line.
 
-RETURN-05 follows the state diagram, and `ReturnStatusChange` is the class in the class diagram. The diagram's `approve`, `reject`, `restock` and `closeWithoutRestock` are one method, `ReturnService.moveTo` (D11). `ReturnRequest` has no `reason`, `decidedAt`, `decisionNote` or "decided by": they are in the history, where each change has its time, its user and the reason the customer sees. `TrackedReturn` is a return with its item (`ReturnedItem`) and its history, for the two lists.
+RETURN-05 follows the state diagram, and `ReturnStatusChange` is the class in the class diagram. The diagram's `approve`, `reject`, `restock` and `closeWithoutRestock` are steps of one method, `ReturnService.moveTo` (D11). RETURN-03 adds `approve` and `reject` on top of it, for `ReturnDecisionHandler`. `ReturnRequest` has no `reason`, `decidedAt`, `decisionNote` or "decided by": they are in the history, where each change has its time, its user and the reason the customer sees. `TrackedReturn` is a return with its item (`ReturnedItem`) and its history, for the two lists.
 
 INVENTORY-01's `StockHandler` and `InventoryService` have the names in the overview diagram. The diagram's `ProductRepository` is two interfaces in the code: `ProductRepository` only reads, for the public catalogue, and `StockRepository` changes the stock. `JdbcProductRepository` implements both.
 
@@ -122,7 +122,7 @@ Trade-off: staff could record a delivery that didn't happen. A real delivery ser
 **D11. A return's status and its history change in one transaction.**
 Every change goes through `ReturnService.moveTo`. `ReturnStatus.previous()` holds the arrows of the state diagram: each status has exactly one status before it. The step is one conditional UPDATE (`... SET status = <next> WHERE id = ? AND status = <the one before it>`), like D10, so any other step changes no row and is refused, also when two requests arrive at once. In the same transaction the change is saved in `return_status_change` (`V8__return_status_history.sql`) with its time, its user and its reason. The request itself is the first change. If the history can't be saved, the status stays the same, so there is never a decision without a name and a time (SR-17).
 The history has the user's id, but `GET /returns` leaves it out: a customer doesn't see who decided (SR-18). Staff read the waiting list at `GET /returns/waiting`, wrapped by `StaffOnly` (D7).
-RETURN-03 and RETURN-04 add who may make each change, and that a rejection needs a reason. RETURN-04 also changes the stock in the same transaction.
+Staff decide with `POST /returns/<id>/approve` and `/reject` (RETURN-03). `StaffOnly` wraps everything under `/returns/` (D7), and `ReturnDecisionHandler` reads the session again to save who decided. `ReturnService.reject` refuses a missing or blank reason. `moveTo` refuses a reason on any step other than Rejected and Closed, because the customer sees the last change's reason. RETURN-04 adds the last two steps, and changes the stock in the same transaction.
 Trade-off: the current status is saved twice, in `return_request` and as the last change in the history. The transaction keeps them equal.
 
 ## How our tools connect
@@ -173,3 +173,4 @@ Each answer must come from the client or the instructor. The simulated client co
 | v9 | 2026-12-29 | RETURN-05: D11, a return's status and its history change in one transaction; its names against the class diagram |
 | v10 | 2026-12-29 | ORDER-02: D1's test against a real database, and the CHECK constraint as a second guard |
 | v11 | 2026-12-29 | INVENTORY-01: how staff change the stock in D1, with its test; `/stock/` as its own address in D7; its names against the overview diagram |
+| v12 | 2026-12-29 | RETURN-03: how staff approve and reject in D11, and which steps can have a reason |
