@@ -9,7 +9,7 @@ import java.util.function.BooleanSupplier;
 
 /**
  * RETURN-01: the return eligibility rule in one place, decision table DT-1 in
- * {@code docs/requirements.md}. The conditions are checked in DT-1's order, and the first one that
+ * {@code docs/srs.md}. The conditions are checked in DT-1's order, and the first one that
  * fails decides the answer.
  */
 public final class ReturnEligibility {
