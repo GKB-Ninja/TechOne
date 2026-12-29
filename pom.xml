@@ -117,8 +117,6 @@
                     <excludes>
                         <!-- Start-up wiring: reads settings, opens the database and starts the server -->
                         <exclude>com/techone/App.class</exclude>
-                        <!-- Database adapters: need a real PostgreSQL, which CI doesn't have yet (ORDER-02) -->
-                        <exclude>com/techone/**/Jdbc*.class</exclude>
                     </excludes>
                 </configuration>
                 <executions>

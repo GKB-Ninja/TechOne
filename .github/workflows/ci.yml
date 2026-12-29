@@ -74,7 +74,7 @@ jobs:
               total = missed + covered
               pct = total ? 100 * covered / total : 0
               printf "## Line coverage: %.1f %% (%d of %d lines)\n\n", pct, covered, total
-              printf "Target: at least 80 %%. Counted: every class except start-up wiring (`App`) and the database adapters (`Jdbc*`).\n"
+              printf "Target: at least 80 %%. Counted: every class except start-up wiring (`App`); since ORDER-02 the database adapters (`Jdbc*`) too.\n"
               printf "Full report: the `coverage-report-<commit>` artifact of this run (open `index.html`).\n"
             }' target/site/jacoco/jacoco.csv | tee -a "$GITHUB_STEP_SUMMARY"
 

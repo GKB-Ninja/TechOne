@@ -63,18 +63,17 @@ Without `TEST_DB_URL`, for example in a plain `mvn verify` on your own computer,
 
 JaCoCo (`jacoco-maven-plugin` in `pom.xml`) records which lines the tests run. `mvn verify` writes the report to `target/site/jacoco/` (open `index.html`), both in CI and on your own computer.
 
-**What is counted:** every class in `src/main/java`, except the two kinds below. That is the business logic in the services (architecture note D2) and the classes around it that have their own unit tests: handlers, `StaffOnly`, `PasswordHasher`, `Sessions`, records and enums.
+**What is counted:** every class in `src/main/java`, except the one below. That is the business logic in the services (architecture note D2), the classes around it that have their own unit tests (handlers, `StaffOnly`, `PasswordHasher`, `Sessions`, records and enums), and since ORDER-02 the database adapters (`Jdbc*`), which the integration tests run against the [test database](#test-database).
 
 **What is excluded, and why:**
 
 | Excluded | Why |
 |---|---|
 | `App` | Start-up wiring: reads the settings, runs Flyway, opens the database and starts the server. It holds no business rule, and it needs a running database. |
-| `Jdbc*` (the database adapters, such as `JdbcProductRepository`) | They need a real PostgreSQL, and CI has no database yet. The integration tests that bring one are planned in ORDER-02 and TEST-01; when they run in CI, these classes are counted again. |
 
-The exclusions are only these two, and only for the reasons above. They are never widened to raise the number (the assignment, section 7, asks us not to manipulate exclusions).
+The exclusion is only this one, and only for the reason above. It is never widened to raise the number (the assignment, section 7, asks us not to manipulate exclusions). Until ORDER-02 the `Jdbc*` classes were excluded too, because CI had no database. ORDER-02 counted them again: that took the number from 98.8 % to 72.7 %, so ORDER-02 also added an integration test class for each of them (`JdbcProductRepositoryTest`, `JdbcUserRepositoryTest`, `JdbcOrderRepositoryTest`, `JdbcReturnRepositoryTest`). These test behaviour that was already there, so they are not TDD cycles; their CI run is the evidence.
 
-**Target:** at least 80 % line coverage of the counted classes (assignment section 7). The number is reported on every run; it doesn't fail the build. If it drops below 80 %, the PR's review should ask for tests before approving. The percentage alone proves little: what matters more is that the critical rules have tests. On the SETUP-04 branch it was 97.2 % (171 of 176 lines, `mvn verify` run locally).
+**Target:** at least 80 % line coverage of the counted classes (assignment section 7). The number is reported on every run; it doesn't fail the build. If it drops below 80 %, the PR's review should ask for tests before approving. The percentage alone proves little: what matters more is that the critical rules have tests. On the SETUP-04 branch it was 97.2 % (171 of 176 lines, `mvn verify` run locally). With the `Jdbc*` classes counted it was 96.6 % (735 of 761 lines) on the ORDER-02 branch. Only CI's number counts: a `mvn verify` without a test database skips the integration tests, so on your own computer the number is lower (67.1 % on the ORDER-02 branch).
 
 ## Docker image
 
