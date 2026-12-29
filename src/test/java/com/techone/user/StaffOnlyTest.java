@@ -21,8 +21,8 @@ import org.junit.jupiter.api.Test;
 /**
  * USER-01: staff-only actions are refused for anonymous users and customers, and nothing changes.
  *
- * <p>No staff-only action exists yet (INVENTORY-01, RETURN-03), so a stand-in action records
- * whether it ran.
+ * <p>A stand-in action records whether it ran. Each real staff-only address has its own 401 and 403
+ * test (NFR-4).
  */
 class StaffOnlyTest {
 
