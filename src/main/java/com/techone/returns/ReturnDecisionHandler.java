@@ -9,6 +9,7 @@ import com.techone.user.Sessions;
 import com.techone.user.User;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Optional;
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -68,18 +69,20 @@ public final class ReturnDecisionHandler implements HttpHandler {
                         status = ReturnStatus.APPROVED;
                     }
                     case "reject" -> {
-                        returns.reject(staff, returnId, readReason(exchange));
+                        returns.reject(staff, returnId,
+                                readBody(exchange, DecisionBody.class).map(DecisionBody::reason).orElse(null));
                         status = ReturnStatus.REJECTED;
                     }
                     default -> {
-                        ItemOutcome outcome = readOutcome(exchange);
-                        if (outcome == null) {
+                        Optional<ItemOutcome> outcome =
+                                readBody(exchange, RecordBody.class).map(RecordBody::outcome);
+                        if (outcome.isEmpty()) {
                             JsonResponse.error(exchange, 400, "Send the outcome as JSON: {\"outcome\": \"GOOD\"},"
                                     + " \"DAMAGED\" or \"NEVER_RECEIVED\"");
                             return;
                         }
-                        returns.recordItem(staff, returnId, outcome);
-                        status = outcome.status();
+                        returns.recordItem(staff, returnId, outcome.get());
+                        status = outcome.get().status();
                     }
                 }
                 JsonResponse.send(exchange, 200, GSON.toJson(new DecisionAnswer(returnId, status)));
@@ -96,25 +99,13 @@ public final class ReturnDecisionHandler implements HttpHandler {
         }
     }
 
-    /** The reason in the JSON body, or null when the body isn't JSON or has none. */
-    private static String readReason(HttpExchange exchange) throws IOException {
+    /** The JSON body as this type, or empty when the body is missing or isn't the expected JSON. */
+    private static <T> Optional<T> readBody(HttpExchange exchange, Class<T> type) throws IOException {
         String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
         try {
-            DecisionBody parsed = GSON.fromJson(body, DecisionBody.class);
-            return parsed == null ? null : parsed.reason();
+            return Optional.ofNullable(GSON.fromJson(body, type));
         } catch (JsonParseException e) {
-            return null;
-        }
-    }
-
-    /** The outcome in the JSON body, or null when the body isn't JSON or has no known outcome. */
-    private static ItemOutcome readOutcome(HttpExchange exchange) throws IOException {
-        String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-        try {
-            RecordBody parsed = GSON.fromJson(body, RecordBody.class);
-            return parsed == null ? null : parsed.outcome();
-        } catch (JsonParseException e) {
-            return null;
+            return Optional.empty();
         }
     }
 
