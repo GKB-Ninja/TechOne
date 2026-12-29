@@ -68,6 +68,27 @@ public final class ReturnService {
         });
     }
 
+    /**
+     * Staff approve a Requested return (RETURN-03, SR-15).
+     *
+     * @throws ReturnNotFoundException if there is no return with this id
+     * @throws InvalidReturnStepException if the return is not Requested; then nothing changes
+     */
+    public void approve(User staff, long returnId) {
+        // Skeleton for the failing test: nothing is decided yet.
+    }
+
+    /**
+     * Staff reject a Requested return with a reason, which the customer sees (RETURN-03, SR-15).
+     *
+     * @throws MissingReasonException if the reason is missing or blank; then nothing changes
+     * @throws ReturnNotFoundException if there is no return with this id
+     * @throws InvalidReturnStepException if the return is not Requested; then nothing changes
+     */
+    public void reject(User staff, long returnId, String reason) {
+        // Skeleton for the failing test: nothing is decided yet.
+    }
+
     /** The customer's own returns, oldest first (RETURN-05, SR-18). */
     public List<TrackedReturn> returnsOf(User customer) {
         return returns.returnsOf(customer.id());
