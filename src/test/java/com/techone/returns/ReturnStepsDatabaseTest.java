@@ -3,6 +3,7 @@ package com.techone.returns;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.techone.AtOnce;
 import com.techone.TestDatabase;
 import com.techone.order.JdbcOrderRepository;
 import com.techone.order.OrderService;
@@ -19,12 +20,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Callable;
-import java.util.concurrent.CyclicBarrier;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -50,7 +45,6 @@ class ReturnStepsDatabaseTest {
     private static ReturnService returns;
     private static OrderService orders;
     private static User staff;
-    private static ExecutorService people;
 
     private User customer;
 
@@ -62,14 +56,6 @@ class ReturnStepsDatabaseTest {
         orders = new OrderService(new JdbcOrderRepository(database.url(), database.user(), database.password()),
                 new SimulatedPaymentGateway(), DAY_4);
         staff = database.newUser(Role.STAFF);
-        people = Executors.newCachedThreadPool();
-    }
-
-    @AfterAll
-    static void stop() {
-        if (people != null) {
-            people.shutdownNow();
-        }
     }
 
     @BeforeEach
@@ -165,7 +151,7 @@ class ReturnStepsDatabaseTest {
         long product = database.newProduct(3);
         long id = approvedReturn(product, 1);
 
-        List<String> outcomes = atOnce(Collections.nCopies(8,
+        List<String> outcomes = AtOnce.run(Collections.nCopies(8,
                 () -> step(() -> returns.recordItem(staff, id, ItemOutcome.GOOD))));
 
         assertEquals(1, Collections.frequency(outcomes, DONE));
@@ -180,7 +166,7 @@ class ReturnStepsDatabaseTest {
         long product = database.newProduct(1);
         long id = approvedReturn(product, 1);
 
-        List<String> outcomes = atOnce(List.of(
+        List<String> outcomes = AtOnce.run(List.of(
                 () -> step(() -> returns.recordItem(staff, id, ItemOutcome.GOOD)),
                 () -> step(() -> orders.placeOrder(customer, List.of(new RequestedLine(product, 1))))));
 
@@ -198,7 +184,7 @@ class ReturnStepsDatabaseTest {
             decisions.add(() -> step(() -> returns.reject(staff, id, "Requested by mistake")));
         }
 
-        List<String> outcomes = atOnce(decisions);
+        List<String> outcomes = AtOnce.run(decisions);
 
         assertEquals(1, Collections.frequency(outcomes, DONE));
         assertEquals(7, Collections.frequency(outcomes, REFUSED));
@@ -215,22 +201,5 @@ class ReturnStepsDatabaseTest {
         } catch (InvalidReturnStepException e) {
             return REFUSED;
         }
-    }
-
-    /** Runs each change in its own thread. They wait for each other, so they start together. */
-    private static List<String> atOnce(List<Callable<String>> changes) throws Exception {
-        CyclicBarrier together = new CyclicBarrier(changes.size());
-        List<Future<String>> running = new ArrayList<>();
-        for (Callable<String> change : changes) {
-            running.add(people.submit(() -> {
-                together.await(10, TimeUnit.SECONDS);
-                return change.call();
-            }));
-        }
-        List<String> outcomes = new ArrayList<>();
-        for (Future<String> change : running) {
-            outcomes.add(change.get(30, TimeUnit.SECONDS));
-        }
-        return outcomes;
     }
 }
