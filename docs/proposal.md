@@ -22,7 +22,7 @@ Kanban has no fixed roles. Every member does requirements work, tests, implement
 
 ## Client
 
-A small technology retailer selling a small range of products, such as laptops, displays and accessories. The client is simulated: no real company is behind it. Team members take turns playing the retailer's owner (Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2, Beytullah Arslan in the question round during REQUIREMENTS-02). On 2026-12-09 the instructor told us in person that a team member may play the client ([scope.md, Instructor decisions](scope.md#instructor-decisions-that-affect-the-scope)). REQUIREMENTS-01 (#4) records the full client profile in `docs/client.md`.
+A small technology retailer selling a small range of products, such as laptops, displays and accessories. The client is simulated: no real company is behind it. Team members take turns playing the retailer's owner (Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2 and the question during RETURN-03, Beytullah Arslan in the question round during REQUIREMENTS-02). On 2026-12-09 the instructor told us in person that a team member may play the client ([scope.md, Instructor decisions](scope.md#instructor-decisions-that-affect-the-scope)). REQUIREMENTS-01 (#4) records the full client profile in `docs/client.md`.
 
 ## Problem and expected value
 
@@ -153,3 +153,4 @@ The topic's change challenge: a different return eligibility rule for one produc
 | 4 | 2026-12-17 | SETUP-05: the test deploy is no longer planned; the toolchain lists it. R-04 is now only the rollback rehearsal, retitled and listed after R-05 |
 | 5 | 2026-12-19 | REQUIREMENTS-03: team members take turns playing the client. The second elicitation technique is the walkthrough of the running app; Q3 is marked as confirmed in S1-9 |
 | 6 | 2026-12-27 | REQUIREMENTS-02: the browser pages are deferred by the scope's fallback; staff add or subtract stock; the deferred list matches `scope.md` (it was missing the return reason and staff ordering for a phone customer from REQUIREMENTS-03, and now has the pages and CR-12); Beytullah is named among the team members who played the client |
+| 7 | 2026-12-29 | RETURN-03: Gökhan Koray also played the client in the question during RETURN-03 (review of PR #61) |

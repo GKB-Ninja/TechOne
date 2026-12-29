@@ -34,7 +34,7 @@ The Red failure has to come from the missing behaviour, not from the environment
 
 - Who: Beytullah Arslan. Test and code drafted by AI (see the AI usage log); Beytullah made each commit and push.
 - Requirement / card: RETURN-03 (#13), staff approve or reject, the customer can see the reason, "customers and anonymous users can't approve or reject a return (403 and 401)", and a return that is not Requested can't be decided; SR-15, NFR-4.
-- Test: `ReturnDecisionHandlerTest` (13 tests)
+- Test: `ReturnDecisionHandlerTest` (13 tests). The review of PR #61 added `unknownAddressIsStaffOnly`: the staff check now covers every address under `/returns/`. For the same reason `ReturnListsTest.otherPathsAndMethodsAreRefused` now uses `/returnsabc` instead of `/returns/abc`.
 - Red: [1a979a0](https://github.com/GKB-Ninja/TechOne/commit/1a979a066acdf6620b740765abcea7a59d8dc316), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52496914229)
   ```
   [ERROR]   ReturnDecisionHandlerTest.customerSeesTheReason:113 expected: <200> but was: <501>

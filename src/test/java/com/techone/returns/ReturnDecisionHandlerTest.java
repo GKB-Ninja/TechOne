@@ -165,6 +165,14 @@ class ReturnDecisionHandlerTest {
     }
 
     @Test
+    @DisplayName("RETURN-03: an address under /returns/ that doesn't exist is staff-only too: customer 403, anonymous 401, staff 404")
+    void unknownAddressIsStaffOnly() throws Exception {
+        assertEquals(403, send("POST", "/returns/abc", customer, "").statusCode());
+        assertEquals(401, send("POST", "/returns/abc", null, "").statusCode());
+        assertEquals(404, send("POST", "/returns/abc", staff, "").statusCode());
+    }
+
+    @Test
     @DisplayName("RETURN-03: another method than POST gets 405, and nothing changes")
     void getGets405() throws Exception {
         HttpResponse<String> response = send("GET", approve(), staff, "");

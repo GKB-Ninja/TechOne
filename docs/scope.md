@@ -8,7 +8,7 @@ Source: assignment section 13, topic "Online Technology Store" (the guide number
 
 ## Problem
 
-The client is a small technology retailer. It is simulated: no real company is behind it (assignment section 2). Team members take turns playing its owner (Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2, Beytullah Arslan in the question round during REQUIREMENTS-02). The client, its goals and the stakeholders are described in [client.md](client.md) (REQUIREMENTS-01 #4).
+The client is a small technology retailer. It is simulated: no real company is behind it (assignment section 2). Team members take turns playing its owner (Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2 and the question during RETURN-03, Beytullah Arslan in the question round during REQUIREMENTS-02). The client, its goals and the stakeholders are described in [client.md](client.md) (REQUIREMENTS-01 #4).
 
 The retailer wants to sell a small range of technology products online. Three things go wrong if this is done carelessly:
 
@@ -172,3 +172,4 @@ When the instructor replies, or makes another decision that affects the scope:
 | 7 | 2026-12-28 | ORDER-03 | Interfaces: the delivery service is simulated by a message that staff send, not by a `DeliveryGateway` class. No scope change. |
 | 8 | 2026-12-28 | REQUIREMENTS-02 | Inventory capability and intended outcome: staff add or subtract an amount instead of setting a total, so a stock change can't overwrite an order ([requirements.md](requirements.md), K-2, from S2-4). The capability stays the same. |
 | 9 | 2026-12-28 | REQUIREMENTS-02 | The fallback in "If we run out of time" is applied: the browser pages (UI-01, UI-02) and CR-12 move to the deferred features; RELEASE-01 no longer waits for UI-02 (team and client, 2026-12-27). The fallback is marked as agreed at the 2026-12-15 check, and Beytullah is named among the team members who played the client. |
+| 10 | 2026-12-29 | RETURN-03 | Client: Gökhan Koray also played the owner in the question during RETURN-03 (review of PR #61). No scope change. |

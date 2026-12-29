@@ -26,8 +26,10 @@ import java.util.logging.Logger;
  * for staff 403: only customers request returns. A line that doesn't exist or isn't on the customer's own orders gets
  * 404, without saying which. An order not delivered yet, a request after the window and a second
  * request for the same line get 409 with the reason (decision table DT-1). A body that isn't the
- * expected JSON gets 400, another path under {@code /returns} 404, another method than GET and POST
- * 405, and when the database can't be reached the answer is 503. A refused request saves nothing.
+ * expected JSON gets 400, a longer path such as {@code /returnsabc} 404, another method than GET and
+ * POST 405, and when the database can't be reached the answer is 503. A refused request saves
+ * nothing. Paths under {@code /returns/} go to {@link ReturnDecisionHandler} and
+ * {@link WaitingReturnsHandler}, which are staff-only.
  */
 public final class ReturnHandler implements HttpHandler {
 

@@ -10,7 +10,7 @@ Card: REQUIREMENTS-01 (#4). Version 3, 2026-12-28.
 |---|---|
 | Business | A small technology retailer with a small range of laptops, displays and accessories |
 | Represented by | The store's owner |
-| Played by | A member of our team, in turns: Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2, Beytullah Arslan in the question round during REQUIREMENTS-02. Each session record in the [client log](client-log.md) names who played the owner. The instructor allowed a team member in this role on 2026-12-09 ([scope.md](scope.md#instructor-decisions-that-affect-the-scope)); the team decided on 2026-12-19 that members take turns. |
+| Played by | A member of our team, in turns: Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2 and the question during RETURN-03, Beytullah Arslan in the question round during REQUIREMENTS-02. Each session record in the [client log](client-log.md) names who played the owner. The instructor allowed a team member in this role on 2026-12-09 ([scope.md](scope.md#instructor-decisions-that-affect-the-scope)); the team decided on 2026-12-19 that members take turns. |
 
 TechOne is the name of our product, not of the store.
 
@@ -63,3 +63,4 @@ We ask them in the team's group chat, marked as a question to the client, and co
 | 1 | 2026-12-16 | First version (REQUIREMENTS-01) |
 | 2 | 2026-12-19 | REQUIREMENTS-03: team members take turns playing the owner (Kerem in session 1, Gökhan Koray in session 2) |
 | 3 | 2026-12-28 | REQUIREMENTS-02: staff add or subtract stock instead of setting it (K-2); who played the owner now includes the question during ORDER-01 and Beytullah's question round (review of PR #56) |
+| 4 | 2026-12-29 | RETURN-03: who played the owner now includes the question during RETURN-03 (review of PR #61) |

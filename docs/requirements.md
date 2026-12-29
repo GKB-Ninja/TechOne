@@ -2,7 +2,7 @@
 
 Card: REQUIREMENTS-02 (#5). Version 1, 2026-12-27. Status: proposed, for team review.
 
-The first version of TechOne's requirements. Every Feature card and test traces back to an ID here. It is built from the two client sessions and the question during ORDER-01 in the [client log](client-log.md), the [scenarios](scenarios.md), the [scope](scope.md) and the candidates CR-1 to CR-17. REQUIREMENTS-04 puts it into the SRS, has it reviewed from outside the team and tags it as the baseline; until then a change is made here and on the card (working agreement, "Changing a card's criteria").
+The first version of TechOne's requirements. Every Feature card and test traces back to an ID here. It is built from the two client sessions and the questions during ORDER-01 and RETURN-03 in the [client log](client-log.md), the [scenarios](scenarios.md), the [scope](scope.md) and the candidates CR-1 to CR-17. REQUIREMENTS-04 puts it into the SRS, has it reviewed from outside the team and tags it as the baseline; until then a change is made here and on the card (working agreement, "Changing a card's criteria").
 
 ## How to read it
 

@@ -211,9 +211,9 @@ class ReturnListsTest {
     }
 
     @Test
-    @DisplayName("RETURN-05: another path under /returns gets 404 and saves nothing, and another method on the waiting list 405")
+    @DisplayName("RETURN-05: a longer path such as /returnsabc gets 404 and saves nothing, and another method on the waiting list 405")
     void otherPathsAndMethodsAreRefused() throws Exception {
-        assertEquals(404, send("POST", own.resolve("/returns/abc"), customer).statusCode());
+        assertEquals(404, send("POST", own.resolve("/returnsabc"), customer).statusCode());
         assertTrue(repository.savedRequests().isEmpty());
         assertEquals(404, send("GET", own.resolve("/returns/waiting/abc"), staff).statusCode());
 
