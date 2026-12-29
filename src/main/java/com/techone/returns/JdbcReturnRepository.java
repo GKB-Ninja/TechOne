@@ -212,6 +212,11 @@ public final class JdbcReturnRepository implements ReturnRepository {
         }
 
         @Override
+        public void addToStock(long returnId) {
+            // Skeleton: the UPDATE comes with RETURN-04's database cycle.
+        }
+
+        @Override
         public boolean exists(long returnId) {
             try (PreparedStatement statement = connection.prepareStatement(EXISTS)) {
                 statement.setLong(1, returnId);

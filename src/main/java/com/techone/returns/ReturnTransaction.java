@@ -14,6 +14,12 @@ public interface ReturnTransaction {
      */
     boolean changeStatus(long returnId, ReturnStatus from, ReturnStatus to);
 
+    /**
+     * Adds the quantity of the return's order line to its product's stock (RETURN-04). It doesn't
+     * check the return's status, so only call it after {@link #changeStatus} has made the step.
+     */
+    void addToStock(long returnId);
+
     /** Whether there is a return with this id. */
     boolean exists(long returnId);
 

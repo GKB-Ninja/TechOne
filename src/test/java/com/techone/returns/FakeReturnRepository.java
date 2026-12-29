@@ -20,6 +20,7 @@ final class FakeReturnRepository implements ReturnRepository {
     private final List<ReturnRequest> saved = new ArrayList<>();
     private final Map<Long, ReturnedItem> items = new HashMap<>();
     private final List<HistoryEntry> history = new ArrayList<>();
+    private final Map<Long, Integer> stock = new HashMap<>();
     private boolean historyFails;
 
     void addLine(long orderLineId, long customerId, OrderStatus orderStatus, Instant deliveredAt) {
@@ -31,6 +32,15 @@ final class FakeReturnRepository implements ReturnRepository {
     void addDeliveredItem(long customerId, Instant deliveredAt, ReturnedItem item) {
         addLine(item.orderLineId(), customerId, OrderStatus.DELIVERED, deliveredAt);
         items.put(item.orderLineId(), item);
+    }
+
+    /** RETURN-04: the product has this much stock now. */
+    void setStock(long productId, int units) {
+        stock.put(productId, units);
+    }
+
+    int stockOf(long productId) {
+        return stock.get(productId);
     }
 
     /** An earlier request for the line, already in this status. Returns its id. */
@@ -90,6 +100,7 @@ final class FakeReturnRepository implements ReturnRepository {
     public <T> T inTransaction(Function<ReturnTransaction, T> work) {
         List<ReturnRequest> workingRequests = new ArrayList<>(saved);
         List<HistoryEntry> workingHistory = new ArrayList<>(history);
+        Map<Long, Integer> workingStock = new HashMap<>(stock);
         T result = work.apply(new ReturnTransaction() {
             @Override
             public ReturnRequest save(long orderLineId, long customerId, Instant requestedAt) {
@@ -114,6 +125,17 @@ final class FakeReturnRepository implements ReturnRepository {
             }
 
             @Override
+            public void addToStock(long returnId) {
+                ReturnRequest request = workingRequests.stream()
+                        .filter(r -> r.id() == returnId).findFirst().orElseThrow();
+                ReturnedItem item = items.get(request.orderLineId());
+                // Tests that are only about the status add their line without a product.
+                if (item != null) {
+                    workingStock.merge(item.productId(), item.quantity(), Integer::sum);
+                }
+            }
+
+            @Override
             public boolean exists(long returnId) {
                 return workingRequests.stream().anyMatch(request -> request.id() == returnId);
             }
@@ -131,6 +153,7 @@ final class FakeReturnRepository implements ReturnRepository {
         saved.addAll(workingRequests);
         history.clear();
         history.addAll(workingHistory);
+        stock.putAll(workingStock);
         return result;
     }
 
