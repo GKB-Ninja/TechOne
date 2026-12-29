@@ -159,6 +159,14 @@ mvn verify
 
 This compiles the code and runs every test. CI runs exactly the same command on every pull request and on every push to `main`.
 
+The integration tests, such as ORDER-02's two orders for the last unit, need a real PostgreSQL database. Without one they are skipped. To run them too, point them at an empty database that may be changed, for example on macOS or Linux:
+
+```
+TEST_DB_URL=jdbc:postgresql://localhost:5432/techone_test TEST_DB_USER=techone TEST_DB_PASSWORD=<password> mvn verify
+```
+
+In CI they always run, with a database of their own ([docs/ci.md](docs/ci.md#test-database)).
+
 Without Java and Maven, run the same command in a Docker container. In PowerShell, macOS or Linux, from the project folder:
 
 ```

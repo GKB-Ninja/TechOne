@@ -30,6 +30,30 @@ The Red failure has to come from the missing behaviour, not from the environment
 - Refactor: <commit link, or "none needed because …">
 -->
 
+## ORDER-02 two orders for the last unit at once: one is placed, the other gets not enough stock
+
+- Who: Kerem Özakça. Test and code drafted by AI (Claude), checked by Kerem; Kerem made each commit and push. How to record the Red was agreed in the team (Gökhan Koray, Beytullah), see below.
+- Requirement / card: ORDER-02 (#9), SR-8 and NFR-3: two customers order the last unit at the same time, exactly one order is created, the other gets the insufficient-stock answer and the stock ends at 0, over 100 runs in one test run against a real PostgreSQL in CI.
+- Test: `LastUnitTest.twoOrdersForTheLastUnit`, repeated 100 times (`@RepeatedTest`). Each run makes a new product with one unit, and both orders wait at a barrier so they are sent together. It uses `OrderService` with `JdbcOrderRepository` on the CI database (`TestDatabase`, added in [445d74b](https://github.com/GKB-Ninja/TechOne/commit/445d74b8c153b1e2b20be569f96182d4a06d5205)).
+- Why the Red removes code: the rule the test guards (architecture note D1, `... WHERE id = ? AND available_stock >= ?`) was already written in ORDER-01, so the test passed at once against the existing code. To show that it catches an oversell, the Red commit removed that condition, and the Green commit put it back unchanged. The team chose this on 2026-12-29. Gökhan Koray pointed out that the table's `CHECK (available_stock >= 0)` (`V2__catalog.sql`) still stops the stock at 0 without the condition, so a test that only counted orders and stock would have passed; the test therefore also requires that the other customer gets the insufficient-stock answer.
+- Red: [771d107](https://github.com/GKB-Ninja/TechOne/commit/771d107369473e581c21b6a7c2016a2408ac01e2), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52411750405)
+  ```
+  [ERROR]   LastUnitTest.twoOrdersForTheLastUnit:72 expected: <[not enough stock, placed]> but was: <[IllegalStateException: Could not reserve product 106: ERROR: new row for relation "product" violates check constraint "product_available_stock_check"
+    Detail: Failing row contains (106, ORDER-02 last unit, run 100, ..., 1, 10.00, -1)., placed]>
+  (the same failure in each of the 100 runs)
+  [ERROR] Tests run: 229, Failures: 100, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 129 tests passed. Without the condition, the second order tried to take the stock to -1. The CHECK constraint refused that and the order was rolled back, so there was still one order and stock 0, but the second customer got a database error (503 at the API) instead of the insufficient-stock answer. This happened in all 100 runs.
+- Green: [ad47790](https://github.com/GKB-Ninja/TechOne/commit/ad47790a2ce803321c5b18141190f8b0369c86cd), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52412203632)
+  ```
+  [INFO] Tests run: 100, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.745 s -- in com.techone.order.LastUnitTest
+  [INFO] Tests run: 229, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+  Before the push, the Green version also passed three times in a row against a local PostgreSQL (229 tests each time). After the Green commit, `src/main` is the same as on `main`.
+- Refactor: none needed because the Green commit only restores the code from ORDER-01; there is no new code to clean up.
+
 ## RETURN-05 customers see their own returns, and staff see the ones waiting for a decision
 
 - Who: Beytullah Arslan. Test and code drafted by AI (see the AI usage log); Beytullah made each commit and push.
