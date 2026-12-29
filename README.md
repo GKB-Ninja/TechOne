@@ -219,7 +219,7 @@ mvn verify
 
 This compiles the code and runs every test. CI runs exactly the same command on every pull request and on every push to `main`.
 
-The integration tests, such as ORDER-02's two orders for the last unit, need a real PostgreSQL database. Without one they are skipped. To run them too, point them at an empty database that may be changed, for example on macOS or Linux:
+The integration tests, such as ORDER-02's two orders for the last unit, and the acceptance tests, which use the API of the whole app, need a real PostgreSQL database. Without one they are skipped. To run them too, point them at an empty database that may be changed, for example on macOS or Linux:
 
 ```
 TEST_DB_URL=jdbc:postgresql://localhost:5432/techone_test TEST_DB_USER=techone TEST_DB_PASSWORD=<password> mvn verify
@@ -249,7 +249,9 @@ Every pull request is built and tested automatically. A pull request can only be
 - [Scope](docs/scope.md): problem, system boundary, interfaces, MVP, deferred and out-of-scope features, feasibility, instructor decisions
 - [Client and stakeholders](docs/client.md): the simulated client, its goals, operating context, and who decides what
 - [Software requirements specification (SRS)](docs/srs.md): the requirements baseline: user, system, non-functional and organisational requirements, form-based specifications, the return decision table and the resolved conflicts, with the glossary, interfaces, models and assumptions
+- [Scenarios](docs/scenarios.md): detailed scenarios from the client sessions, each with its acceptance test
 - [Traceability matrix](docs/traceability.md): each requirement with its card, its tests and its status
+- [Test report](docs/test-report.md): the acceptance scenarios, the integration tests and the results of the non-functional checks
 - [SRS review](docs/srs-review.md): the client role-player's review of the SRS before the baseline, with the issues found and the decisions
 - [Change log](docs/change-log.md): every requirement change after the first baseline, with its impact and decision
 - [Client log](docs/client-log.md): client sessions with questions, findings and decisions, and the numbered assumptions we use until the client answers

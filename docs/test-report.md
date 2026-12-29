@@ -1,0 +1,124 @@
+# Test report
+
+Card: TEST-01 (#38). Version 1, 2026-12-29.
+
+The checks of the whole workflow: the acceptance scenarios, the integration tests and the non-functional requirements (NFRs), with their results (assignment sections 3 and 7). The unit tests of each rule are in the [traceability matrix](traceability.md) and the [TDD log](tdd-log.md).
+
+| Check | Result |
+|---|---|
+| [Acceptance scenarios](#acceptance-scenarios) | 6 scenarios, run automatically on every pull request and on `main` |
+| [Integration tests](#integration-tests) | 7 test classes against PostgreSQL 17, run in the same CI job |
+| [NFR-1](#nfr-1-response-time-on-the-busiest-day) response time | **Not measured yet.** The check is built; it runs on `main`, in the test environment |
+| [NFR-2](#nfr-2-a-new-staff-member-finishes-a-first-return) first return by new staff | **Can't be checked in this version:** the staff pages are deferred |
+| [NFR-3](#nfr-3-no-oversell-under-concurrent-orders) no oversell | **Met:** 0 failed runs out of 100 |
+| [NFR-4](#nfr-4-credentials-and-staff-only-actions) credentials and staff-only actions | **Met:** all three measures |
+
+## Acceptance scenarios
+
+`MainWorkflowTest` starts the whole app (`App.start`, the same wiring as in production) with a real PostgreSQL 17 database, and uses only the HTTP API, as the customer and the staff do. The browser pages are deferred, so the acceptance tests are at API level ([scope.md](scope.md#if-we-run-out-of-time)). A clock that the test moves stands in for the 14 days.
+
+AT-1 to AT-3 follow the main workflow to each of its ends: restocked, rejected and closed. AT-4 to AT-6 are the detailed [scenarios](scenarios.md) SC-3, SC-2 and SC-1.
+
+| ID | Given | When | Then | Requirements | Test |
+|---|---|---|---|---|---|
+| AT-1 | a product with stock 3 | a customer orders 1, staff ship and deliver it, the customer asks to return it on day 4, staff approve it and record it as good | the order is Paid, then Delivered with 15 March as its last return day (delivered on 1 March); the return waits in the staff's list, then is Approved with the customer's next step, then Restocked; the stock goes 3 → 2 → 3, and recording it again is refused and leaves 3 | SR-1, SR-2, SR-5, SR-11, SR-12, SR-13 to SR-18 | `goodItemGoesBackInStock` |
+| AT-2 | a requested return | staff reject it, first without a reason, then with one | without a reason it is refused and stays Requested; with one it is Rejected and the customer sees the reason; a second request, an approval and a restock are all refused, and the stock doesn't change | SR-13, SR-15, SR-17, SR-18 | `rejectedReturnIsFinal` |
+| AT-3 | an approved return | staff record the item as damaged | the return is Closed, the customer sees why, the stock doesn't change, and it can't be restocked later | SR-16, SR-17, SR-18 | `damagedItemIsNotRestocked` |
+| AT-4 (SC-3) | two orders delivered on 1 March | one customer asks for a return on 15 March at 23:59:59 store time, the other on 16 March at 00:00 | the first is accepted; the second is refused with "The return window ended on 2027-03-15", no return is saved, and the order stays Delivered | SR-13, DT-1 (R3, R6) | `returnWindowEndsAfterDay14` |
+| AT-5 (SC-2) | keyboards with stock 8, a mouse with stock 0 | a customer orders 2 keyboards and 1 mouse, then only the 2 keyboards | the first order is refused whole and names the mouse's id: no order, stock still 8; the second is placed and the stock is 6 | SR-4 to SR-6 | `shortProductRefusesTheWholeOrder` |
+| AT-6 (SC-1) | a monitor with stock 1 | two customers order it at the same moment | one order is placed, the other gets the insufficient-stock answer; the stock is 0 and the catalogue shows it as out of stock | SR-1, SR-6, SR-8 | `lastItemIsSoldOnce` |
+
+**Do the tests notice a fault?** Checked on 2026-12-29 in a separate copy of the code, never committed. Each of these faults made at least one of the new tests fail: a return window of 15 days, a good item that isn't added to the stock, another reason on a damaged item, the staff's waiting list open to everyone, and an 8-byte salt. The other 608 tests, which were there before TEST-01, all passed with the waiting list open to everyone and with weak password hashes (8-byte salts, 1,000 iterations), so [NFR-4](#nfr-4-credentials-and-staff-only-actions) needed its own tests.
+
+## Integration tests
+
+They run the real SQL, constraints and transactions in PostgreSQL 17, the CI job's own [test database](ci.md#test-database). CI fails if that database is missing, so a green run always means they ran. The numbers are from the [`main` run](https://github.com/GKB-Ninja/TechOne/actions/runs/52541853934) at 7c08466 (2026-12-29): 608 tests, none failed or skipped.
+
+| Test class | What it checks | Test runs |
+|---|---|---|
+| `LastUnitTest` | two orders for the last unit at the same moment (ORDER-02, SR-8, NFR-3) | 100 |
+| `StockChangeDatabaseTest` | staff change the stock while customers order (INVENTORY-01, SR-9, SR-10) | 129 |
+| `ReturnStepsDatabaseTest` | several staff act on one return at the same moment; restocking adds the item once (RETURN-03, RETURN-04, SR-10, SR-15, SR-16) | 155 |
+| `JdbcProductRepositoryTest` | products are read with their category, price and stock (SR-1) | 2 |
+| `JdbcUserRepositoryTest` | accounts are found, and a missing password is set once (SR-2) | 2 |
+| `JdbcOrderRepositoryTest` | an order is saved or rolled back whole, and its steps are saved (SR-5, SR-6, SR-11) | 4 |
+| `JdbcReturnRepositoryTest` | returns and their history are saved, and one line can have one request (SR-13, SR-17) | 8 |
+
+The acceptance tests above also use this database, through the API.
+
+## Non-functional requirements
+
+The thresholds and conditions are in the [SRS](srs.md#non-functional-requirements).
+
+### NFR-1 Response time on the busiest day
+
+**Not measured yet.** The conditions name the test environment, and only `main` is deployed there, so the measurement comes after TEST-01's first pull request is merged. The result is then recorded here.
+
+`ResponseTimeCheck` does what the SRS describes: 20 customers, each viewing the catalogue and then ordering 1 unit of a random product with no pause, for 5 minutes after a 30-second warm-up. `nfr-1-products.sql` makes it 40 products with a stock of 100,000 each. How to run it: [Response time check](ci.md#response-time-check-nfr-1). The check fails if less than 95 % of either endpoint's requests are answered within 2 seconds, or if any answer is a 5xx error. It also fails on any other wrong answer, such as a refused order, because then it didn't measure what NFR-1 describes. `ResponseTimeCheckTest` checks that it counts right.
+
+### NFR-2 A new staff member finishes a first return
+
+**Can't be checked in this version.** The time starts when a new member of staff opens the staff sign-in page, and there are no staff pages: UI-02 (#43) was deferred on 2026-12-27 ([scope.md](scope.md#if-we-run-out-of-time)). Timing someone who sends API requests would measure how well they know an API tool, not whether the pages explain themselves. The owner accepted this in the [SRS review](srs-review.md#the-owners-answers-to-the-questions) (Q5).
+
+**What this means:** the API steps work (AT-1), but we have no evidence that new staff can handle a return without training. Until UI-02 exists, someone who knows the API, or has the [README](../README.md#decide-a-return) next to them, has to do it. The five-minute goal stays and is checked with at least 2 participants once the pages exist.
+
+### NFR-3 No oversell under concurrent orders
+
+**Met: 0 failed runs out of 100.** `LastUnitTest` sends two orders for the last unit together, from two threads, 100 times in one test run against PostgreSQL 17. In every run one order was placed, the other got the insufficient-stock answer, and the stock ended at 0.
+
+- Result: [`main` run](https://github.com/GKB-Ninja/TechOne/actions/runs/52541853934) at 7c08466, 2026-12-29: 100 test runs, 0 failures, 0 skipped.
+- It is measured again on every pull request and on `main`.
+
+### NFR-4 Credentials and staff-only actions
+
+**Met.** The check covers the code on `main` at 7c08466 and the seed data.
+
+| Measure | Threshold | Result |
+|---|---|---|
+| How passwords are stored | PBKDF2-HMAC-SHA256, at least 600,000 iterations, its own salt of at least 16 bytes | 600,000 iterations and a 16-byte salt, different for each of the 3 seed accounts. `AccessProtectionTest.seedPasswordsAreStoredAsStrongHashes` reads them from the database after the app has started |
+| Staff-only endpoints tested for 401 and 403 | 100 % | 8 of 8, see below |
+| Real passwords or hashes in the repository | 0 | 0, see below |
+
+**Staff-only endpoints.** Each one has a test of its handler, and since TEST-01 `AccessProtectionTest.onlyStaffGetThrough` checks all of them in the running app. The handler tests wrap the handler in `StaffOnly` themselves, so they can't notice if `App` forgets it. A card that adds a staff-only endpoint adds it to both.
+
+| Endpoint | Handler test |
+|---|---|
+| `POST /stock/<id>/add`, `POST /stock/<id>/subtract` | `StockHandlerTest.onlyStaffChangeStock` |
+| `POST /orders/<id>/ship` | `OrderStepHandlerTest.onlyStaffMoveAnOrder` |
+| `POST /orders/<id>/deliver` | `OrderStepHandlerTest.onlyStaffRecordADelivery` |
+| `POST /returns/<id>/approve`, `POST /returns/<id>/reject` | `ReturnDecisionHandlerTest.onlyStaffDecide` |
+| `POST /returns/<id>/record` | `RecordItemHandlerTest.onlyStaffRecordTheItem` |
+| `GET /returns/waiting` | `ReturnListsTest.onlyStaffSeeTheWaitingList` |
+
+**Passwords in the repository.** Searched on 2026-12-29 in the files at 7c08466 and in the history of all branches:
+
+```
+git grep -nE 'pbkdf2-sha256\$[0-9]+\$[A-Za-z0-9+/=]{8,}'
+git log --all --oneline -G'pbkdf2-sha256\$[0-9]+\$[A-Za-z0-9+/=]{16,}'
+git log --all --oneline -- .env
+git log --all -p | grep -iE '(password|passwd|secret)["'"'"' ]*[:=]'
+```
+
+The first three find nothing: no stored hash and no `.env` was ever committed. The last one finds no real password, only these values:
+
+- `change-me`: the placeholder in `.env.example` and the README, which NFR-4 doesn't count
+- `techone-ci`: guards the CI job's own database, which is thrown away after each run ([docs/ci.md](ci.md#test-database))
+- `<password>` in the README, and names of settings and variables without a value
+
+`RunningApp` adds one more value in TEST-01, `acceptance-test`. It is the password of the accounts that the acceptance tests make in the test database.
+
+## Known limits
+
+- **NFR-3 and AT-6 use one app instance.** The rule is in the database (architecture note [D1](design/architecture-note.md#decisions)), so more instances shouldn't change it, but we haven't tested that.
+- **The acceptance tests move the clock**, they don't wait 14 days. The rest of the app is the one that runs in production.
+- **Coverage** of the unit and integration tests, and what is excluded: [docs/ci.md](ci.md#coverage).
+
+## Run them yourself
+
+With a test database, `mvn verify` runs the acceptance and integration tests with all others ([README](../README.md#build-and-run-the-tests)). Without one they are skipped.
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-29 | First version: the acceptance scenarios, the integration tests, and the results of NFR-2 to NFR-4. NFR-1 is measured after the merge (TEST-01) |

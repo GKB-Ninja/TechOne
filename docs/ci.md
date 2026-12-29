@@ -22,6 +22,7 @@ Every time someone opens a pull request (PR), pushes new commits to a PR, or som
 | Test reports of older evidence runs | [docs/evidence/ci-reports/](evidence/ci-reports/) (saved before their 30 days ran out) |
 | Line-ending rule | `.gitattributes` |
 | Test deploys | the **Deploy to test** job of each `main` run, and the repository's **Environments** → `test` (see [Test environment](#test-environment)) |
+| Response time (NFR-1) | the **Deploy to test** job of a run started by hand with its box ticked (see [Response time check](#response-time-check-nfr-1)); the result is in the [test report](test-report.md#nfr-1-response-time-on-the-busiest-day) |
 
 ## When it runs
 
@@ -55,9 +56,9 @@ The third job, **Deploy to test**, only runs on `main` and only starts when **Bu
 
 Since ORDER-02 the **Build and test** job has a PostgreSQL 17 database of its own, a `postgres:17` service container. It starts empty in every run and is thrown away after it. The job waits until it is healthy (`pg_isready`) before the steps start.
 
-The integration tests, such as `LastUnitTest` (ORDER-02, NFR-3), use it through `TestDatabase` in `src/test/java`. It brings the database to the app's schema with Flyway, as the app does at start-up, so the migrations and the seed data are also checked in every run. The address and the user are set as `TEST_DB_URL`, `TEST_DB_USER` and `TEST_DB_PASSWORD` on step 3. The password only guards this throwaway database, so it is in `ci.yml` and isn't a secret.
+The integration tests, such as `LastUnitTest` (ORDER-02, NFR-3), use it through `TestDatabase` in `src/test/java`. It brings the database to the app's schema with Flyway, as the app does at start-up, so the migrations and the seed data are also checked in every run. The acceptance tests (TEST-01, [test report](test-report.md#acceptance-scenarios)) start the whole app with this database and use its API. The address and the user are set as `TEST_DB_URL`, `TEST_DB_USER` and `TEST_DB_PASSWORD` on step 3. The password only guards this throwaway database, so it is in `ci.yml` and isn't a secret.
 
-Without `TEST_DB_URL`, for example in a plain `mvn verify` on your own computer, the integration tests are skipped. CI also sets `TEST_DB_REQUIRED=true`: then a missing database fails the run instead, so a green run always means the integration tests ran. `TestDatabaseTest` checks that the database is there and has the schema.
+Without `TEST_DB_URL`, for example in a plain `mvn verify` on your own computer, the integration and acceptance tests are skipped. CI also sets `TEST_DB_REQUIRED=true`: then a missing database fails the run instead, so a green run always means they ran. `TestDatabaseTest` checks that the database is there and has the schema.
 
 ## Coverage
 
@@ -69,7 +70,7 @@ JaCoCo (`jacoco-maven-plugin` in `pom.xml`) records which lines the tests run. `
 
 | Excluded | Why |
 |---|---|
-| `App` | Start-up wiring: reads the settings, runs Flyway, opens the database and starts the server. It holds no business rule, and it needs a running database. |
+| `App` | Start-up wiring: reads the settings, runs Flyway, opens the database and starts the server. It holds no business rule. Since TEST-01 the acceptance tests run its `start` method, but it still isn't counted, because it isn't business logic. |
 
 The exclusion is only this one, and only for the reason above. It is never widened to raise the number (the assignment, section 7, asks us not to manipulate exclusions). Until ORDER-02 the `Jdbc*` classes were excluded too, because CI had no database. ORDER-02 counted them again: that took the number from 98.8 % to 72.7 %, so ORDER-02 also added an integration test class for each of them (`JdbcProductRepositoryTest`, `JdbcUserRepositoryTest`, `JdbcOrderRepositoryTest`, `JdbcReturnRepositoryTest`). These test behaviour that was already there, so they are not TDD cycles; their CI run is the evidence.
 
@@ -107,11 +108,22 @@ Every good build of `main` is deployed to the test environment by the **Deploy t
 
 **When it doesn't deploy:** the job has `needs: image`, and **Build image** has `needs: build-and-test`. So if the build, a test, the line-ending check or the image build fails, there is nothing to deploy and the job doesn't start. PR runs skip it, because only `main` is deployed.
 
-**Deploy by hand:** Actions tab → **CI** → **Run workflow** on `main` builds, tests and deploys the latest `main` again. To make every deploy wait for a person's approval, the repository owner can add a required reviewer under Settings → Environments → `test`; the job then waits until someone approves it.
+**Deploy by hand:** Actions tab → **CI** → **Run workflow** on `main` builds, tests and deploys the latest `main` again. Leave the response time box unticked for a plain deploy. To make every deploy wait for a person's approval, the repository owner can add a required reviewer under Settings → Environments → `test`; the job then waits until someone approves it.
 
 **Where to see the result:** the run's **Summary** page shows "Test deploy" with the image and the `/health` answer. The repository's **Environments** → `test` lists every deploy with its run.
 
 **What it doesn't do:** the environment doesn't stay up after the job, and it starts from an empty database. So it doesn't check upgrading the data of an older release. The rollback rehearsal is part of RELEASE-01.
+
+### Response time check (NFR-1)
+
+TEST-01 measures [NFR-1](srs.md#non-functional-requirements) in the test environment, against the image that was just deployed. It takes about 6 minutes, so it doesn't run on every merge, only when someone asks for it:
+
+1. Actions tab → **CI** → **Run workflow**, branch `main`, tick **Also measure the response time**, and start it. On another branch the box does nothing, because only `main` is deployed.
+2. After the smoke test, the **Deploy to test** job loads `src/test/resources/nfr/nfr-1-products.sql` (40 products with a stock of 100,000 each) and runs `ResponseTimeCheck`: 20 customers, 5 minutes, after a 30-second warm-up. The load runs on the same machine as the app.
+3. The report is in the log of the step **Measure the response time (NFR-1)** and on the run's **Summary** page, with the machine it ran on. If NFR-1 isn't met, the job fails.
+4. Record the result in the [test report](test-report.md#nfr-1-response-time-on-the-busiest-day).
+
+The products and orders of the check disappear with the runner, so they never reach another run.
 
 ## Line endings
 
@@ -228,7 +240,7 @@ If a run is about a defect or a controlled exercise, put its defect-log ID & lin
 
 ## Not in this pipeline yet
 
-SETUP-02 added build and test, SETUP-04 added the coverage report, the Docker image and the line-ending check, SETUP-05 added the test deploy, and ORDER-02 added the test database. The assignment (sections 7 and 8) also expects the items below. Each item has its own card (per KANBAN-03):
+SETUP-02 added build and test, SETUP-04 added the coverage report, the Docker image and the line-ending check, SETUP-05 added the test deploy, ORDER-02 added the test database, and TEST-01 added the acceptance tests and the response time check. The assignment (sections 7 and 8) also expects the items below. Each item has its own card (per KANBAN-03):
 
 | What | Card |
 |---|---|

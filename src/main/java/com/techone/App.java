@@ -52,7 +52,16 @@ public final class App {
         String password = required("DB_PASSWORD");
         String seedPassword = required("SEED_PASSWORD");
         int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "4567"));
+        start(url, user, password, seedPassword, port, Clock.systemUTC());
+    }
 
+    /**
+     * Starts the whole app and returns its server, which is already listening. {@link #main} calls it
+     * with the settings from the environment. The acceptance tests (TEST-01) call it with the test
+     * database, a free port (0) and a clock they control, so they check the app as it is wired here.
+     */
+    public static HttpServer start(String url, String user, String password, String seedPassword, int port,
+            Clock clock) throws IOException {
         // Runs every migration in src/main/resources/db/migration that hasn't run yet.
         Flyway.configure().dataSource(url, user, password).load().migrate();
 
@@ -91,18 +100,19 @@ public final class App {
         server.createContext("/sign-in", new SignInHandler(
                 new SignInService(users, hasher), sessions));
         OrderService orders = new OrderService(new JdbcOrderRepository(url, user, password),
-                new SimulatedPaymentGateway(), Clock.systemUTC());
+                new SimulatedPaymentGateway(), clock);
         server.createContext("/orders", new OrderHandler(orders, sessions, ReturnEligibility::lastReturnDay));
         // The longer path wins, so /orders/<id>/ship and /orders/<id>/deliver come here.
         server.createContext("/orders/", new StaffOnly(sessions, new OrderStepHandler(orders)));
         ReturnService returns = new ReturnService(
-                new JdbcReturnRepository(url, user, password), Clock.systemUTC());
+                new JdbcReturnRepository(url, user, password), clock);
         server.createContext("/returns", new ReturnHandler(returns, sessions));
         // The longer path wins, so /returns/<id>/approve, /reject and /record come here.
         server.createContext("/returns/", new StaffOnly(sessions, new ReturnDecisionHandler(returns, sessions)));
         server.createContext("/returns/waiting", new StaffOnly(sessions, new WaitingReturnsHandler(returns)));
         server.start();
-        LOG.info("TechOne is listening on port " + port);
+        LOG.info("TechOne is listening on port " + server.getAddress().getPort());
+        return server;
     }
 
     private static String required(String name) {

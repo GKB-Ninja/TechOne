@@ -8,6 +8,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch: # lets you start a run by hand from the Actions tab
+    inputs:
+      response_time_check:
+        description: "Also measure the response time in the test environment (NFR-1, about 6 minutes, main only)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read # read the code
@@ -190,7 +195,7 @@ jobs:
     needs: image
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20 # a deploy takes about a minute, the response time check (TEST-01) about 6 more
     environment: test # GitHub lists every deploy under the repository's Environments
     permissions:
       contents: read # read docker-compose.yml and docker-compose.test.yml
@@ -247,6 +252,38 @@ jobs:
           done
           echo "::error::/health did not answer 200 within 2 minutes (last answer: ${status:-none}). The logs are in the next step."
           exit 1
+
+      # TEST-01: measures NFR-1 (docs/srs.md) in this test environment, against the image that was just
+      # deployed. Only when a run is started by hand with the box ticked, because it takes 6 minutes.
+      # The database is thrown away with the runner, so the extra products never reach another run.
+      - name: Set up Java 21 for the response time check
+        if: ${{ inputs.response_time_check }}
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Load the products for the response time check
+        if: ${{ inputs.response_time_check }}
+        run: |
+          docker compose exec -T db psql --username techone --dbname techone --set ON_ERROR_STOP=1 \
+            < src/test/resources/nfr/nfr-1-products.sql
+
+      # Fails the job when NFR-1 isn't met. The report is in this step's log and on the Summary page.
+      - name: Measure the response time (NFR-1)
+        if: ${{ inputs.response_time_check }}
+        run: |
+          set -o pipefail
+          java src/test/java/com/techone/nfr/ResponseTimeCheck.java http://localhost:4567 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Show which machine the response time was measured on
+        if: ${{ !cancelled() && inputs.response_time_check }}
+        run: |
+          {
+            echo
+            echo "Machine: GitHub-hosted runner \`$ImageOS\` $ImageVersion, $(nproc) CPUs ($(lscpu | sed -n 's/^Model name: *//p' | head -n 1)), $(free --giga | awk '/^Mem:/ { print $2 }') GB memory. The app, its database and the load ran on it together."
+            echo "Image: \`$APP_IMAGE\`"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Runs whether the deploy worked or not, so a failed deploy can be diagnosed from the run's log.
       # The passwords are masked above, and the app never logs them.

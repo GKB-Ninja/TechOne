@@ -1,6 +1,6 @@
 # DESIGN-01 Architecture note
 
-Card: DESIGN-01. Status: v14, for team review.
+Card: DESIGN-01. Status: v15, for team review.
 
 ## Diagrams and requirements
 
@@ -84,6 +84,7 @@ Trade-off: more classes.
 **D3. Time comes from an injected Clock.**
 Day 14 and day 15 can be tested with a fixed clock.
 In the code (RETURN-01): `ReturnService` takes a `Clock`, and the window is counted in store time, `Europe/Istanbul` (A-09), because ORDER-03 saves the delivery time in UTC.
+In the test (TEST-01): `App.start` takes the clock too, so the acceptance tests start the whole app and move its time from the delivery to day 15.
 Trade-off: every service that needs the time takes a `Clock` in its constructor.
 
 **D4. One 14-day return rule in v1.**
@@ -100,7 +101,7 @@ Chosen by the team on USER-01 (#17), 2026-12-14. `/sign-in` is the first endpoin
 Trade-off: one more dependency (Gson 2.15.0, Apache-2.0, which brings only `error_prone_annotations`). `CatalogHandler` still writes its JSON by hand until a card changes it.
 
 **D7. Sessions are kept in memory, behind a random token.**
-`/sign-in` answers with a random 32-byte token, and later requests send it as `Authorization: Bearer <token>`. `Sessions.signedInUser` reads that header for every handler. `StaffOnly` wraps every staff-only handler: it answers 401 or 403 and never runs the action unless `Access.requireStaff` lets the user through. The rule itself is in `Access`, tested without HTTP (D2). Changing stock has its own address, `/stock/`, apart from the public `/products`, so `StaffOnly` can wrap everything under it.
+`/sign-in` answers with a random 32-byte token, and later requests send it as `Authorization: Bearer <token>`. `Sessions.signedInUser` reads that header for every handler. `StaffOnly` wraps every staff-only handler: it answers 401 or 403 and never runs the action unless `Access.requireStaff` lets the user through. The rule itself is in `Access`, tested without HTTP (D2). `AccessProtectionTest` (TEST-01) checks in the running app that `App` wraps every staff-only address. Changing stock has its own address, `/stock/`, apart from the public `/products`, so `StaffOnly` can wrap everything under it.
 Trade-off: sessions end when the app restarts, never expire and only work with one app instance. That is enough for the MVP, which runs one container.
 
 **D8. The seed accounts get their password from `.env`.**
@@ -138,7 +139,7 @@ Trade-off: the current status is saved twice, in `return_request` and as the las
 | GitHub Projects board | Cards, columns, WIP limits, start and done dates | Each card is a GitHub issue; PRs link to their card |
 | GitHub Actions | CI: build and test on every PR and on `main`, line coverage, Docker image | Runs `mvn verify`; the `main` ruleset blocks a merge until **Build and test** is green. After a green build of `main` it pushes the image to GitHub Container Registry, tagged with the commit hash (SETUP-04), then deploys that image to the test environment and checks `/health` (SETUP-05) |
 | Maven 3.9 | Build, dependencies, test runs, packaging | Runs JUnit 5 through Surefire; builds the jar that the Docker image runs |
-| JUnit 5 | Unit tests, later integration tests | Run by Maven locally and in CI; CI publishes the reports |
+| JUnit 5 | Unit tests, integration tests against PostgreSQL, acceptance tests through the API ([test report](../test-report.md)) | Run by Maven locally and in CI; CI publishes the reports |
 | Java 21 (built-in `HttpServer`) | The application | Talks to PostgreSQL through JDBC; runs Flyway on start |
 | Flyway | Database schema changes | Applies `src/main/resources/db/migration` to PostgreSQL when the app starts |
 | PostgreSQL 17 | Store data | Runs as the `db` container in Docker Compose |
@@ -181,3 +182,4 @@ Each answer must come from the client or the instructor. The simulated client co
 | v12 | 2026-12-29 | RETURN-03: how staff approve and reject in D11, and which steps can have a reason |
 | v13 | 2026-12-29 | REQUIREMENTS-04: requirement IDs on the diagrams instead of card IDs; the request-return sequence diagram in DT-1's order with FS-1's answers; `Product.description`, `User.name` and the planned colours taken out; USER-01's names in the overview; the reject step needs a reason (SR-15). After the SRS review: `Order.placedAt` and `ReturnRequest`'s decision fields taken out and the reason on `ReturnStatusChange`; the place-order sequence commits after `charge`; staff mark orders shipped and send the delivery message in the use case diagram |
 | v14 | 2026-12-29 | RETURN-04: how a returned item goes back in stock once, in D1 and D11, with its test; `recordItem` against the class diagram |
+| v15 | 2026-12-29 | TEST-01: the clock in `App.start` in D3; the test that checks the staff-only wrapping in D7; integration and acceptance tests in the tools table |

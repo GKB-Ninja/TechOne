@@ -1,6 +1,6 @@
 # Scope
 
-Card: SCOPE-01 (#26). Version 12, 2026-12-29.
+Card: SCOPE-01 (#26). Version 13, 2026-12-29.
 
 This file says what TechOne does, what it leaves out, and whether it fits in the project's six weeks. Related documents: the [proposal](proposal.md), the [risk register](risks.md) and the [architecture note](design/architecture-note.md). The scope only changes through the board (see [Changing the scope](#changing-the-scope)).
 
@@ -118,12 +118,12 @@ Not planned in this project at all:
 
 ## Feasibility
 
-Checked on 2026-12-13. The final delivery is due on 2027-01-01 (MS Teams).
+First checked on 2026-12-13. The rows are updated when a card changes them, except Time, which keeps the estimate from that day. The final delivery is due on 2027-01-01 (MS Teams).
 
 | Area | What we found | Result |
 |---|---|---|
 | Technology | Java 21, Maven, JUnit 5, PostgreSQL 17, Flyway and Docker Compose already build, test and run (SETUP-02, SETUP-03; CI is green on `main`). The no-oversell rule uses one conditional UPDATE (architecture note D1); its test needs a real database in CI, which ORDER-02 added (a PostgreSQL 17 service in the CI job). The browser pages are plain HTML, CSS and JavaScript served by the app, so they need no new build tool. | Feasible. The CI database is risk R-03. |
-| Team skills | Three members. The pipeline, the Docker setup and the health endpoint are built and reviewed, and the first two TDD cycles are merged (CATALOG-01, PR #41). CI also reports coverage, pushes an image to a registry (SETUP-04) and deploys it to a test environment (SETUP-05). Not yet done in this project: an integration test against the database, a rollback. | Feasible, with the gaps as risks R-03, R-04 and R-05. |
+| Team skills | Three members. The pipeline, the Docker setup and the health endpoint are built and reviewed, and the first two TDD cycles are merged (CATALOG-01, PR #41). CI also reports coverage, pushes an image to a registry (SETUP-04), deploys it to a test environment (SETUP-05) and runs integration tests against a real database (ORDER-02). Not yet done in this project: a rollback. | Feasible, with the gaps as risks R-04 and R-05. |
 | Data | Only synthetic seed data in `R__seed_data.sql`: products from CATALOG-01, accounts from USER-01, with no password or hash in the file (the app hashes `SEED_PASSWORD` from `.env` on start, architecture note D8). No personal data is needed. | Feasible. |
 | Infrastructure | The GitHub repository, board and Actions are free and in use. Images are stored in GitHub Container Registry, also free (SETUP-04). The test environment is a GitHub Actions runner, also free: each `main` build is deployed there with Docker Compose and checked with `/health` (SETUP-05). It is neither local nor university-hosted: GitHub starts a fresh machine for the job and removes it when the job ends. It needs no server or cloud account, so nothing costs money. | Feasible. The rollback rehearsal is risk R-04. |
 | Time | 8 cards reached Done in the first 19 days (2026-11-24 to 2026-12-13). 23 cards are open, including UI-01 and UI-02, and 19 days are left: about 1.2 cards a day, nearly three times the rate so far. The 10-card critical path in the [dependency map](dependency-map.md) only fits if each of its cards goes from In Progress to Done in about 2 days, with no waiting between them. | At risk. See [If we run out of time](#if-we-run-out-of-time) and risk R-01. |
@@ -178,3 +178,4 @@ When the instructor replies, or makes another decision that affects the scope:
 | 10 | 2026-12-29 | RETURN-03 | Client: Gökhan Koray also played the owner in the question during RETURN-03 (review of PR #61). No scope change. |
 | 11 | 2026-12-29 | REQUIREMENTS-04 | Client: Gökhan Koray plays the owner in the review of the SRS; `requirements.md` is now `srs.md`. The header said version 9 since version 10 (review of PR #61). No scope change. |
 | 12 | 2026-12-29 | REQUIREMENTS-04 | Deferred features: CR-18 to CR-20, the three views the owner found missing in the review of the SRS ([review record](srs-review.md)). He agreed they can wait. |
+| 13 | 2026-12-29 | TEST-01 | Feasibility: the date line says that the rows are updated after the first check on 2026-12-13. Team skills row: integration tests against the database are done since ORDER-02, as the Technology row already said, so R-03 is no longer listed there as a gap. No scope change. |
