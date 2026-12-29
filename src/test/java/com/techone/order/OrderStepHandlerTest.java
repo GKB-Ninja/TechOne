@@ -110,6 +110,17 @@ class OrderStepHandlerTest {
     }
 
     @Test
+    @DisplayName("NFR-4: only staff record a delivery: customers get 403 and anonymous users 401, and the order stays Shipped")
+    void onlyStaffRecordADelivery() throws Exception {
+        // Shipped, so the step itself is allowed: only the staff check can refuse it.
+        long order = repository.addOrder(CUSTOMER, OrderStatus.SHIPPED);
+
+        assertEquals(403, send("POST", "/orders/" + order + "/deliver", customer).statusCode());
+        assertEquals(401, send("POST", "/orders/" + order + "/deliver", null).statusCode());
+        assertEquals(OrderStatus.SHIPPED, repository.statusOf(order));
+    }
+
+    @Test
     @DisplayName("ORDER-03: another method than POST gets 405, and the status stays the same")
     void getGets405() throws Exception {
         long order = repository.addOrder(CUSTOMER, OrderStatus.PAID);
