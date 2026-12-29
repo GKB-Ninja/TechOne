@@ -50,8 +50,16 @@ public final class ReturnService {
         moveTo(user, returnId, status, Optional.empty());
     }
 
-    /** The same step with the reason the customer sees, for a return that is rejected or closed. */
+    /**
+     * The same step with the reason the customer sees. Only a rejected or closed return has one
+     * (RETURN-03), so the customer never sees a reason on another step.
+     *
+     * @throws IllegalArgumentException if another step has a reason; then nothing changes
+     */
     public void moveTo(User user, long returnId, ReturnStatus status, Optional<String> reason) {
+        if (reason.isPresent() && status != ReturnStatus.REJECTED && status != ReturnStatus.CLOSED) {
+            throw new IllegalArgumentException("A return that moves to " + status + " can't have a reason");
+        }
         returns.inTransaction(transaction -> {
             boolean moved = status.previous()
                     .map(from -> transaction.changeStatus(returnId, from, status))
@@ -66,6 +74,30 @@ public final class ReturnService {
                     status.previous(), status, clock.instant(), user.id(), reason));
             return moved;
         });
+    }
+
+    /**
+     * Staff approve a Requested return (RETURN-03, SR-15).
+     *
+     * @throws ReturnNotFoundException if there is no return with this id
+     * @throws InvalidReturnStepException if the return is not Requested; then nothing changes
+     */
+    public void approve(User staff, long returnId) {
+        moveTo(staff, returnId, ReturnStatus.APPROVED);
+    }
+
+    /**
+     * Staff reject a Requested return with a reason, which the customer sees (RETURN-03, SR-15).
+     *
+     * @throws MissingReasonException if the reason is missing or blank; then nothing changes
+     * @throws ReturnNotFoundException if there is no return with this id
+     * @throws InvalidReturnStepException if the return is not Requested; then nothing changes
+     */
+    public void reject(User staff, long returnId, String reason) {
+        if (reason == null || reason.isBlank()) {
+            throw new MissingReasonException();
+        }
+        moveTo(staff, returnId, ReturnStatus.REJECTED, Optional.of(reason.strip()));
     }
 
     /** The customer's own returns, oldest first (RETURN-05, SR-18). */

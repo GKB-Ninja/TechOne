@@ -24,13 +24,31 @@ REQUIREMENTS-02 depends on all of them, so it isn't repeated in each row.
 | A-10 | Can one order contain several products, and what happens if one of them is short? | Yes, and it is all or nothing: if one product is short, the whole order is rejected and no stock changes (sequence diagram 1). | ORDER-01, ORDER-03, RETURN-01, UI-01 | ORDER-01 and sequence diagram 1 change. ORDER-01's and UI-01's criteria only cover one product so far. | Confirmed, S1-3 |
 | A-11 | What happens to an Approved return if the item never comes back? | Staff can close it by hand as never received, and the stock doesn't change. There is no automatic time limit. (Before S1-10: it stays Approved.) | RETURN-04, RETURN-05, UI-02 | The existing Approved → Closed step covers it, so the state diagram stays the same. RETURN-04 needs a "never received" criterion. An automatic time limit would change the state diagram. | Changed, S1-10 |
 | A-12 | If a return was closed because the item never arrived, can the customer request a return for that item again? | No. An item can only have one return request. | RETURN-01 | RETURN-01's criterion for Closed returns, the one-return-per-order-line constraint (architecture note D5) and the class, sequence and state diagrams change. | Confirmed, S2-9 |
-| A-13 | When do staff reject a Requested return, now that the item's condition isn't judged at the request (S2-10)? | Only in cases the system can't check, such as a request the owner knows is a mistake, and always with a reason the customer sees. | RETURN-03 | If staff never reject, the Rejected status and RETURN-03's rejection criteria can go, and the state diagram changes. | Open, found by REQUIREMENTS-02 (conflict K-5 in [requirements.md](requirements.md#conflicts-ambiguities-and-how-they-were-resolved)); for the next session (R2-5) |
+| A-13 | When do staff reject a Requested return, now that the item's condition isn't judged at the request (S2-10)? | Only when the customer says, before the decision, that the request was a mistake, and always with a reason the customer sees. Everything else is approved. (Before the answer: only in cases the system can't check, such as a request the owner knows is a mistake.) | RETURN-03 | If staff never reject, the Rejected status and RETURN-03's rejection criteria can go, and the state diagram changes. | Changed (narrower), [question during RETURN-03](#question-during-return-03-when-do-staff-reject-a-return). Found by REQUIREMENTS-02 (conflict K-5 in [requirements.md](requirements.md#conflicts-ambiguities-and-how-they-were-resolved)) |
 
 **When the client answers:** set Status to `Confirmed` or `Changed`, with the question that settled it (for example `Confirmed, S1-6`). If the value changed, write the new value in the row, update the cards that depend on it and comment on each with a link to the session (working agreement, "Changing a card's criteria").
 
 ## Sessions
 
 Newest on top.
+
+### Question during RETURN-03: when do staff reject a return?
+
+| | |
+|---|---|
+| Date | 2026-12-29 |
+| Where | Written, on WhatsApp, while building RETURN-03 (#13) |
+| Client | Gökhan Koray Bülbül in role as the store's owner (simulated client) |
+| Team members | Beytullah (asks and writes the record) |
+| Why it was asked | A-13 was still open: after S2-10 it wasn't clear when staff would reject a Requested return at all. The system already refuses a late request, an order that isn't delivered and a second request. |
+
+| Question | Answer |
+|---|---|
+| In which case do staff reject a return that is waiting for a decision? | "Only when the customer tells us the request was a mistake before we've decided on it, for example they picked the wrong item or want to keep it. Staff first tell them that a rejection is final for that item, then reject it with a reason the customer sees. Staff approve everything else. Damage is checked when we open the parcel, not before." |
+
+| Decision | Decided by | Reason | What we change |
+|---|---|---|---|
+| Staff reject a Requested return only when the customer says it was a mistake, and first tell them that this is final for the item. They approve every other one. | Store owner (simulated) | The system already refuses the requests that break a rule, and the item's condition is judged once, when the parcel is opened (S2-10). | A-13 is narrower now; staff rule BR-3 and conflict K-5 in [requirements.md](requirements.md). RETURN-03's criteria and the state diagram stay the same. |
 
 ### Question round during REQUIREMENTS-02
 
@@ -51,7 +69,7 @@ The same message also asked the team about the plan (pages, card order, reviews,
 | R2-2 | For counter sales and deliveries, may staff add or subtract an amount of stock instead of typing a new total? | Yes. How INVENTORY-01 builds it is up to the team member who has it. |
 | R2-3 | Can naming each short product and its stock in a refused order (CR-12) wait for a later version? | Yes. |
 | R2-4 | Do the measurement conditions for the non-functional requirements fit (20 customers and 40 products for response time, 2 new staff members for the first return, 100 repeated runs for concurrent orders, the password rules)? | Yes. For response time the test needs 40 products with plenty of stock: the seed has 6 products and 46 units, which would run out at once. |
-| R2-5 | When would staff reject a Requested return (A-13)? | Not answered yet: in the next client session, which Beytullah plays. |
+| R2-5 | When would staff reject a Requested return (A-13)? | Not answered in this round. Answered on 2026-12-29: [question during RETURN-03](#question-during-return-03-when-do-staff-reject-a-return). Gökhan Koray played the client instead of Beytullah, who was building RETURN-03. |
 
 | Decision | Decided by | Reason | What we change |
 |---|---|---|---|
@@ -158,7 +176,7 @@ Left out on purpose, as in session 1: a different return rule for one product ca
 #### Still open after this session
 
 - **Set or subtract stock** (decided by REQUIREMENTS-02, K-2: staff add or subtract an amount, SR-9): for counter sales the owner subtracts what was sold (S2-4, corrected), but INVENTORY-01 sets an absolute value. A set can overwrite an order's reservation and oversell (staff read 2, an order takes 1, staff type 1). For INVENTORY-01 and REQUIREMENTS-02.
-- **When staff reject a Requested return** (REQUIREMENTS-02 keeps the rejection with a reason and asks the client, A-13): after S2-10 it is unclear when staff would reject one at all, although F-7 and RETURN-03 expect rejections with a reason. Ask in the next session.
+- **When staff reject a Requested return** (REQUIREMENTS-02 keeps the rejection with a reason and asks the client, A-13; answered on 2026-12-29 during RETURN-03): after S2-10 it is unclear when staff would reject one at all, although F-7 and RETURN-03 expect rejections with a reason. Ask in the next session.
 - **Where the staff rule from F-24 is written down** (REQUIREMENTS-02: rule BR-1 for staff, not enforced by the system) (wait at least 14 days after approval before closing as never received): REQUIREMENTS-02 decides.
 - **CR-12 names each short product** (REQUIREMENTS-02, K-3: SR-7, deferred to a later version, R2-3), but `OrderService` stops at the first short line today. A note for REQUIREMENTS-02.
 
