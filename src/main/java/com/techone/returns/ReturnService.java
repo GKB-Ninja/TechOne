@@ -50,8 +50,16 @@ public final class ReturnService {
         moveTo(user, returnId, status, Optional.empty());
     }
 
-    /** The same step with the reason the customer sees, for a return that is rejected or closed. */
+    /**
+     * The same step with the reason the customer sees. Only a rejected or closed return has one
+     * (RETURN-03), so the customer never sees a reason on another step.
+     *
+     * @throws IllegalArgumentException if another step has a reason; then nothing changes
+     */
     public void moveTo(User user, long returnId, ReturnStatus status, Optional<String> reason) {
+        if (reason.isPresent() && status != ReturnStatus.REJECTED && status != ReturnStatus.CLOSED) {
+            throw new IllegalArgumentException("A return that moves to " + status + " can't have a reason");
+        }
         returns.inTransaction(transaction -> {
             boolean moved = status.previous()
                     .map(from -> transaction.changeStatus(returnId, from, status))
@@ -75,7 +83,7 @@ public final class ReturnService {
      * @throws InvalidReturnStepException if the return is not Requested; then nothing changes
      */
     public void approve(User staff, long returnId) {
-        // Skeleton for the failing test: nothing is decided yet.
+        moveTo(staff, returnId, ReturnStatus.APPROVED);
     }
 
     /**
@@ -86,7 +94,10 @@ public final class ReturnService {
      * @throws InvalidReturnStepException if the return is not Requested; then nothing changes
      */
     public void reject(User staff, long returnId, String reason) {
-        // Skeleton for the failing test: nothing is decided yet.
+        if (reason == null || reason.isBlank()) {
+            throw new MissingReasonException();
+        }
+        moveTo(staff, returnId, ReturnStatus.REJECTED, Optional.of(reason.strip()));
     }
 
     /** The customer's own returns, oldest first (RETURN-05, SR-18). */
