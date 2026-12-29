@@ -1,14 +1,14 @@
 # Test report
 
-Card: TEST-01 (#38). Version 1, 2026-12-29.
+Card: TEST-01 (#38). Version 2, 2026-12-30.
 
 The checks of the whole workflow: the acceptance scenarios, the integration tests and the non-functional requirements (NFRs), with their results (assignment sections 3 and 7). The unit tests of each rule are in the [traceability matrix](traceability.md) and the [TDD log](tdd-log.md).
 
 | Check | Result |
 |---|---|
-| [Acceptance scenarios](#acceptance-scenarios) | 6 scenarios, run automatically on every pull request and on `main` |
+| [Acceptance scenarios](#acceptance-scenarios) | **All 6 pass.** They run automatically on every pull request and on `main` ([`main` run](https://github.com/GKB-Ninja/TechOne/actions/runs/52614371316) at aa7c882: 626 tests, none failed or skipped) |
 | [Integration tests](#integration-tests) | 7 test classes against PostgreSQL 17, run in the same CI job |
-| [NFR-1](#nfr-1-response-time-on-the-busiest-day) response time | **Not measured yet.** The check is built; it runs on `main`, in the test environment |
+| [NFR-1](#nfr-1-response-time-on-the-busiest-day) response time | **Met:** every request was answered within 2 seconds, and none got a 5xx error |
 | [NFR-2](#nfr-2-a-new-staff-member-finishes-a-first-return) first return by new staff | **Can't be checked in this version:** the staff pages are deferred |
 | [NFR-3](#nfr-3-no-oversell-under-concurrent-orders) no oversell | **Met:** 0 failed runs out of 100 |
 | [NFR-4](#nfr-4-credentials-and-staff-only-actions) credentials and staff-only actions | **Met:** all three measures |
@@ -52,7 +52,16 @@ The thresholds and conditions are in the [SRS](srs.md#non-functional-requirement
 
 ### NFR-1 Response time on the busiest day
 
-**Not measured yet.** The conditions name the test environment, and only `main` is deployed there, so the measurement comes after TEST-01's first pull request is merged. The result is then recorded here.
+**Met.** With 20 customers at the same time, every request was answered within 2 seconds (the threshold is 95 %), and none got a 5xx error. The slowest answer took 0.39 seconds.
+
+| Endpoint | Requests | Within 2 s | Median | 95th percentile | Slowest | 5xx errors |
+|---|---|---|---|---|---|---|
+| `GET /products` | 26,343 | 100 % | 90 ms | 152 ms | 344 ms | 0 |
+| `POST /orders` | 26,353 | 100 % | 137 ms | 197 ms | 388 ms | 0 |
+
+- Result: [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52614371316) started by hand on `main` at aa7c882, 2026-12-30, 00:12 to 00:17 (Turkey time), in the step **Measure the response time (NFR-1)**.
+- Environment: the test environment, a GitHub-hosted runner (`ubuntu26`, image 20261214.36.1) with 4 CPUs (AMD EPYC 7763) and 16 GB memory. The app, its database and the load ran on it together.
+- **What this means:** a shared CI machine is not the store's server, so the result shows the order of magnitude, not a promise for production. The owner accepted this in the [SRS review](srs-review.md#the-owners-answers-to-the-questions) (Q7).
 
 `ResponseTimeCheck` does what the SRS describes: 20 customers, each viewing the catalogue and then ordering 1 unit of a random product with no pause, for 5 minutes after a 30-second warm-up. `nfr-1-products.sql` makes it 40 products with a stock of 100,000 each. How to run it: [Response time check](ci.md#response-time-check-nfr-1). The check fails if less than 95 % of either endpoint's requests are answered within 2 seconds, or if any answer is a 5xx error. It also fails on any other wrong answer, such as a refused order, because then it didn't measure what NFR-1 describes. `ResponseTimeCheckTest` checks that it counts right.
 
@@ -109,6 +118,7 @@ The first three find nothing: no stored hash and no `.env` was ever committed. T
 
 ## Known limits
 
+- **NFR-1 was measured once, with 20 customers**, as the SRS asks. We haven't tested how the app behaves with more.
 - **NFR-3 and AT-6 use one app instance.** The rule is in the database (architecture note [D1](design/architecture-note.md#decisions)), so more instances shouldn't change it, but we haven't tested that.
 - **The acceptance tests move the clock**, they don't wait 14 days. The rest of the app is the one that runs in production.
 - **Coverage** of the unit and integration tests, and what is excluded: [docs/ci.md](ci.md#coverage).
@@ -122,3 +132,4 @@ With a test database, `mvn verify` runs the acceptance and integration tests wit
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-29 | First version: the acceptance scenarios, the integration tests, and the results of NFR-2 to NFR-4. NFR-1 is measured after the merge (TEST-01) |
+| 2 | 2026-12-30 | NFR-1 is measured and met. The acceptance scenarios name their run on `main` |

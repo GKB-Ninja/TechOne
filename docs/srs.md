@@ -1,6 +1,6 @@
 # Software requirements specification (SRS)
 
-Cards: REQUIREMENTS-02 (#5), REQUIREMENTS-04 (#34). Version 4, 2026-12-29. Status: baseline 1 (`requirements-baseline-1`): reviewed in role by the client role-player on 2026-12-29, with the review's fixes ([review record](srs-review.md)). Since version 2, only statuses and tests changed ([version history](#version-history)).
+Cards: REQUIREMENTS-02 (#5), REQUIREMENTS-04 (#34). Version 5, 2026-12-30. Status: baseline 1 (`requirements-baseline-1`): reviewed in role by the client role-player on 2026-12-29, with the review's fixes ([review record](srs-review.md)). Since version 2, only statuses and tests changed ([version history](#version-history)).
 
 ## Introduction
 
@@ -263,7 +263,7 @@ Each NFR names what is measured, the threshold and the conditions. TEST-01 (#38)
 - Rationale: "If a page takes more than two seconds, they leave" (S1-11), on a campaign day with about 20 people at once (F-12).
 - Measure: the response time of each request, from sending it to the last byte, and the 95th percentile per endpoint.
 - Conditions (team proposal): workload 20 virtual customers, each repeating "view the catalogue, then order 1 unit of a random product" with no pause, for 5 minutes after a 30-second warm-up. Data: 40 products (the store's size, F-1), each with a stock of 100,000, so no order fails for lack of stock. TEST-01 loads them into the test environment's fresh database before the run; the seed data isn't enough (6 products, 46 units in all, so almost every order would get 409 within seconds). Environment: the test environment, the **Deploy to test** runner with the app and PostgreSQL 17 in Docker Compose (`docs/ci.md`, "Test environment"); the load tool runs on the same machine, and the runner's type is recorded with the result.
-- Priority: Should. Depends on: SR-1, SR-5. Status: Agreed. Version: 1.
+- Priority: Should. Depends on: SR-1, SR-5. Status: Implemented: measured and met in TEST-01 on 2026-12-30. Version: 1.
 - Verification: measurement in TEST-01, with `ResponseTimeCheck` ([how](ci.md#response-time-check-nfr-1), [result](test-report.md#nfr-1-response-time-on-the-busiest-day)). Known limitation: a shared CI runner is not the store's server, so the result shows the order of magnitude, not a promise for production.
 
 **NFR-2 A new staff member finishes a first return.** A member of staff who has never used TechOne shall be able to approve a waiting return and record the item as received in good condition within 5 minutes, without help.
@@ -436,3 +436,4 @@ The working agreement asks that a card's criteria change with a comment saying w
 | 2 | 2026-12-29 | REQUIREMENTS-04: `requirements.md` becomes this SRS. New sections: introduction, scope, stakeholders, glossary, interfaces, models, assumptions and change history; no requirement's rule changed, so each is still version 1. The baseline is reviewed by the client role-player, not from outside the team. After the client role-player's review ([review record](srs-review.md)): the user requirements' lists of system requirements agree with the Refines lines, errors for SR-11, SR-12, SR-17 and SR-18, one term "out of stock", BR-4, BR-1 and K-6 corrected, CR-18 to CR-20 deferred, RETURN-06's impact on UR-5 and SR-14 |
 | 3 | 2026-12-29 | RETURN-04: UR-6 and SR-16 marked Implemented; the new tests added to SR-10, SR-15, SR-16 and NFR-4. No requirement changed, so each is still version 1 and the change log has no row for it |
 | 4 | 2026-12-29 | TEST-01: links to the [test report](test-report.md) with the results of the NFR checks; `AccessProtectionTest` added to NFR-4. No requirement changed, so each is still version 1 and the change log has no row for it |
+| 5 | 2026-12-30 | TEST-01: NFR-1 is measured and met, so its status is Implemented. No requirement changed, so each is still version 1 |
