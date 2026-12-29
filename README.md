@@ -113,7 +113,7 @@ A signed-in customer asks to return one whole line of a delivered order with a P
 
 The answer is 201 with the request: its `id`, `orderLineId`, `status` (`REQUESTED`) and `requestedAt`. A return can be requested from the delivery until midnight at the end of day 14, store time (Turkey): for an order delivered on 1 March, until the end of 15 March. Each line can have only one request, whatever happened to it.
 
-A line that doesn't exist, or isn't on one of the customer's own orders, gets 404. An order that isn't delivered yet, a request after the last return day and a second request for the same line get 409 with the reason. Staff accounts get 403, no valid token 401, and a body that isn't this JSON 400. The rules are decision table DT-1 in [docs/requirements.md](docs/requirements.md).
+A line that doesn't exist, or isn't on one of the customer's own orders, gets 404. An order that isn't delivered yet, a request after the last return day and a second request for the same line get 409 with the reason. Staff accounts get 403, no valid token 401, and a body that isn't this JSON 400. The rules are decision table DT-1 in [docs/srs.md](docs/srs.md).
 
 ### Follow a return
 
@@ -229,7 +229,9 @@ Every pull request is built and tested automatically. A pull request can only be
 - [Proposal](docs/proposal.md): team, method, client, MVP, stack, candidate requirements, how we get feedback, for scope approval
 - [Scope](docs/scope.md): problem, system boundary, interfaces, MVP, deferred and out-of-scope features, feasibility, instructor decisions
 - [Client and stakeholders](docs/client.md): the simulated client, its goals, operating context, and who decides what
-- [Requirements](docs/requirements.md): the requirements baseline: user, system, non-functional and organisational requirements, form-based specifications, the return decision table and the resolved conflicts
+- [Software requirements specification (SRS)](docs/srs.md): the requirements baseline: user, system, non-functional and organisational requirements, form-based specifications, the return decision table and the resolved conflicts, with the glossary, interfaces, models and assumptions
+- [Traceability matrix](docs/traceability.md): each requirement with its card, its tests and its status
+- [Change log](docs/change-log.md): every requirement change after the first baseline, with its impact and decision
 - [Client log](docs/client-log.md): client sessions with questions, findings and decisions, and the numbered assumptions we use until the client answers
 - [Risk register](docs/risks.md): risks with owner, likelihood, impact and mitigation, reviewed at every weekly check
 - [Working agreement](docs/working-agreement.md): board rules, card format, WIP limits, Definition of Done, release readiness

@@ -272,7 +272,7 @@ The Red failure has to come from the missing behaviour, not from the environment
 ## RETURN-01 POST /returns requests a return and answers as form FS-1 says
 
 - Who: Kerem Özakça. Test and code drafted by AI (Claude), checked by Kerem; Kerem made each commit and push.
-- Requirement / card: RETURN-01 (#11), SR-13 and form FS-1 in `docs/requirements.md`: 201 with the request, 401 without signing in, 403 for staff, 404 for a line that doesn't exist or isn't the customer's, 409 with the reason for the other refusals, 400 for a body that isn't the expected JSON, 405 for another method, and 503 when the database can't be reached.
+- Requirement / card: RETURN-01 (#11), SR-13 and form FS-1 in `docs/srs.md`: 201 with the request, 401 without signing in, 403 for staff, 404 for a line that doesn't exist or isn't the customer's, 409 with the reason for the other refusals, 400 for a body that isn't the expected JSON, 405 for another method, and 503 when the database can't be reached.
 - Test: `ReturnHandlerTest` (8 tests). The database-down test follows the working agreement line that every handler checks the same failure.
 - Red: [450e2ee](https://github.com/GKB-Ninja/TechOne/commit/450e2eebf89301c1d5c67a9a0b1450f9f8a8193a), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52400167921)
   ```

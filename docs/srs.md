@@ -1,8 +1,31 @@
-# Requirements baseline
+# Software requirements specification (SRS)
 
-Card: REQUIREMENTS-02 (#5). Version 1, 2026-12-27. Status: proposed, for team review.
+Cards: REQUIREMENTS-02 (#5), REQUIREMENTS-04 (#34). Version 2, 2026-12-29. Status: draft of the first baseline, for the client role-player's review.
 
-The first version of TechOne's requirements. Every Feature card and test traces back to an ID here. It is built from the two client sessions and the questions during ORDER-01 and RETURN-03 in the [client log](client-log.md), the [scenarios](scenarios.md), the [scope](scope.md) and the candidates CR-1 to CR-17. REQUIREMENTS-04 puts it into the SRS, has it reviewed from outside the team and tags it as the baseline; until then a change is made here and on the card (working agreement, "Changing a card's criteria").
+## Introduction
+
+This is the software requirements specification of TechOne, an online store for a small technology retailer. Customers order laptops, displays and accessories and can return an item within 14 days; staff keep the stock right and decide the returns. Every Feature card and test traces back to an ID here.
+
+The requirements are built from the two client sessions and the questions during ORDER-01 and RETURN-03 in the [client log](client-log.md), the [scenarios](scenarios.md), the [scope](scope.md) and the candidates CR-1 to CR-17 (REQUIREMENTS-02). The structure follows Chapter 4 (Sommerville), adapted to the project, as the assignment asks in section 4; ISO/IEC/IEEE 29148 was a reference for the principles, not a checklist.
+
+**Who it is for:** the store owner (the client), who checks that it says what the store needs; the team, who build and test against it; and the client role-player, who reviews it in role before the baseline. For this baseline that is Gökhan Koray Bülbül, as the [proposal](proposal.md#feedback-and-independent-review) plans.
+
+**What is where.** The SRS holds the requirements. Where another document already holds the rest, the SRS gives a short summary and links it, so nothing is written twice:
+
+| Chapter 4 part | Where |
+|---|---|
+| Introduction, how to read it | here |
+| Scope | [Scope](#scope), with [scope.md](scope.md) |
+| Stakeholders | [Stakeholders](#stakeholders), with [client.md](client.md) |
+| Glossary | [Glossary](#glossary) |
+| User and system requirements | [User requirements](#user-requirements), [System requirements](#system-requirements) |
+| Interfaces | [Interfaces](#interfaces), with [scope.md](scope.md#interfaces) |
+| Models | [Models](#models), with the [architecture note](design/architecture-note.md) |
+| Non-functional requirements | [Non-functional requirements](#non-functional-requirements), and the [organisational requirements](#organisational-requirements) |
+| Assumptions | [Assumptions](#assumptions), with the [client log](client-log.md#assumptions) |
+| Change history | [Change history](#change-history), with the [change log](change-log.md) |
+
+**Baseline.** The version the client role-player reviewed is tagged `requirements-baseline-1` in Git. From then on, a change goes through the [change log](change-log.md). Until then, a change is made here and on the card (working agreement, "Changing a card's criteria"). Which card and which tests cover each requirement is in the [traceability matrix](traceability.md).
 
 ## How to read it
 
@@ -30,6 +53,39 @@ The client agreed these priorities on 2026-12-27 ([client log](client-log.md#que
 **Status.** `Implemented` (merged, with tests), `Agreed` (accepted, not built yet), `Deferred` (accepted, but not in this version: see [Deferred features](scope.md#deferred-features)), `Open` (waiting for an answer). **Version** is the requirement's own version, 1 for all in this first baseline.
 
 **Mandatory language.** "shall" is a requirement, "should" in a statement is a wish, "may" is allowed but not required. Times are store time, Turkey (UTC+3, A-09).
+
+## Scope
+
+TechOne covers products and stock, customer and staff accounts, orders from placing to delivery, and returns from the request to the staff decision and restocking. Payment and delivery are simulated inside the app, and the browser pages are deferred. The problem, the intended outcome, the system boundary, the MVP's core capabilities, the deferred features and the feasibility are in [scope.md](scope.md).
+
+## Stakeholders
+
+The store owner is the client: they don't use TechOne, but wrong stock or a wrong return costs the store money. Store staff operate it: they change stock, move orders on and decide returns. Customers use it to order, return and follow their orders and returns. The client is simulated: a team member plays the owner, in turns. Each role's goals, conflicts, decision authority and contact arrangements are in [client.md](client.md#stakeholders).
+
+## Glossary
+
+| Term | Meaning in TechOne |
+|---|---|
+| **Available stock** | How many units of a product can still be ordered. A placed order takes its units at once (SR-5); a restocked return gives them back (SR-16). It never goes below 0 (SR-8, SR-10). |
+| **Sold out** | A product whose available stock is 0. It is still shown in the catalogue (SR-1). |
+| **Customer** | A person with a customer account. Customers order and return; they can't change stock or decide returns. |
+| **Staff** | A person with a staff account who works in the store: changes stock, marks orders Shipped and Delivered, and decides and restocks returns. Staff accounts can't order (the question during ORDER-01, architecture note D9). |
+| **Store owner** | The client. Decides the rules, but doesn't use the system day to day. |
+| **Order** | One purchase by one customer, with one or more order lines. Its status goes Created → Paid → Shipped → Delivered, never back and never skipping a step (SR-11). |
+| **Order line** | One product and its quantity within an order, with the price it had when ordered. A return always covers one whole order line (A-05). |
+| **Delivered** | The last order status. The time it is saved starts the return window (A-06). |
+| **Store time** | The time in Turkey, UTC+3 (A-09). Days are counted in store time, although times are stored in UTC. |
+| **Return window** | The time in which a return can be requested: from the delivery until midnight store time at the end of day 14, where the delivery day is day 0 (A-01, SR-13). |
+| **Last return day** | Day 14 of the return window, the last calendar day a request is accepted (SR-14). |
+| **Return request** | A customer's request to return one order line. Each order line can have only one, whatever happened to it (A-02, A-12). |
+| **Return status** | Requested → Approved or Rejected; Approved → Restocked or Closed (SR-17). Each change is saved with its time and the user who made it. |
+| **Decision** | A member of staff approving or rejecting a Requested return. A rejection needs a reason, which the customer sees (SR-15, BR-3). |
+| **Restock** | Putting a returned item back into available stock, once, when it arrives in good condition (SR-16, FS-2). |
+| **Closed** | An approved return that ends without restocking: the item arrived damaged or incomplete, or never arrived (SR-16, BR-1). |
+| **Seed data** | The synthetic products, categories and accounts loaded into an empty database. No real customer data is used. |
+| **Simulated payment** | The payment service inside the app; in this version every payment succeeds (A-04). |
+| **Assumption (A-n)** | A value the requirements use until the client answers the question, listed in the client log. |
+| **Baseline** | The reviewed version of this SRS, tagged in Git. Changes after it go through the change log. |
 
 ## User requirements
 
@@ -185,6 +241,14 @@ These are the owner's rules for people. They are written here so they aren't los
 - **BR-2.** For a counter sale, staff subtract what was sold right after the sale (S2-4), so the online stock stays right.
 - **BR-3.** Staff reject a Requested return only when the customer says, before the decision, that the request was a mistake. They first tell the customer that a rejection is final for that item. They approve every other request; damage is checked when the parcel is opened ([client log](client-log.md#question-during-return-03-when-do-staff-reject-a-return), A-13).
 
+## Interfaces
+
+TechOne is used through its HTTP/JSON API; the answers and error codes of each request are in the system requirements, FS-1 and FS-2, and the [README](../README.md) shows how to call each one. Behind it are PostgreSQL 17 (all data, schema changes through Flyway), the simulated payment service, the delivery message that staff send for the simulated delivery service, the clock, and `/health` for Docker and the CI smoke test. The browser pages are deferred (UR-8). The full table, with what is exchanged and in which form: [scope.md](scope.md#interfaces).
+
+## Models
+
+Six diagrams model the requirements: a use case diagram with the system boundary and actors, a class diagram of the core domain, two sequence diagrams (placing an order, with the insufficient-stock path, and requesting a return, with the refused and repeated request paths), a state diagram of a return request, and an architecture overview. Each diagram names the requirement IDs it relates to. The diagrams, which requirements each covers, how they differ from the code and how they changed are in the [architecture note](design/architecture-note.md#diagrams-and-requirements).
+
 ## Non-functional requirements
 
 Each NFR names what is measured, the threshold and the conditions. TEST-01 (#38) runs the checks and records the results; for one it can't run, it writes down why.
@@ -290,6 +354,10 @@ Conditions are checked from top to bottom; "–" means the condition doesn't mat
 
 Examples for R3 and R6 with a delivery on 1 March: 15 March at 23:59 is R6, 16 March at 00:00 is R3. A request on day 15 is refused even for staff: there is no override (S2-7).
 
+## Assumptions
+
+Where the client hasn't answered yet, or a value comes from the team, a requirement uses a numbered assumption (A-n) and names it in its Source. Each assumption's question, the value we use, the cards that depend on it and its status are in the [client log](client-log.md#assumptions). The rules depend most on A-01 (the 14-day window), A-02 and A-12 (one request per order line), A-05 (a return covers a whole line), A-06 (the window starts at delivery) and A-09 (store time).
+
 ## Candidates and what became of them
 
 A candidate isn't a requirement until it is decided here (assignment section 3).
@@ -346,8 +414,15 @@ The working agreement asks that a card's criteria change with a comment saying w
 | ORDER-02 (#9) | "The test passes reliably over repeated runs" gets its value: 100 runs in one test run, 0 failures | SR-8, NFR-3 | CR-13, R2-4 |
 | RETURN-05 (#15) | What the customer sees on a return: dates of every change, the rejection reason, what to do after approval, the reason it was closed; not who decided | SR-17, SR-18 | CR-16, CR-17 |
 
-## Version history
+## Change history
+
+**Before the baseline**, the requirements changed with the cards, as the working agreement says. Those changes are in the version history below and in the card comments.
+
+**From the baseline on** (`requirements-baseline-1`), every change is a row in the [change log](change-log.md), with its request ID, requester, reason, affected requirements, impact, decision and status, and the requirement's own version goes up by one. The [traceability matrix](traceability.md) and this file change in the same pull request. The first planned change is the change challenge, a different return rule for one category (RETURN-06); if it doesn't fit before the delivery, CR-12 is the backup ([Dependencies](#dependencies)).
+
+### Version history
 
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-27 | First version: UR-1 to UR-8, SR-1 to SR-18, NFR-1 to NFR-4, OR-1 to OR-6, FS-1, FS-2, DT-1, the candidates, conflicts K-1 to K-6 and the card changes (REQUIREMENTS-02). Priorities and team proposals agreed with the client on 2026-12-27; the pages and CR-12 deferred. UR-4, SR-11 and SR-12 marked Implemented after ORDER-03 merged (review of PR #56); UR-5, SR-13 and SR-14 after RETURN-01, UR-7, SR-17 and SR-18 after RETURN-05, UR-2, SR-8 and NFR-3 after ORDER-02, UR-3, SR-9 and SR-10 after INVENTORY-01, and SR-15 after RETURN-03 (2026-12-29). INVENTORY-01 also added to SR-9 what happens to an addition that is too large to store, and RETURN-03 added SR-15's status codes and BR-3 (A-13) |
+| 2 | 2026-12-29 | REQUIREMENTS-04: `requirements.md` becomes this SRS. New sections: introduction, scope, stakeholders, glossary, interfaces, models, assumptions and change history; the requirements themselves didn't change, so each is still version 1. The baseline is reviewed by the client role-player, not from outside the team |

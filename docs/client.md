@@ -1,6 +1,6 @@
 # Client and stakeholders
 
-Card: REQUIREMENTS-01 (#4). Version 3, 2026-12-28.
+Card: REQUIREMENTS-01 (#4). Version 5, 2026-12-29.
 
 **The client is simulated.** No real company or real customer is behind this project. The team wrote this profile for the role-play, and team members take turns playing the store's owner. What the client says in the sessions is in the [client log](client-log.md).
 
@@ -10,7 +10,7 @@ Card: REQUIREMENTS-01 (#4). Version 3, 2026-12-28.
 |---|---|
 | Business | A small technology retailer with a small range of laptops, displays and accessories |
 | Represented by | The store's owner |
-| Played by | A member of our team, in turns: Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2 and the question during RETURN-03, Beytullah Arslan in the question round during REQUIREMENTS-02. Each session record in the [client log](client-log.md) names who played the owner. The instructor allowed a team member in this role on 2026-12-09 ([scope.md](scope.md#instructor-decisions-that-affect-the-scope)); the team decided on 2026-12-19 that members take turns. |
+| Played by | A member of our team, in turns: Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2, the question during RETURN-03 and the review of the SRS in REQUIREMENTS-04, Beytullah Arslan in the question round during REQUIREMENTS-02. Each session record in the [client log](client-log.md) names who played the owner. The instructor allowed a team member in this role on 2026-12-09 ([scope.md](scope.md#instructor-decisions-that-affect-the-scope)); the team decided on 2026-12-19 that members take turns. |
 
 TechOne is the name of our product, not of the store.
 
@@ -64,3 +64,4 @@ We ask them in the team's group chat, marked as a question to the client, and co
 | 2 | 2026-12-19 | REQUIREMENTS-03: team members take turns playing the owner (Kerem in session 1, Gökhan Koray in session 2) |
 | 3 | 2026-12-28 | REQUIREMENTS-02: staff add or subtract stock instead of setting it (K-2); who played the owner now includes the question during ORDER-01 and Beytullah's question round (review of PR #56) |
 | 4 | 2026-12-29 | RETURN-03: who played the owner now includes the question during RETURN-03 (review of PR #61) |
+| 5 | 2026-12-29 | REQUIREMENTS-04: Gökhan Koray plays the owner in the review of the SRS. The header said version 3 since version 4 (review of PR #61) |

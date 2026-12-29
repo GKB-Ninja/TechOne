@@ -13,7 +13,7 @@ Card: DESIGN-01. Status: v13, for team review.
 | 5 | State: ReturnRequest | SR-13, SR-15 to SR-17 |
 | 6 | Architecture overview | the rules of SR-1 to SR-18 in the service layer, NFR-4 at the HTTP layer |
 
-Until REQUIREMENTS-04 the diagrams named the cards; since then they name the requirement IDs from the [requirements](../requirements.md). Which card and which tests cover each requirement is in the [traceability matrix](../traceability.md). RETURN-02 was merged into RETURN-01, so it no longer appears.
+Until REQUIREMENTS-04 the diagrams named the cards; since then they name the requirement IDs from the [SRS](../srs.md). Which card and which tests cover each requirement is in the [traceability matrix](../traceability.md). RETURN-02 was merged into RETURN-01, so it no longer appears.
 
 State names follow the requirements:
 
@@ -46,7 +46,7 @@ USER-01's names are in the overview diagram since REQUIREMENTS-04: `SignInHandle
 
 ORDER-01's names aren't in the diagrams yet. `Order` is `PlacedOrder`, and it has no `placedAt`: ORDER-03's order list doesn't need it. The sequence diagram's `reserveStock` and `save(order)` are `OrderTransaction.reserve` and `OrderTransaction.save`, which `OrderRepository.inTransaction` runs in one database transaction (D1). The diagram shows `commit` before `charge` and `markPaid`; since ORDER-03 all of them happen before the commit (D10), and `markPaid` is `OrderTransaction.changeStatus`. The customer-only check is `Access.requireCustomer` (D9).
 
-RETURN-01's names match the diagrams: `ReturnHandler`, `ReturnService` and `ReturnRequest`. The eligibility rule is one class, `ReturnEligibility`, which is decision table DT-1 in the [requirements](../requirements.md); RETURN-06's `ReturnPolicy` (D4) changes it for one category. `ReturnableLine` is what the rule needs to know about an order line. Since REQUIREMENTS-04 the request-return sequence diagram follows the code: the time first, then `ReturnRepository.findLine`, DT-1's rules R1 to R3, and the earlier request (R4, R5) last, with 404 or 409 as in FS-1 instead of 422. The diagram had the earlier request first and `OrderRepository` reading the line.
+RETURN-01's names match the diagrams: `ReturnHandler`, `ReturnService` and `ReturnRequest`. The eligibility rule is one class, `ReturnEligibility`, which is decision table DT-1 in the [SRS](../srs.md); RETURN-06's `ReturnPolicy` (D4) changes it for one category. `ReturnableLine` is what the rule needs to know about an order line. Since REQUIREMENTS-04 the request-return sequence diagram follows the code: the time first, then `ReturnRepository.findLine`, DT-1's rules R1 to R3, and the earlier request (R4, R5) last, with 404 or 409 as in FS-1 instead of 422. The diagram had the earlier request first and `OrderRepository` reading the line.
 
 RETURN-05 follows the state diagram, and `ReturnStatusChange` is the class in the class diagram. The diagram's `approve`, `reject`, `restock` and `closeWithoutRestock` are steps of one method, `ReturnService.moveTo` (D11). RETURN-03 adds `approve` and `reject` on top of it, for `ReturnDecisionHandler`. `ReturnRequest` has no `reason`, `decidedAt`, `decisionNote` or "decided by": they are in the history, where each change has its time, its user and the reason the customer sees. `TrackedReturn` is a return with its item (`ReturnedItem`) and its history, for the two lists.
 

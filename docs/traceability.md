@@ -1,0 +1,80 @@
+# Traceability matrix
+
+Card: REQUIREMENTS-04 (#34). Version 1, 2026-12-29.
+
+Each requirement in the [SRS](srs.md), with the card that implements it, the tests that check it and its status. It is updated in the same pull request as the SRS and the code (OR-5): a card adds its tests here when it is merged, and after the baseline a change in the [change log](change-log.md) updates its rows.
+
+**Tests.** Unit tests replace the database with a fake. Integration tests (`LastUnitTest`, `StockChangeDatabaseTest` and the `Jdbc*Test` classes) run against the CI job's own PostgreSQL 17 ([docs/ci.md](ci.md#test-database)). Every test runs on every pull request and on `main`; the Red and Green runs of each Feature card are in the [TDD log](tdd-log.md). A test class named without a method means all its tests.
+
+## User requirements
+
+| ID | Refined by | Cards | Status |
+|---|---|---|---|
+| UR-1 | SR-1 | CATALOG-01 (#6) | Implemented |
+| UR-2 | SR-3 to SR-8, NFR-3; scenarios SC-1, SC-2 | ORDER-01 (#8), ORDER-02 (#9) | Implemented; SR-7 deferred |
+| UR-3 | SR-9, SR-10 | INVENTORY-01 (#7) | Implemented |
+| UR-4 | SR-11, SR-12 | ORDER-03 (#10) | Implemented |
+| UR-5 | SR-13, SR-14, DT-1; scenario SC-3 | RETURN-01 (#11) | Implemented |
+| UR-6 | SR-15, SR-16, FS-2 | RETURN-03 (#13), RETURN-04 (#14) | Decisions implemented; restocking agreed |
+| UR-7 | SR-14, SR-17, SR-18 | RETURN-01 (#11), RETURN-05 (#15) | Implemented in the API; the pages deferred |
+| UR-8 | NFR-2 | UI-01 (#42), UI-02 (#43) | Deferred |
+
+## System requirements
+
+| ID | Card | Tests | Status |
+|---|---|---|---|
+| SR-1 | CATALOG-01 (#6) | `CatalogServiceTest`, `CatalogHandlerTest`; integration `JdbcProductRepositoryTest` | Implemented |
+| SR-2 | USER-01 (#17) | `SignInServiceTest`, `SignInHandlerTest`, `AccessTest`, `StaffOnlyTest`; integration `JdbcUserRepositoryTest` | Implemented |
+| SR-3 | ORDER-01 (#8) | `OrderHandlerTest.anonymousUserGets401`, `OrderHandlerTest.staffGets403` | Implemented |
+| SR-4 | ORDER-01 (#8) | `OrderServiceTest.quantity0IsRejected`, `negativeQuantityIsRejected`, `emptyOrderIsRejected`; `OrderHandlerTest.quantity0Gets400`, `badJsonGets400` | Implemented |
+| SR-5 | ORDER-01 (#8) | `OrderServiceTest.ordering3Of5LeavesStock2`, `ordering5Of5LeavesStock0`, `severalProductsMakeOneOrder`; `OrderHandlerTest.customerGets201WithTheOrder`; integration `JdbcOrderRepositoryTest.placedOrderIsSaved` | Implemented |
+| SR-6 | ORDER-01 (#8) | `OrderServiceTest.ordering6Of5IsRejected`, `productWithNoStockIsRejected`, `shortProductRejectsTheWholeOrder`; `OrderHandlerTest.notEnoughStockGets409`; integration `JdbcOrderRepositoryTest.shortOrderIsRolledBack` | Implemented |
+| SR-7 | (CR-12, after the baseline) | none yet | Deferred (K-3) |
+| SR-8 | ORDER-01 (#8), ORDER-02 (#9) | `OrderServiceTest.linesAreReservedInProductIdOrder`; integration `LastUnitTest` (100 runs) | Implemented |
+| SR-9 | INVENTORY-01 (#7) | `InventoryServiceTest`, `StockHandlerTest`; integration `StockChangeDatabaseTest` | Implemented |
+| SR-10 | INVENTORY-01 (#7) | integration `StockChangeDatabaseTest` | Implemented |
+| SR-11 | ORDER-03 (#10) | `OrderStepsTest`, `OrderStepHandlerTest`, `OrderServiceTest.placedOrderIsPaid`, `rejectedOrderIsNotCharged`, `failedPaidStepLeavesNothingBehind`; integration `JdbcOrderRepositoryTest.stepsAreSaved` | Implemented |
+| SR-12 | ORDER-03 (#10) | `OrderHandlerTest.customerSeesOnlyTheirOwnOrders`, `onlyCustomersHaveAnOrderList`; integration `JdbcOrderRepositoryTest.placedOrderIsSaved` | Implemented |
+| SR-13 | RETURN-01 (#11) | `ReturnWindowTest`, `ReturnEligibilityTest`, `OneRequestPerLineTest`, `ReturnHandlerTest`; integration `JdbcReturnRepositoryTest` | Implemented |
+| SR-14 | RETURN-01 (#11) | `OrderHandlerTest.deliveredOrderGivesItsLastReturnDay` | Implemented in the API |
+| SR-15 | RETURN-03 (#13) | `ReturnDecisionTest`, `ReturnDecisionHandlerTest` | Implemented |
+| SR-16 | RETURN-04 (#14) | to come with RETURN-04 | Agreed |
+| SR-17 | RETURN-05 (#15) | `ReturnStepsTest`, `ReturnHistoryTest`, `ReturnListsTest`; integration `JdbcReturnRepositoryTest.stepsAreSavedInTheHistory`, `wrongStepChangesNothing` | Implemented |
+| SR-18 | RETURN-05 (#15) | `ReturnListsTest`; integration `JdbcReturnRepositoryTest.requestIsSavedWithItsFirstChange` | Implemented in the API |
+
+## Non-functional requirements
+
+| ID | Card | How it is checked | Status |
+|---|---|---|---|
+| NFR-1 | TEST-01 (#38) | a measurement under the conditions in the SRS | Agreed |
+| NFR-2 | TEST-01 (#38), UI-02 (#43) | a usability check once the staff pages exist | Deferred |
+| NFR-3 | ORDER-02 (#9) | integration `LastUnitTest`: 100 runs on every pull request and on `main`, 0 failed | Implemented |
+| NFR-4 | USER-01 (#17) and every staff-only card | `PasswordHasherTest`, `StaffOnlyTest`, `OrderStepHandlerTest.onlyStaffMoveAnOrder`, `onlyStaffRecordADelivery`, `ReturnListsTest.onlyStaffSeeTheWaitingList`, `StockHandlerTest.onlyStaffChangeStock`, `ReturnDecisionHandlerTest.onlyStaffDecide`; review of seed data and configuration (R-08) | Implemented for the cards so far |
+
+## Organisational requirements
+
+| ID | Evidence |
+|---|---|
+| OR-1 | the `main` ruleset and the pull request history |
+| OR-2 | `.github/workflows/ci.yml`, the ruleset, [docs/ci.md](ci.md) |
+| OR-3 | [docs/tdd-log.md](tdd-log.md) |
+| OR-4 | the **Build image** and **Deploy to test** jobs ([docs/ci.md](ci.md)) |
+| OR-5 | this file, and the requirement IDs in each pull request |
+| OR-6 | [docs/ai-usage.md](ai-usage.md) |
+
+## Forms, decision table and staff rules
+
+| ID | For | Card | How it is checked |
+|---|---|---|---|
+| FS-1 | SR-13 | RETURN-01 (#11) | `ReturnHandlerTest` (every answer in the form) |
+| FS-2 | SR-16 | RETURN-04 (#14) | to come with RETURN-04 |
+| DT-1 | SR-13 | RETURN-01 (#11) | `ReturnEligibility` is the table in code; `ReturnWindowTest` (R3, R6), `ReturnEligibilityTest` (R1, R2), `OneRequestPerLineTest` (R4, R5) |
+| BR-1 | SR-16, SR-17 | none: a rule for staff | not tested; the approval date is saved (SR-17), so staff can apply it |
+| BR-2 | SR-9 | none: a rule for staff | not tested |
+| BR-3 | SR-15 | none: a rule for staff | not tested; the client's answer is in the [client log](client-log.md#question-during-return-03-when-do-staff-reject-a-return) |
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-29 | First version, for the first baseline (REQUIREMENTS-04) |

@@ -1,6 +1,6 @@
 # Scope
 
-Card: SCOPE-01 (#26). Version 9, 2026-12-28.
+Card: SCOPE-01 (#26). Version 11, 2026-12-29.
 
 This file says what TechOne does, what it leaves out, and whether it fits in the project's six weeks. Related documents: the [proposal](proposal.md), the [risk register](risks.md) and the [architecture note](design/architecture-note.md). The scope only changes through the board (see [Changing the scope](#changing-the-scope)).
 
@@ -8,7 +8,7 @@ Source: assignment section 13, topic "Online Technology Store" (the guide number
 
 ## Problem
 
-The client is a small technology retailer. It is simulated: no real company is behind it (assignment section 2). Team members take turns playing its owner (Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2 and the question during RETURN-03, Beytullah Arslan in the question round during REQUIREMENTS-02). The client, its goals and the stakeholders are described in [client.md](client.md) (REQUIREMENTS-01 #4).
+The client is a small technology retailer. It is simulated: no real company is behind it (assignment section 2). Team members take turns playing its owner (Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2, the question during RETURN-03 and the review of the SRS in REQUIREMENTS-04, Beytullah Arslan in the question round during REQUIREMENTS-02). The client, its goals and the stakeholders are described in [client.md](client.md) (REQUIREMENTS-01 #4).
 
 The retailer wants to sell a small range of technology products online. Three things go wrong if this is done carelessly:
 
@@ -170,6 +170,7 @@ When the instructor replies, or makes another decision that affects the scope:
 | 5 | 2026-12-17 | SETUP-05 | Feasibility: the test environment is chosen (a GitHub Actions runner), described plainly without quoting the assignment. No scope change. |
 | 6 | 2026-12-19 | REQUIREMENTS-03 | Client: team members take turns playing the owner instead of Kerem alone. Deferred features: a return reason written by the customer and staff ordering for a phone customer, both from session 2 (S2-10, S2-4). A-12 is marked as confirmed in S2-9. The MVP doesn't change. |
 | 7 | 2026-12-28 | ORDER-03 | Interfaces: the delivery service is simulated by a message that staff send, not by a `DeliveryGateway` class. No scope change. |
-| 8 | 2026-12-28 | REQUIREMENTS-02 | Inventory capability and intended outcome: staff add or subtract an amount instead of setting a total, so a stock change can't overwrite an order ([requirements.md](requirements.md), K-2, from S2-4). The capability stays the same. |
+| 8 | 2026-12-28 | REQUIREMENTS-02 | Inventory capability and intended outcome: staff add or subtract an amount instead of setting a total, so a stock change can't overwrite an order ([srs.md](srs.md), K-2, from S2-4). The capability stays the same. |
 | 9 | 2026-12-28 | REQUIREMENTS-02 | The fallback in "If we run out of time" is applied: the browser pages (UI-01, UI-02) and CR-12 move to the deferred features; RELEASE-01 no longer waits for UI-02 (team and client, 2026-12-27). The fallback is marked as agreed at the 2026-12-15 check, and Beytullah is named among the team members who played the client. |
 | 10 | 2026-12-29 | RETURN-03 | Client: Gökhan Koray also played the owner in the question during RETURN-03 (review of PR #61). No scope change. |
+| 11 | 2026-12-29 | REQUIREMENTS-04 | Client: Gökhan Koray plays the owner in the review of the SRS; `requirements.md` is now `srs.md`. The header said version 9 since version 10 (review of PR #61). No scope change. |

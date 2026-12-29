@@ -25,7 +25,7 @@ Source: S2-2, S2-3 (F-14, F-17); CR-5, CR-13. Cards: ORDER-01, ORDER-02.
 
 **Concurrent activity**
 - The two orders run at the same time. Exactly one of them gets the monitor; the stock never goes below 0 and the monitor is never sold twice. ORDER-02's `LastUnitTest` shows this against a real database, 100 times in each CI run.
-- A counter sale at the same time: staff subtract what was sold (S2-4), in one conditional UPDATE like the order's, so neither change overwrites the other and the stock never goes below 0 ([requirements.md](requirements.md), K-2, SR-10; INVENTORY-01).
+- A counter sale at the same time: staff subtract what was sold (S2-4), in one conditional UPDATE like the order's, so neither change overwrites the other and the stock never goes below 0 ([srs.md](srs.md), K-2, SR-10; INVENTORY-01).
 
 **Final state**
 - One order (customer1) with status Paid and one line for the monitor. Stock 0, shown as out of stock.
@@ -43,7 +43,7 @@ Source: S1-3, S2-1, S2-3 (F-3, F-14, F-15); CR-5, CR-12. Cards: ORDER-01, UI-01.
 1. customer1 orders 2 keyboards and 1 wireless mouse in one order.
 2. The system checks every line in one transaction. The mouse is short.
 3. The system rejects the whole order: no order is created and no stock changes; the keyboards stay at 8.
-4. customer1 sees which product is short. In this version the answer gives its id ("Not enough stock for product <id>"); naming it ("Wireless mouse") and how many are left (0) is CR-12, deferred to a later version ([requirements.md](requirements.md), SR-7).
+4. customer1 sees which product is short. In this version the answer gives its id ("Not enough stock for product <id>"); naming it ("Wireless mouse") and how many are left (0) is CR-12, deferred to a later version ([srs.md](srs.md), SR-7).
 5. customer1 orders again without the mouse: 2 keyboards. The order is created, and the keyboards go from 8 to 6.
 
 **Exceptions**
