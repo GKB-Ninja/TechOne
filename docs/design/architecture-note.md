@@ -1,6 +1,6 @@
 # DESIGN-01 Architecture note
 
-Card: DESIGN-01. Status: v9, for team review.
+Card: DESIGN-01. Status: v10, for team review.
 
 ## Diagrams and cards
 
@@ -65,6 +65,8 @@ Services use two interfaces for the world outside: `PaymentGateway`, with a simu
 **D1. Stock is reserved with one conditional UPDATE.**
 The UPDATE only lowers the stock when enough stock is left. If no row changes, the order fails and the transaction is rolled back. Two orders for the last item cannot both succeed.
 In the code (ORDER-01): `JdbcOrderRepository` runs `UPDATE product SET available_stock = available_stock - ? WHERE id = ? AND available_stock >= ? RETURNING price` for each line, then saves the order in `customer_order` and `order_line`, all in one transaction. Each line keeps the price it was ordered at. `OrderService` reserves the lines in productId order: each reserved product stays locked until the transaction ends, so two orders for the same products lock them in the same order and can't wait for each other (review of PR #51).
+The table's `CHECK (available_stock >= 0)` (`V2__catalog.sql`) is a second guard: even without the condition, the stock can't go below 0. But then the second order fails with a database error instead of the insufficient-stock answer, so the condition is what gives the customer the right answer.
+In the test (ORDER-02): `LastUnitTest` sends two orders for the last unit together, 100 times in one test run, against the CI job's own PostgreSQL (`docs/ci.md`, "Test database").
 Trade-off: this test needs a real database, so it is an integration test.
 
 **D2. Business rules live in services, handlers stay thin.**
@@ -165,3 +167,4 @@ Each answer must come from the client or the instructor. The simulated client co
 | v7 | 2026-12-28 | ORDER-03: D10, who triggers each order step and how skipping a step is refused; an order is saved and paid in one transaction, unlike sequence diagram 1; `DeliveryGateway` is not in the code, because the app only receives the delivery service's message |
 | v8 | 2026-12-29 | RETURN-01: its names against the diagrams and `ReturnEligibility` as DT-1; D3 and D5 in the code (store time for the window, the UNIQUE constraint and its 409) |
 | v9 | 2026-12-29 | RETURN-05: D11, a return's status and its history change in one transaction; its names against the class diagram |
+| v10 | 2026-12-29 | ORDER-02: D1's test against a real database, and the CHECK constraint as a second guard |

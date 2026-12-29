@@ -40,7 +40,7 @@ There are three jobs. The first is called **Build and test**. Its steps are:
 
 1. **Check out the code** — the exact commit being checked.
 2. **Set up Java 21** — Eclipse Temurin JDK 21. Downloaded Maven dependencies are cached between runs to make builds faster.
-3. **Build and run all tests** — `mvn --batch-mode --no-transfer-progress verify`. This compiles the code, runs every test under `src/test/java`, packages the jar and writes a coverage report. Any compile error or failing test makes this step, and therefore the job, fail. The build also fails if no tests are found, so a green run always means tests actually ran.
+3. **Build and run all tests** — `mvn --batch-mode --no-transfer-progress verify`, with the job's own test database (see [Test database](#test-database)). This compiles the code, runs every test under `src/test/java`, packages the jar and writes a coverage report. Any compile error or failing test makes this step, and therefore the job, fail. The build also fails if no tests are found, so a green run always means tests actually ran.
 4. **Report line coverage** — writes the line coverage to the run's **Summary** page (see [Coverage](#coverage)).
 5. **Upload coverage report** — saves the HTML coverage report as the artifact `coverage-report-<commit>`, kept 90 days.
 6. **Publish test results** — runs even if step 3 failed. Adds a **Test results** check listing every test (passed and failed), with the failure message shown next to the failing test.
@@ -50,6 +50,14 @@ There are three jobs. The first is called **Build and test**. Its steps are:
 The second job, **Build image**, only starts when **Build and test** succeeded. It builds the Docker image from the `Dockerfile`, tagged with the commit hash. On a PR the image is only built, to show the Dockerfile still works. On `main` it is also pushed to the registry (see [Docker image](#docker-image)). It reuses the image layers of earlier runs from the GitHub Actions cache, so the Maven dependencies are only downloaded again when `pom.xml` or the base image changes, or the cache expires (TEST-02, [D-06](defect-log.md)). The cache of a PR isn't shared with `main`.
 
 The third job, **Deploy to test**, only runs on `main` and only starts when **Build image** succeeded. It deploys that image to the test environment and checks `/health` (see [Test environment](#test-environment)). On a PR it shows as skipped.
+
+## Test database
+
+Since ORDER-02 the **Build and test** job has a PostgreSQL 17 database of its own, a `postgres:17` service container. It starts empty in every run and is thrown away after it. The job waits until it is healthy (`pg_isready`) before the steps start.
+
+The integration tests, such as `LastUnitTest` (ORDER-02, NFR-3), use it through `TestDatabase` in `src/test/java`. It brings the database to the app's schema with Flyway, as the app does at start-up, so the migrations and the seed data are also checked in every run. The address and the user are set as `TEST_DB_URL`, `TEST_DB_USER` and `TEST_DB_PASSWORD` on step 3. The password only guards this throwaway database, so it is in `ci.yml` and isn't a secret.
+
+Without `TEST_DB_URL`, for example in a plain `mvn verify` on your own computer, the integration tests are skipped. CI also sets `TEST_DB_REQUIRED=true`: then a missing database fails the run instead, so a green run always means the integration tests ran. `TestDatabaseTest` checks that the database is there and has the schema.
 
 ## Coverage
 
@@ -209,14 +217,14 @@ If a run is about a defect or a controlled exercise, put its defect-log ID & lin
 | 2026-12-29 | [PR #58 run](https://github.com/GKB-Ninja/TechOne/actions/runs/52405728196) | 44b0588 | Failed | Genuine (TDD Red) | RETURN-05 cycle 1: the `ReturnService.moveTo` skeleton made no step and refused none (26 tests) | Fixed by the Green commit d40e9e6 ([run](https://github.com/GKB-Ninja/TechOne/actions/runs/52406099485)); see the [TDD log](tdd-log.md) |
 | 2026-12-29 | [PR #58 run](https://github.com/GKB-Ninja/TechOne/actions/runs/52406592076) | e55af90 | Failed | Genuine (TDD Red) | RETURN-05 cycle 2: status changes were not saved in a history (5 tests) | Fixed by the Green commit bfce637 ([run](https://github.com/GKB-Ninja/TechOne/actions/runs/52407074794)); see the [TDD log](tdd-log.md) |
 | 2026-12-29 | [PR #58 run](https://github.com/GKB-Ninja/TechOne/actions/runs/52407488098) | 82b8a9d | Failed | Genuine (TDD Red) | RETURN-05 cycle 3: `GET /returns` still answered 405, and the `WaitingReturnsHandler` skeleton answered 501 (10 tests) | Fixed by the Green commit d8db440 ([run](https://github.com/GKB-Ninja/TechOne/actions/runs/52408068578)); see the [TDD log](tdd-log.md) |
+| 2026-12-29 | [PR #59 run](https://github.com/GKB-Ninja/TechOne/actions/runs/52411750405) | 771d107 | Failed | Genuine (TDD Red) | ORDER-02: with the stock condition removed on purpose, the second order for the last unit got a database error (the CHECK constraint) instead of not enough stock, in all 100 runs | Fixed by the Green commit ad47790, which puts the condition back ([run](https://github.com/GKB-Ninja/TechOne/actions/runs/52412203632)); see the [TDD log](tdd-log.md) |
 
 ## Not in this pipeline yet
 
-SETUP-02 added build and test, SETUP-04 added the coverage report, the Docker image and the line-ending check, and SETUP-05 added the test deploy. The assignment (sections 7 and 8) also expects the items below. Each item has its own card (per KANBAN-03):
+SETUP-02 added build and test, SETUP-04 added the coverage report, the Docker image and the line-ending check, SETUP-05 added the test deploy, and ORDER-02 added the test database. The assignment (sections 7 and 8) also expects the items below. Each item has its own card (per KANBAN-03):
 
 | What | Card |
 |---|---|
-| a database for integration tests in CI | ORDER-02 |
 | release tags linked to completed work and CI runs, and a rollback rehearsal | RELEASE-01 |
 
 When they are added, they go into `.github/workflows/ci.yml` as later steps or jobs that only run after **Build and test** succeeds.

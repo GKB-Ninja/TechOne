@@ -36,7 +36,7 @@ The client agreed these priorities on 2026-12-27 ([client log](client-log.md#que
 | ID | Statement | Classification | Source | Rationale | Priority | Depends on | Status | Version | Verification |
 |---|---|---|---|---|---|---|---|---|---|
 | UR-1 | Anyone shall be able to see the products with their category, price and stock, and see which ones are sold out, without signing in. | user, functional | S1-2, F-2, A-07, CR-4 | Customers decide before they make an account; the owner wants no barrier to looking. | Must | none | Implemented (CATALOG-01) | 1 | SR-1 |
-| UR-2 | A customer shall be able to order one or more products in one order, and never get more than the store has. | user, functional, domain (stock can't be sold twice) | S1-3, S2-1, S2-2, S2-3, F-3, F-14, F-17, CR-1, CR-5, CR-13 | Goal 1. The store once sold its last 27-inch monitor twice and lost the customer (S2-2). | Must | UR-1 | Implemented except two orders at once (ORDER-02) | 1 | SR-3 to SR-8, NFR-3, SC-1, SC-2 |
+| UR-2 | A customer shall be able to order one or more products in one order, and never get more than the store has. | user, functional, domain (stock can't be sold twice) | S1-3, S2-1, S2-2, S2-3, F-3, F-14, F-17, CR-1, CR-5, CR-13 | Goal 1. The store once sold its last 27-inch monitor twice and lost the customer (S2-2). | Must | UR-1 | Implemented (ORDER-01, ORDER-02) | 1 | SR-3 to SR-8, NFR-3, SC-1, SC-2 |
 | UR-3 | Staff shall be able to correct a product's stock when goods arrive or are sold at the counter, without breaking orders placed at the same time. | user, functional | S2-4 (corrected 2026-12-20), F-18 | Counter sales and deliveries happen outside TechOne; if the stock isn't corrected, goal 1 fails. | Must | UR-2 | Agreed (INVENTORY-01) | 1 | SR-9, SR-10 |
 | UR-4 | A customer shall be able to follow each order until it is delivered, and see only their own orders. | user, functional | S1-4, S1-5, S2-1, F-5, F-16, A-04, A-06 | Goal 4, and returns can't start before delivery (F-16). | Must for the steps (returns need them), Should for the list | UR-2 | Implemented (ORDER-03) | 1 | SR-11, SR-12 |
 | UR-5 | A customer shall be able to ask to return an item from their own delivered order within 14 days, with the same rule for everyone. | user, functional, domain (Turkey's Distance Contracts Regulation gives buyers 14 days to withdraw from an online purchase) | S1-5 to S1-8, S2-5, S2-7, S2-9, F-6, F-7, F-22, F-24, A-01, A-02, A-05, A-09, A-12, CR-2, CR-6, CR-15 | Goal 2. The owner wants no exceptions: "If I make one exception, everyone wants one" (S2-7). | Must | UR-4 | Implemented (RETURN-01) | 1 | SR-13, SR-14, decision table DT-1, SC-3 |
@@ -103,8 +103,8 @@ Each system requirement refines one or more user requirements. Exceptions, bound
 **SR-8 Two orders at once.** When orders need the last units of a product at the same time, the order processed first shall be accepted and the other rejected as in SR-6. Available stock shall never go below 0 and a unit shall never be sold twice. Lines shall be reserved in product id order, so two orders for the same products can't block each other.
 - Classification: system, functional, domain (inventory). Refines UR-2. Source: S2-3, F-17, CR-13; review of PR #51.
 - Rationale: goal 1, also on the busiest day (F-12). "I don't care who clicked first" (S2-3).
-- Priority: Must. Depends on: SR-5, SR-6. Status: Implemented in the code (one conditional UPDATE, architecture note D1); the integration test is ORDER-02 (#9). Version: 1.
-- Verification: test, `OrderServiceTest.linesAreReservedInProductIdOrder`; integration test in ORDER-02 against PostgreSQL in CI; NFR-3; scenario SC-1.
+- Priority: Must. Depends on: SR-5, SR-6. Status: Implemented (one conditional UPDATE, architecture note D1, ORDER-01; integration test ORDER-02, #9). Version: 1.
+- Verification: test, `OrderServiceTest.linesAreReservedInProductIdOrder`; integration test `LastUnitTest` against PostgreSQL in CI; NFR-3; scenario SC-1.
 
 ### Stock
 
@@ -210,8 +210,8 @@ Each NFR names what is measured, the threshold and the conditions. TEST-01 (#38)
 - Measure: per run, the number of orders created and the final stock; over all runs, the number of failed runs.
 - Conditions (team proposal): the integration test against a real PostgreSQL 17 database in CI, both orders started together from separate threads, repeated 100 times in one test run.
 - Threshold: 0 failed runs out of 100.
-- Priority: Must. Depends on: SR-8. Status: Agreed (ORDER-02, #9). Version: 1.
-- Verification: the ORDER-02 integration test, run on every PR and on `main`.
+- Priority: Must. Depends on: SR-8. Status: Implemented (ORDER-02, #9): 0 failed runs out of 100 in CI. Version: 1.
+- Verification: the integration test `LastUnitTest` (100 runs), on every PR and on `main` against the CI job's own PostgreSQL 17.
 
 **NFR-4 Credentials and staff-only actions are protected.** No password shall be stored or kept in the repository in plain text: each password shall be stored as a PBKDF2-HMAC-SHA256 hash with at least 600,000 iterations and its own random salt of at least 16 bytes. Every staff-only endpoint shall answer 401 without a valid session and 403 to a customer.
 - Classification: system, non-functional (security). Refines UR-6, SR-2. Source: team, risk R-08, USER-01 (architecture note D8).
@@ -348,4 +348,4 @@ The working agreement asks that a card's criteria change with a comment saying w
 
 | Version | Date | Change |
 |---|---|---|
-| 1 | 2026-12-27 | First version: UR-1 to UR-8, SR-1 to SR-18, NFR-1 to NFR-4, OR-1 to OR-6, FS-1, FS-2, DT-1, the candidates, conflicts K-1 to K-6 and the card changes (REQUIREMENTS-02). Priorities and team proposals agreed with the client on 2026-12-27; the pages and CR-12 deferred. UR-4, SR-11 and SR-12 marked Implemented after ORDER-03 merged (review of PR #56); UR-5, SR-13 and SR-14 after RETURN-01, and UR-7, SR-17 and SR-18 after RETURN-05 (2026-12-29) |
+| 1 | 2026-12-27 | First version: UR-1 to UR-8, SR-1 to SR-18, NFR-1 to NFR-4, OR-1 to OR-6, FS-1, FS-2, DT-1, the candidates, conflicts K-1 to K-6 and the card changes (REQUIREMENTS-02). Priorities and team proposals agreed with the client on 2026-12-27; the pages and CR-12 deferred. UR-4, SR-11 and SR-12 marked Implemented after ORDER-03 merged (review of PR #56); UR-5, SR-13 and SR-14 after RETURN-01, UR-7, SR-17 and SR-18 after RETURN-05, and UR-2, SR-8 and NFR-3 after ORDER-02 (2026-12-29) |
