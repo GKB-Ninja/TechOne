@@ -1,7 +1,8 @@
 package com.techone.returns;
 
-import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 
 /** RETURN-01: reads order lines and stores return requests. Tests replace it with a fake. */
 public interface ReturnRepository {
@@ -12,6 +13,15 @@ public interface ReturnRepository {
     /** Whether this order line already has a return request, whatever its status. */
     boolean hasRequest(long orderLineId);
 
-    /** Saves a new request with status Requested and returns it. */
-    ReturnRequest save(long orderLineId, long customerId, Instant requestedAt);
+    /** This customer's returns with their items and history, oldest first (RETURN-05). */
+    List<TrackedReturn> returnsOf(long customerId);
+
+    /** Every return that has this status now, with its item and history, oldest first (RETURN-05). */
+    List<TrackedReturn> withStatus(ReturnStatus status);
+
+    /**
+     * Runs the work in one transaction (RETURN-05). If the work throws, everything it did is
+     * rolled back.
+     */
+    <T> T inTransaction(Function<ReturnTransaction, T> work);
 }

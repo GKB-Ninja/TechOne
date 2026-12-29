@@ -7,22 +7,51 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
-/** RETURN-01: an in-memory stand-in for the order lines and return requests in the database. */
+/**
+ * RETURN-01: an in-memory stand-in for the order lines and return requests in the database. Like a
+ * real transaction, the work only changes them if it finishes without throwing (RETURN-05).
+ */
 final class FakeReturnRepository implements ReturnRepository {
 
     private final Map<Long, ReturnableLine> lines = new HashMap<>();
     private final List<ReturnRequest> saved = new ArrayList<>();
+    private final Map<Long, ReturnedItem> items = new HashMap<>();
+    private final List<HistoryEntry> history = new ArrayList<>();
+    private boolean historyFails;
 
     void addLine(long orderLineId, long customerId, OrderStatus orderStatus, Instant deliveredAt) {
         lines.put(orderLineId,
                 new ReturnableLine(orderLineId, customerId, orderStatus, Optional.ofNullable(deliveredAt)));
     }
 
-    /** An earlier request for the line, already in this status (RETURN-03 to RETURN-05 move it on). */
-    void addRequest(long orderLineId, long customerId, ReturnStatus status) {
-        saved.add(new ReturnRequest(saved.size() + 1, orderLineId, customerId, status,
-                Instant.parse("2027-03-02T09:00:00Z")));
+    /** RETURN-05: a line of a delivered order, with the product that the lists show. */
+    void addDeliveredItem(long customerId, Instant deliveredAt, ReturnedItem item) {
+        addLine(item.orderLineId(), customerId, OrderStatus.DELIVERED, deliveredAt);
+        items.put(item.orderLineId(), item);
+    }
+
+    /** An earlier request for the line, already in this status. Returns its id. */
+    long addRequest(long orderLineId, long customerId, ReturnStatus status) {
+        long id = saved.size() + 1;
+        saved.add(new ReturnRequest(id, orderLineId, customerId, status, Instant.parse("2027-03-02T09:00:00Z")));
+        return id;
+    }
+
+    ReturnStatus statusOf(long returnId) {
+        return saved.stream().filter(request -> request.id() == returnId).findFirst().orElseThrow().status();
+    }
+
+    /** RETURN-05: the changes saved for this return, oldest first. */
+    List<ReturnStatusChange> historyOf(long returnId) {
+        return history.stream().filter(entry -> entry.returnId() == returnId).map(HistoryEntry::change).toList();
+    }
+
+    /** RETURN-05: from now on the database connection drops when a change is added to the history. */
+    void failOnHistory() {
+        historyFails = true;
     }
 
     List<ReturnRequest> savedRequests() {
@@ -40,10 +69,71 @@ final class FakeReturnRepository implements ReturnRepository {
     }
 
     @Override
-    public ReturnRequest save(long orderLineId, long customerId, Instant requestedAt) {
-        ReturnRequest request = new ReturnRequest(
-                saved.size() + 1, orderLineId, customerId, ReturnStatus.REQUESTED, requestedAt);
-        saved.add(request);
-        return request;
+    public List<TrackedReturn> returnsOf(long customerId) {
+        return tracked(request -> request.customerId() == customerId);
+    }
+
+    @Override
+    public List<TrackedReturn> withStatus(ReturnStatus status) {
+        return tracked(request -> request.status() == status);
+    }
+
+    private List<TrackedReturn> tracked(Predicate<ReturnRequest> wanted) {
+        return saved.stream()
+                .filter(wanted)
+                .map(request -> new TrackedReturn(request.id(), request.customerId(),
+                        items.get(request.orderLineId()), request.status(), historyOf(request.id())))
+                .toList();
+    }
+
+    @Override
+    public <T> T inTransaction(Function<ReturnTransaction, T> work) {
+        List<ReturnRequest> workingRequests = new ArrayList<>(saved);
+        List<HistoryEntry> workingHistory = new ArrayList<>(history);
+        T result = work.apply(new ReturnTransaction() {
+            @Override
+            public ReturnRequest save(long orderLineId, long customerId, Instant requestedAt) {
+                ReturnRequest request = new ReturnRequest(
+                        workingRequests.size() + 1, orderLineId, customerId, ReturnStatus.REQUESTED, requestedAt);
+                workingRequests.add(request);
+                return request;
+            }
+
+            @Override
+            public boolean changeStatus(long returnId, ReturnStatus from, ReturnStatus to) {
+                // Same condition as the UPDATE: only if the return has the status "from" now.
+                for (int i = 0; i < workingRequests.size(); i++) {
+                    ReturnRequest request = workingRequests.get(i);
+                    if (request.id() == returnId && request.status() == from) {
+                        workingRequests.set(i, new ReturnRequest(
+                                returnId, request.orderLineId(), request.customerId(), to, request.requestedAt()));
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            @Override
+            public boolean exists(long returnId) {
+                return workingRequests.stream().anyMatch(request -> request.id() == returnId);
+            }
+
+            @Override
+            public void saveChange(long returnId, ReturnStatusChange change) {
+                if (historyFails) {
+                    throw new IllegalStateException("Could not save the change: connection refused");
+                }
+                workingHistory.add(new HistoryEntry(returnId, change));
+            }
+        });
+        // Commit: only reached when the work didn't throw.
+        saved.clear();
+        saved.addAll(workingRequests);
+        history.clear();
+        history.addAll(workingHistory);
+        return result;
+    }
+
+    private record HistoryEntry(long returnId, ReturnStatusChange change) {
     }
 }
