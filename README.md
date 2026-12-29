@@ -231,6 +231,7 @@ Every pull request is built and tested automatically. A pull request can only be
 - [Client and stakeholders](docs/client.md): the simulated client, its goals, operating context, and who decides what
 - [Software requirements specification (SRS)](docs/srs.md): the requirements baseline: user, system, non-functional and organisational requirements, form-based specifications, the return decision table and the resolved conflicts, with the glossary, interfaces, models and assumptions
 - [Traceability matrix](docs/traceability.md): each requirement with its card, its tests and its status
+- [SRS review](docs/srs-review.md): the client role-player's review of the SRS before the baseline, with the issues found and the decisions
 - [Change log](docs/change-log.md): every requirement change after the first baseline, with its impact and decision
 - [Client log](docs/client-log.md): client sessions with questions, findings and decisions, and the numbered assumptions we use until the client answers
 - [Risk register](docs/risks.md): risks with owner, likelihood, impact and mitigation, reviewed at every weekly check

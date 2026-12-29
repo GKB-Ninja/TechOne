@@ -30,4 +30,4 @@ Every change to the requirements after the first baseline, `requirements-baselin
 | Request ID | Date | Requester | Reason | Affected requirements | Impact | Decision | Status |
 |---|---|---|---|---|---|---|---|
 
-No changes yet: the baseline isn't tagged. The first planned change is the topic's change challenge, a different return rule for one product category (RETURN-06, #36), which changes the implemented rule in SR-13 and DT-1. If it doesn't fit before the delivery, CR-12 (SR-7) is the backup ([SRS, Dependencies](srs.md#dependencies)).
+No changes yet: the baseline isn't tagged. The first planned change is the topic's change challenge, a different return rule for one product category (RETURN-06, #36), which changes the implemented rule in UR-5, SR-13, SR-14 and DT-1 (one last return day per order no longer works when an order has products from two categories). If it doesn't fit before the delivery, CR-12 (SR-7) is the backup ([SRS, Dependencies](srs.md#dependencies)).

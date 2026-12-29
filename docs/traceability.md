@@ -10,14 +10,14 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 
 | ID | Refined by | Cards | Status |
 |---|---|---|---|
-| UR-1 | SR-1 | CATALOG-01 (#6) | Implemented |
-| UR-2 | SR-3 to SR-8, NFR-3; scenarios SC-1, SC-2 | ORDER-01 (#8), ORDER-02 (#9) | Implemented; SR-7 deferred |
-| UR-3 | SR-9, SR-10 | INVENTORY-01 (#7) | Implemented |
+| UR-1 | SR-1, NFR-1 | CATALOG-01 (#6) | Implemented; NFR-1 agreed |
+| UR-2 | SR-3 to SR-8, SR-10, NFR-1, NFR-3; scenarios SC-1, SC-2 | ORDER-01 (#8), ORDER-02 (#9) | Implemented; SR-7 deferred, NFR-1 agreed |
+| UR-3 | SR-2, SR-9, SR-10 | INVENTORY-01 (#7) | Implemented |
 | UR-4 | SR-11, SR-12 | ORDER-03 (#10) | Implemented |
-| UR-5 | SR-13, SR-14, DT-1; scenario SC-3 | RETURN-01 (#11) | Implemented |
-| UR-6 | SR-15, SR-16, FS-2 | RETURN-03 (#13), RETURN-04 (#14) | Decisions implemented; restocking agreed |
+| UR-5 | SR-13, DT-1; scenario SC-3 | RETURN-01 (#11) | Implemented |
+| UR-6 | SR-2, SR-15, SR-16, SR-17, NFR-2, NFR-4, FS-2 | RETURN-03 (#13), RETURN-04 (#14) | Decisions implemented; restocking agreed; NFR-2 deferred |
 | UR-7 | SR-14, SR-17, SR-18 | RETURN-01 (#11), RETURN-05 (#15) | Implemented in the API; the pages deferred |
-| UR-8 | NFR-2 | UI-01 (#42), UI-02 (#43) | Deferred |
+| UR-8 | SR-7, NFR-2 | UI-01 (#42), UI-02 (#43) | Deferred |
 
 ## System requirements
 
@@ -53,14 +53,14 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 
 ## Organisational requirements
 
-| ID | Evidence |
-|---|---|
-| OR-1 | the `main` ruleset and the pull request history |
-| OR-2 | `.github/workflows/ci.yml`, the ruleset, [docs/ci.md](ci.md) |
-| OR-3 | [docs/tdd-log.md](tdd-log.md) |
-| OR-4 | the **Build image** and **Deploy to test** jobs ([docs/ci.md](ci.md)) |
-| OR-5 | this file, and the requirement IDs in each pull request |
-| OR-6 | [docs/ai-usage.md](ai-usage.md) |
+| ID | Card | Evidence | Status |
+|---|---|---|---|
+| OR-1 | SETUP-01 (#1) | the `main` ruleset and the pull request history | Implemented |
+| OR-2 | SETUP-02 (#2) | `.github/workflows/ci.yml`, the ruleset, [docs/ci.md](ci.md) | Implemented |
+| OR-3 | KANBAN-01 (#16), the working agreement | [docs/tdd-log.md](tdd-log.md) | Implemented |
+| OR-4 | SETUP-04 (#27), SETUP-05 (#35) | the **Build image** and **Deploy to test** jobs ([docs/ci.md](ci.md)) | Implemented |
+| OR-5 | REQUIREMENTS-04 (#34) | this file, and the requirement IDs in each pull request | Implemented with this file |
+| OR-6 | KANBAN-02 (#21) | [docs/ai-usage.md](ai-usage.md) | Implemented |
 
 ## Forms, decision table and staff rules
 
@@ -69,12 +69,13 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 | FS-1 | SR-13 | RETURN-01 (#11) | `ReturnHandlerTest` (every answer in the form) |
 | FS-2 | SR-16 | RETURN-04 (#14) | to come with RETURN-04 |
 | DT-1 | SR-13 | RETURN-01 (#11) | `ReturnEligibility` is the table in code; `ReturnWindowTest` (R3, R6), `ReturnEligibilityTest` (R1, R2), `OneRequestPerLineTest` (R4, R5) |
-| BR-1 | SR-16, SR-17 | none: a rule for staff | not tested; the approval date is saved (SR-17), so staff can apply it |
+| BR-1 | SR-16, SR-17 | none: a rule for staff | not tested; the approval date is saved (SR-17), but staff can't list approved returns until CR-19 |
 | BR-2 | SR-9 | none: a rule for staff | not tested |
 | BR-3 | SR-15 | none: a rule for staff | not tested; the client's answer is in the [client log](client-log.md#question-during-return-03-when-do-staff-reject-a-return) |
+| BR-4 | SR-16 | none: a rule for staff | not tested: refunds are outside TechOne |
 
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
-| 1 | 2026-12-29 | First version, for the first baseline (REQUIREMENTS-04) |
+| 1 | 2026-12-29 | First version, for the first baseline (REQUIREMENTS-04). After the SRS review: the user requirements' lists, the cards and status of OR-1 to OR-6, BR-4 |

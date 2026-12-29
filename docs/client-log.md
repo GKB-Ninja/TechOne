@@ -32,6 +32,18 @@ REQUIREMENTS-02 depends on all of them, so it isn't repeated in each row.
 
 Newest on top.
 
+### Review of the SRS during REQUIREMENTS-04
+
+| | |
+|---|---|
+| Date | 2026-12-29 |
+| Where | Written, on PR #62 |
+| Client | Gökhan Koray Bülbül in role as the store's owner (simulated client) |
+| Team members | Kerem (asked the questions and records the decisions) |
+| Technique | Review of the SRS against seven criteria, and seven questions on the decisions it rests on |
+
+The owner confirmed the rules the SRS rests on (Q1 to Q7) and found seven issues. Three are views he wants later: they are deferred as CR-18 to CR-20. The issues, his answers and our decisions are in the [review record](srs-review.md).
+
 ### Question during RETURN-03: when do staff reject a return?
 
 | | |
