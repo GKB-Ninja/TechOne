@@ -1,24 +1,24 @@
 # DESIGN-01 Architecture note
 
-Card: DESIGN-01. Status: v12, for team review.
+Card: DESIGN-01. Status: v13, for team review.
 
-## Diagrams and cards
+## Diagrams and requirements
 
-| Page | Diagram | Cards |
+| Page | Diagram | Requirements |
 |---|---|---|
-| 1 | Use case | all product cards |
-| 2 | Class | ORDER-01 to ORDER-03, RETURN-01, RETURN-03 to RETURN-05 |
-| 3 | Sequence: place order, insufficient stock path | ORDER-01, ORDER-02, ORDER-03 |
-| 4 | Sequence: request return, repeated request and deadline paths | RETURN-01 |
-| 5 | State: ReturnRequest | RETURN-01, RETURN-03 to RETURN-05 |
-| 6 | Architecture overview | all |
+| 1 | Use case | UR-1 to UR-7; each use case names its system requirements |
+| 2 | Class | SR-1 to SR-18 |
+| 3 | Sequence: place order, insufficient stock path | SR-3 to SR-6, SR-8, SR-11, NFR-3 |
+| 4 | Sequence: request return, refused and repeated request paths | SR-13, FS-1, DT-1 |
+| 5 | State: ReturnRequest | SR-13, SR-15 to SR-17 |
+| 6 | Architecture overview | the rules of SR-1 to SR-18 in the service layer, NFR-4 at the HTTP layer |
 
-Card IDs will be replaced with requirement IDs in REQUIREMENTS-04. RETURN-02 was merged into RETURN-01, so it no longer appears.
+Until REQUIREMENTS-04 the diagrams named the cards; since then they name the requirement IDs from the [requirements](../requirements.md). Which card and which tests cover each requirement is in the [traceability matrix](../traceability.md). RETURN-02 was merged into RETURN-01, so it no longer appears.
 
-State names follow the cards:
+State names follow the requirements:
 
-- Order (ORDER-03): Created → Paid → Shipped → Delivered
-- Return request (RETURN-05): Requested → Approved or Rejected, Approved → Restocked or Closed. Every change is saved as a `ReturnStatusChange` with its time and the user who made it.
+- Order (SR-11): Created → Paid → Shipped → Delivered
+- Return request (SR-17): Requested → Approved or Rejected, Approved → Restocked or Closed. Every change is saved as a `ReturnStatusChange` with its time and the user who made it.
 
 ## Diagrams
 
@@ -42,15 +42,17 @@ State names follow the cards:
 
 The source of all six diagrams is `DESIGN-01-diagrams.drawio`. Edit that file, then export the PNG files again with a white background (draw.io light theme).
 
-The diagrams don't show USER-01's names yet. In the code, `AccountHandler` is `SignInHandler` for `/sign-in` and `StaffOnly`, which wraps every staff-only handler (D7). `AccountService` is `SignInService`, with the staff rule in `Access`. `User` has no `name`: an account only needs an e-mail and a role (risk R-08). These names go into the diagrams at their next update.
+USER-01's names are in the overview diagram since REQUIREMENTS-04: `SignInHandler` for `/sign-in`, and `SignInService`, with the staff rule in `Access`. `StaffOnly`, which wraps every staff-only handler (D7), isn't drawn. `User` has no `name`: an account only needs an e-mail and a role (risk R-08), so the class diagram no longer shows one.
 
-ORDER-01's names aren't in the diagrams yet either. `Order` is `PlacedOrder`, and it has no `placedAt`: ORDER-03's order list doesn't need it. The sequence diagram's `reserveStock` and `save(order)` are `OrderTransaction.reserve` and `OrderTransaction.save`, which `OrderRepository.inTransaction` runs in one database transaction (D1). The diagram shows `commit` before `charge` and `markPaid`; since ORDER-03 all of them happen before the commit (D10), and `markPaid` is `OrderTransaction.changeStatus`. The customer-only check is `Access.requireCustomer` (D9).
+ORDER-01's names aren't in the diagrams yet. `Order` is `PlacedOrder`, and it has no `placedAt`: ORDER-03's order list doesn't need it. The sequence diagram's `reserveStock` and `save(order)` are `OrderTransaction.reserve` and `OrderTransaction.save`, which `OrderRepository.inTransaction` runs in one database transaction (D1). The diagram shows `commit` before `charge` and `markPaid`; since ORDER-03 all of them happen before the commit (D10), and `markPaid` is `OrderTransaction.changeStatus`. The customer-only check is `Access.requireCustomer` (D9).
 
-RETURN-01's names match the diagrams: `ReturnHandler`, `ReturnService` and `ReturnRequest`. The eligibility rule is one class, `ReturnEligibility`, which is decision table DT-1 in the [requirements](../requirements.md); RETURN-06's `ReturnPolicy` (D4) changes it for one category. `ReturnableLine` is what the rule needs to know about an order line.
+RETURN-01's names match the diagrams: `ReturnHandler`, `ReturnService` and `ReturnRequest`. The eligibility rule is one class, `ReturnEligibility`, which is decision table DT-1 in the [requirements](../requirements.md); RETURN-06's `ReturnPolicy` (D4) changes it for one category. `ReturnableLine` is what the rule needs to know about an order line. Since REQUIREMENTS-04 the request-return sequence diagram follows the code: the time first, then `ReturnRepository.findLine`, DT-1's rules R1 to R3, and the earlier request (R4, R5) last, with 404 or 409 as in FS-1 instead of 422. The diagram had the earlier request first and `OrderRepository` reading the line.
 
 RETURN-05 follows the state diagram, and `ReturnStatusChange` is the class in the class diagram. The diagram's `approve`, `reject`, `restock` and `closeWithoutRestock` are steps of one method, `ReturnService.moveTo` (D11). RETURN-03 adds `approve` and `reject` on top of it, for `ReturnDecisionHandler`. `ReturnRequest` has no `reason`, `decidedAt`, `decisionNote` or "decided by": they are in the history, where each change has its time, its user and the reason the customer sees. `TrackedReturn` is a return with its item (`ReturnedItem`) and its history, for the two lists.
 
 INVENTORY-01's `StockHandler` and `InventoryService` have the names in the overview diagram. The diagram's `ProductRepository` is two interfaces in the code: `ProductRepository` only reads, for the public catalogue, and `StockRepository` changes the stock. `JdbcProductRepository` implements both.
+
+REQUIREMENTS-04 also took out what the code never had: `Product` has no `description` (`V2__catalog.sql`), and there is no `DeliveryGateway`. Staff send the delivery service's message instead (D10), so the overview shows the delivery gateway as not built. Every other class in the overview is in the code. The overview doesn't draw every handler: the order steps are in D10, and the waiting list and the staff decisions in D11.
 
 ## Responsibilities
 
@@ -174,3 +176,4 @@ Each answer must come from the client or the instructor. The simulated client co
 | v10 | 2026-12-29 | ORDER-02: D1's test against a real database, and the CHECK constraint as a second guard |
 | v11 | 2026-12-29 | INVENTORY-01: how staff change the stock in D1, with its test; `/stock/` as its own address in D7; its names against the overview diagram |
 | v12 | 2026-12-29 | RETURN-03: how staff approve and reject in D11, and which steps can have a reason |
+| v13 | 2026-12-29 | REQUIREMENTS-04: requirement IDs on the diagrams instead of card IDs; the request-return sequence diagram in DT-1's order with FS-1's answers; `Product.description`, `User.name` and the planned colours taken out; USER-01's names in the overview; the reject step needs a reason (SR-15) |
