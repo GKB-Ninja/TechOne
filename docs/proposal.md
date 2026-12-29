@@ -1,6 +1,6 @@
 # Project proposal: TechOne
 
-Card: SCOPE-01 (#26). Version 8, 2026-12-29.
+Card: SCOPE-01 (#26). Version 9, 2026-12-29.
 
 Assignment asks each team to submit a concise proposal for scope approval. When the instructor replies, we record it in [scope.md](scope.md#instructor-decisions-that-affect-the-scope) and keep a copy of the messages in `docs/evidence/instructor/`. To keep this file short, the details live in the linked documents.
 
@@ -51,7 +51,7 @@ Supporting work: accounts and roles (USER-01) and minimal browser pages for cust
 
 ## Deferred features and out of scope
 
-**Deferred** (could come later): order cancellation with stock release, refunds for approved returns, partial-line returns, a return reason written by the customer, staff ordering for a phone customer, the browser pages (UI-01, UI-02), and naming each short product and its stock in a refused order (CR-12).
+**Deferred** (could come later): order cancellation with stock release, refunds for approved returns, partial-line returns, a return reason written by the customer, staff ordering for a phone customer, the browser pages (UI-01, UI-02), naming each short product and its stock in a refused order (CR-12), and three views found in the review of the SRS: the orders waiting to be shipped for staff (CR-18), the approved returns with their approval date for staff (CR-19), and who decided each return for the owner (CR-20).
 
 **Out of scope:** production payment gateways, external marketplace integration, warranty repair workflows, real couriers, real customer data, self-registration, notifications, and a public launch. Reasons: [scope.md](scope.md#deferred-features).
 
@@ -155,3 +155,4 @@ The topic's change challenge: a different return eligibility rule for one produc
 | 6 | 2026-12-27 | REQUIREMENTS-02: the browser pages are deferred by the scope's fallback; staff add or subtract stock; the deferred list matches `scope.md` (it was missing the return reason and staff ordering for a phone customer from REQUIREMENTS-03, and now has the pages and CR-12); Beytullah is named among the team members who played the client |
 | 7 | 2026-12-29 | RETURN-03: Gökhan Koray also played the client in the question during RETURN-03 (review of PR #61) |
 | 8 | 2026-12-29 | REQUIREMENTS-04: Gökhan Koray plays the owner in the review of the SRS. The header said version 6 since version 7 (review of PR #61) |
+| 9 | 2026-12-29 | REQUIREMENTS-04: the deferred list matches `scope.md` again, with CR-18 to CR-20 from the review of the SRS (review of PR #62) |

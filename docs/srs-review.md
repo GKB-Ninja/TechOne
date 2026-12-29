@@ -28,7 +28,7 @@ The independent requirements review that assignment sections 2 and 3 ask for, of
 
 | # | Requirements | Criterion | Issue | The owner wants | Decision | Done in |
 |---|---|---|---|---|---|---|
-| O1 | SR-11, SR-12 | Completeness | Staff mark orders Shipped, but nothing lets them see which orders are waiting; only customers have an order list. | Staff can see the orders to ship. It can wait, as a deferred feature. | Accepted, deferred as CR-18. | SRS candidates; `scope.md` deferred features (version 12) |
+| O1 | SR-11, SR-12 | Completeness | Staff mark orders Shipped, but nothing lets them see which orders are waiting; only customers have an order list. | Staff can see the orders to ship. It can wait, as a deferred feature. | Accepted, deferred as CR-18. | SRS candidates; `scope.md` deferred features (version 12); `proposal.md` (version 9) |
 | O2 | SR-16, SR-17, BR-1, K-6 | Consistency, completeness | K-6 said "the API gives the approval date, so staff can apply it". Only the customer's list gives it; staff see only Requested returns, so they can't look up an approved one when the parcel arrives, or count BR-1's 14 days. | Staff can see approved returns with the approval date. It can wait, but correct BR-1 and K-6 now. | Accepted: BR-1 and K-6 corrected; the view deferred as CR-19. | SRS BR-1, K-6, candidates; `scope.md` |
 | O3 | SR-17, SR-18 | Validity | The owner wanted a name and a time next to every decision (S1-9). They are saved, but nobody can see who decided without opening the database. | Fine for this version, listed as deferred. | Accepted, deferred as CR-20. | SRS candidates; `scope.md` |
 | O4 | rules for staff | Completeness | Refunds are done by hand for now (S2-5), but the SRS never said so. | A rule for staff. | Accepted: BR-4. | SRS "Rules for staff", traceability |
@@ -64,6 +64,8 @@ Gökhan's review as a team member (changes requested at fdeb3d1), and what was c
 | R8 | "Cards updated by this baseline" said the cards are edited "before merging"; that was done on 2026-12-28. | SRS |
 | R9 | The traceability matrix gave no card or status for OR-1 to OR-6. | `traceability.md` |
 
+Gökhan's second review (changes requested at 2a8b54e) found O1 to O7 and R1 to R9 fixed, and four small points: OR-5's status differed between the SRS and the matrix; OR-1 and OR-3 come with KANBAN-03 (#30); `proposal.md`'s deferred list was missing CR-18 to CR-20; a full stop in the SRS version history. All four are fixed.
+
 ## What the review didn't change
 
-No requirement's rule changed: every fix is in wording, traceability, errors that the code already gives, or deferred views. So each requirement is still version 1 at the baseline. The first change after the baseline goes through the [change log](change-log.md).
+No requirement's rule changed: every fix is in wording (UR-1 now says "out of stock"), traceability, errors that the code already gives, or deferred views. So each requirement is still version 1 at the baseline. The first change after the baseline goes through the [change log](change-log.md).

@@ -55,11 +55,11 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 
 | ID | Card | Evidence | Status |
 |---|---|---|---|
-| OR-1 | SETUP-01 (#1) | the `main` ruleset and the pull request history | Implemented |
+| OR-1 | SETUP-01 (#1), KANBAN-03 (#30) | the `main` ruleset and the pull request history | Implemented |
 | OR-2 | SETUP-02 (#2) | `.github/workflows/ci.yml`, the ruleset, [docs/ci.md](ci.md) | Implemented |
-| OR-3 | KANBAN-01 (#16), the working agreement | [docs/tdd-log.md](tdd-log.md) | Implemented |
+| OR-3 | KANBAN-03 (#30), the working agreement | [docs/tdd-log.md](tdd-log.md) | Implemented |
 | OR-4 | SETUP-04 (#27), SETUP-05 (#35) | the **Build image** and **Deploy to test** jobs ([docs/ci.md](ci.md)) | Implemented |
-| OR-5 | REQUIREMENTS-04 (#34) | this file, and the requirement IDs in each pull request | Implemented with this file |
+| OR-5 | REQUIREMENTS-04 (#34) | this file, and the requirement IDs in each pull request | Implemented (REQUIREMENTS-04) |
 | OR-6 | KANBAN-02 (#21) | [docs/ai-usage.md](ai-usage.md) | Implemented |
 
 ## Forms, decision table and staff rules
