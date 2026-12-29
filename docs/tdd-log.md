@@ -30,6 +30,93 @@ The Red failure has to come from the missing behaviour, not from the environment
 - Refactor: <commit link, or "none needed because …">
 -->
 
+## RETURN-04 staff record a returned item at /returns/<id>/record, and everyone else is refused
+
+- Who: Gökhan Koray Bülbül. Test and code drafted by AI (see the AI usage log); Gökhan Koray made each commit and push.
+- Requirement / card: RETURN-04 (#14), all outcomes through the API and "customers and anonymous users can't restock or close returns (403 and 401)"; SR-16, form FS-2, NFR-4. The 400 for an unknown outcome is in FS-2, not on the card.
+- Test: `RecordItemHandlerTest` (18 tests)
+- Red: [82f6248](https://github.com/GKB-Ninja/TechOne/commit/82f624859ad22601f415311369ade4ae8e83b731), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52529440810)
+  ```
+  [ERROR]   RecordItemHandlerTest.databaseDownGets503:201 expected: <503> but was: <404>
+  [ERROR]   RecordItemHandlerTest.getGets405:189 expected: <405> but was: <404>
+  [ERROR]   RecordItemHandlerTest.goodItemIsRestocked:113 expected: <200> but was: <404>
+  [ERROR]   RecordItemHandlerTest.onlyStaffRecordTheItem:170 expected: <200> but was: <404>
+  [ERROR]   RecordItemHandlerTest.otherOutcomesCloseTheReturn:131 expected: <200> but was: <404>
+  (the same failure for both outcomes)
+  [ERROR]   RecordItemHandlerTest.recordingAgainGets409:142 expected: <200> but was: <404>
+  (the same failure for each of the 3 outcomes)
+  [ERROR]   RecordItemHandlerTest.unknownOutcomeGets400:156 expected: <400> but was: <404>
+  (the same failure for each of its 8 bodies)
+  [ERROR]   RecordItemHandlerTest.unknownReturnGets404:179 expected: <No return 999> but was: <Not found>
+  [ERROR] Tests run: 608, Failures: 18, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 590 tests passed. `ReturnDecisionHandler` only knew `/approve` and `/reject`, so `/record` got its 404 for an unknown path. In `onlyStaffRecordTheItem` the 403 and 401 already passed, because `StaffOnly` wraps everything under `/returns/`; it failed where staff record the item.
+- Green: [41268a8](https://github.com/GKB-Ninja/TechOne/commit/41268a876c2fe54952deaef3788e745cc3da3872), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52531409398)
+  ```
+  [INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.120 s -- in com.techone.returns.RecordItemHandlerTest
+  [INFO] Tests run: 608, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: [0a14036](https://github.com/GKB-Ninja/TechOne/commit/0a1403612cf05a798e50c5e5ba7324ccfca16807), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52531989391). Reading the reason and reading the outcome were two copies of the same code. Both now use one method, `readBody`. The tests stayed green (608).
+  After it, also checked once with the built app and a temporary PostgreSQL 17: every answer above, and 20 requests at once to record one return as good. One got 200 and 19 got 409, and the stock went from 3 to 4.
+
+## RETURN-04 a good item is added to the stock in PostgreSQL, once
+
+- Who: Gökhan Koray Bülbül. Test and code drafted by AI (see the AI usage log); Gökhan Koray made each commit and push.
+- Requirement / card: RETURN-04 (#14), "the stock becomes 4 and the return becomes Restocked" and "a return can never add stock twice", in the real database (SR-16, SR-10). The review of PR #61 asked for an automated test of staff acting on one return at the same moment.
+- Test: `ReturnStepsDatabaseTest` (155 test runs), an integration test on the CI database: `goodItemIsAddedToTheStock`, `onlyTheReturnedProductChanges`, `stockIsAddedOnceWhenRecordedAtOnce` (8 staff at once, 100 times) and `restockAndOrderAtOnceBothCount` (25 times).
+- Red: [2f97f54](https://github.com/GKB-Ninja/TechOne/commit/2f97f5407e6cfef87a0cfd8705f1532870e0c5c9), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52526800226)
+  ```
+  [ERROR]   ReturnStepsDatabaseTest.goodItemIsAddedToTheStock:117 expected: <4> but was: <3>
+  [ERROR]   ReturnStepsDatabaseTest.onlyTheReturnedProductChanges:129 expected: <5> but was: <3>
+  [ERROR]   ReturnStepsDatabaseTest.restockAndOrderAtOnceBothCount:188 expected: <1> but was: <0>
+  (the same failure in all 25 runs)
+  [ERROR]   ReturnStepsDatabaseTest.stockIsAddedOnceWhenRecordedAtOnce:173 expected: <4> but was: <3>
+  (the same failure in all 100 runs)
+  [ERROR] Tests run: 590, Failures: 127, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 463 tests passed. `JdbcReturnRepository.addToStock` was an empty skeleton, so the return became Restocked but the saved stock didn't change.
+  28 of the new test runs passed already, because they check what was there before: the other outcomes leave the stock, a failure rolls everything back, and 4 staff approving and 4 rejecting one return at once save only one decision (`onlyOneDecisionIsSaved`, RETURN-03, 25 times).
+- Green: [33087eb](https://github.com/GKB-Ninja/TechOne/commit/33087eb4fd69378f7dbd33b55a14f89edec6030d), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52528170019)
+  ```
+  [INFO] Tests run: 155, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.98 s -- in com.techone.returns.ReturnStepsDatabaseTest
+  [INFO] Tests run: 590, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+  To see that the test catches stock added twice, it also ran once on a copy of the code without the condition on the old status: all 8 staff succeeded instead of 1, and 125 of the 155 test runs failed.
+- Refactor: [e7575d0](https://github.com/GKB-Ninja/TechOne/commit/e7575d01f5f5b406c34933db30fe3e8a55f5b3d8), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52528628658). `StockChangeDatabaseTest` (INVENTORY-01) and the new test had the same code for starting changes at the same moment. Both now use one helper, `AtOnce`. The tests stayed green (590).
+
+## RETURN-04 a good item goes back in stock once, and any other outcome closes the return
+
+- Who: Gökhan Koray Bülbül. Test and code drafted by AI (see the AI usage log); Gökhan Koray made each commit and push.
+- Requirement / card: RETURN-04 (#14), the rule for each outcome: good condition, damaged or incomplete, never received, and "recording the same return again leaves the stock at 4" (SR-16, form FS-2)
+- Test: `RecordItemTest` (13 tests)
+- Red: [46dd3bb](https://github.com/GKB-Ninja/TechOne/commit/46dd3bbee0793634a856e7547586df73323a91de), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52521408889)
+  ```
+  [ERROR]   RecordItemTest.goodItemGoesBackInStock:54 expected: <4> but was: <3>
+  [ERROR]   RecordItemTest.onlyAnApprovedReturnCanBeRecorded:108 Expected com.techone.returns.InvalidReturnStepException to be thrown, but nothing was thrown.
+  (the same failure for each of the 4 other statuses)
+  [ERROR]   RecordItemTest.otherOutcomesCloseTheReturn:81 expected: <CLOSED> but was: <APPROVED>
+  (the same failure for both outcomes)
+  [ERROR]   RecordItemTest.stockIsAddedOnlyOnce:94 Expected com.techone.returns.InvalidReturnStepException to be thrown, but nothing was thrown.
+  (the same failure for each of the 3 outcomes)
+  [ERROR]   RecordItemTest.stockStaysWhenTheHistoryFails:122 Expected java.lang.IllegalStateException to be thrown, but nothing was thrown.
+  [ERROR]   RecordItemTest.unknownReturnIsNotFound:131 Expected com.techone.returns.ReturnNotFoundException to be thrown, but nothing was thrown.
+  [ERROR]   RecordItemTest.wholeLineGoesBackInStock:67 expected: <5> but was: <3>
+  [ERROR] Tests run: 435, Failures: 13, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 422 tests passed. `ReturnService.recordItem` was an empty skeleton, so no item was recorded and nothing was refused.
+- Green: [c402fd0](https://github.com/GKB-Ninja/TechOne/commit/c402fd0fe3b75e1e197f2fb87fcbcd3d4dd9e7bd), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52525067052)
+  ```
+  [INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.061 s -- in com.techone.returns.RecordItemTest
+  [INFO] Tests run: 435, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: none needed because approve, reject and record already share one method, `ReturnService.moveTo`, and the status and reason of each outcome are only in `ItemOutcome`.
+
 ## RETURN-03 staff decide a return at /returns/<id>/approve and /reject, and everyone else is refused
 
 - Who: Beytullah Arslan. Test and code drafted by AI (see the AI usage log); Beytullah made each commit and push.

@@ -55,6 +55,16 @@ public final class JdbcReturnRepository implements ReturnRepository {
             WHERE id = ? AND status = ?
             """;
 
+    // RETURN-04, architecture note D1: the database adds to the stock it has at that moment, so an
+    // order or a stock change at the same time still counts.
+    private static final String ADD_TO_STOCK = """
+            UPDATE product p
+            SET available_stock = p.available_stock + l.quantity
+            FROM return_request r
+            JOIN order_line l ON l.id = r.order_line_id
+            WHERE r.id = ? AND p.id = l.product_id
+            """;
+
     private static final String SAVE_CHANGE = """
             INSERT INTO return_status_change (return_id, from_status, to_status, changed_at, changed_by, reason)
             VALUES (?, ?, ?, ?, ?, ?)
@@ -208,6 +218,17 @@ public final class JdbcReturnRepository implements ReturnRepository {
                 return statement.executeUpdate() == 1;
             } catch (SQLException e) {
                 throw new IllegalStateException("Could not change return " + returnId + ": " + e.getMessage(), e);
+            }
+        }
+
+        @Override
+        public void addToStock(long returnId) {
+            try (PreparedStatement statement = connection.prepareStatement(ADD_TO_STOCK)) {
+                statement.setLong(1, returnId);
+                statement.executeUpdate();
+            } catch (SQLException e) {
+                throw new IllegalStateException(
+                        "Could not add the item of return " + returnId + " to the stock: " + e.getMessage(), e);
             }
         }
 

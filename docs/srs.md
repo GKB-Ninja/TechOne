@@ -1,6 +1,6 @@
 # Software requirements specification (SRS)
 
-Cards: REQUIREMENTS-02 (#5), REQUIREMENTS-04 (#34). Version 2, 2026-12-29. Status: baseline 1 (`requirements-baseline-1`): reviewed in role by the client role-player on 2026-12-29, with the review's fixes ([review record](srs-review.md)).
+Cards: REQUIREMENTS-02 (#5), REQUIREMENTS-04 (#34). Version 3, 2026-12-29. Status: baseline 1 (`requirements-baseline-1`): reviewed in role by the client role-player on 2026-12-29, with the review's fixes ([review record](srs-review.md)). Since version 2, only statuses and tests changed ([version history](#version-history)).
 
 ## Introduction
 
@@ -96,7 +96,7 @@ The store owner is the client: they don't use TechOne, but wrong stock or a wron
 | UR-3 | Staff shall be able to correct a product's stock when goods arrive or are sold at the counter, without breaking orders placed at the same time. | user, functional | S2-4 (corrected 2026-12-20), F-18 | Counter sales and deliveries happen outside TechOne; if the stock isn't corrected, goal 1 fails. | Must | UR-2 | Implemented (INVENTORY-01) | 1 | SR-2, SR-9, SR-10 |
 | UR-4 | A customer shall be able to follow each order until it is delivered, and see only their own orders. | user, functional | S1-4, S1-5, S2-1, F-5, F-16, A-04, A-06 | Goal 4, and returns can't start before delivery (F-16). | Must for the steps (returns need them), Should for the list | UR-2 | Implemented (ORDER-03) | 1 | SR-11, SR-12 |
 | UR-5 | A customer shall be able to ask to return an item from their own delivered order within 14 days, with the same rule for everyone. | user, functional, domain (Turkey's Distance Contracts Regulation gives buyers 14 days to withdraw from an online purchase) | S1-5 to S1-8, S2-5, S2-7, S2-9, F-6, F-7, F-22, F-24, A-01, A-02, A-05, A-09, A-12, CR-2, CR-6, CR-15 | Goal 2. The owner wants no exceptions: "If I make one exception, everyone wants one" (S2-7). | Must | UR-4 | Implemented (RETURN-01) | 1 | SR-13, decision table DT-1, SC-3 |
-| UR-6 | Only staff shall decide a return and put a returned item back in stock. A damaged item shall never go back on sale, and a return shall never add stock twice. | user, functional | S1-9, S1-10, S2-5, S2-6, S2-10, F-9, F-10, F-11, F-19, F-21, A-03, A-08, A-11, CR-3, CR-8, CR-9 | Goal 3. | Must | UR-5 | Decisions implemented (RETURN-03); putting an item back is agreed (RETURN-04) | 1 | SR-2, SR-15, SR-16, SR-17, NFR-2, NFR-4, form FS-2 |
+| UR-6 | Only staff shall decide a return and put a returned item back in stock. A damaged item shall never go back on sale, and a return shall never add stock twice. | user, functional | S1-9, S1-10, S2-5, S2-6, S2-10, F-9, F-10, F-11, F-19, F-21, A-03, A-08, A-11, CR-3, CR-8, CR-9 | Goal 3. | Must | UR-5 | Implemented (RETURN-03, RETURN-04) | 1 | SR-2, SR-15, SR-16, SR-17, NFR-2, NFR-4, form FS-2 |
 | UR-7 | A customer shall be able to see where each of their returns is, and until when an item can still be returned, without calling the store. | user, functional | S2-8, F-23, CR-14, CR-16, CR-17 | Goal 4. "Most calls are 'can I still return this?'" (S2-8). | Should | UR-5, UR-6 | Implemented in the API (RETURN-01, RETURN-05); the pages are deferred with UI-01 | 1 | SR-14, SR-17, SR-18 |
 | UR-8 | Staff shall be able to run the store from simple pages, and customers shall be able to shop and return from them, without an API tool. | user, functional | Scope (SCOPE-01); F-13 (the rules come before the pages) | The owner and staff don't use API tools. | Could | UR-1 to UR-7 | Deferred (UI-01, UI-02, deferred on 2026-12-27 by the scope's fallback) | 1 | SR-7, NFR-2, UI-01 and UI-02 criteria |
 
@@ -175,7 +175,7 @@ Each system requirement refines one or more user requirements. Exceptions, bound
 - Classification: system, functional. Refines UR-2, UR-3. Source: decision K-2; SR-8.
 - Rationale: same as SR-8, for the second way stock changes.
 - Priority: Must. Depends on: SR-9. Status: Implemented (INVENTORY-01, #7: one conditional UPDATE, architecture note D1). Version: 1.
-- Verification: integration test `StockChangeDatabaseTest` against PostgreSQL in CI: a counter sale and an order for the last unit at the same moment (100 runs), and deliveries, counter sales and orders together (25 runs). NFR-3 covers two orders at once.
+- Verification: integration test `StockChangeDatabaseTest` against PostgreSQL in CI: a counter sale and an order for the last unit at the same moment (100 runs), and deliveries, counter sales and orders together (25 runs). `ReturnStepsDatabaseTest` does the same for a returned item and an order (25 runs). NFR-3 covers two orders at once.
 
 ### Order status
 
@@ -214,19 +214,19 @@ Each system requirement refines one or more user requirements. Exceptions, bound
 - Rationale: goal 3; "every refusal needs a reason the customer sees" (S2-6).
 - Priority: Must. Depends on: SR-2, SR-13, SR-17. Status: Implemented (RETURN-03, #13: `POST /returns/<id>/approve` and `/reject`). When staff reject is their own rule, BR-3. Version: 1.
 - Errors (the status codes are a team proposal): a rejection without a reason gets 400, a return that doesn't exist 404, and a return that is not Requested 409. Customers get 403 and anonymous users 401, as in SR-2.
-- Verification: test, `ReturnDecisionTest`, `ReturnDecisionHandlerTest`.
+- Verification: test, `ReturnDecisionTest`, `ReturnDecisionHandlerTest`; integration test `ReturnStepsDatabaseTest.onlyOneDecisionIsSaved` against PostgreSQL in CI (4 staff approve and 4 reject at the same moment, 25 runs).
 
 **SR-16 Record the returned item.** For an Approved return, staff shall record the item as received in good condition, received damaged or incomplete, or never received. Good condition adds the line's quantity to the available stock and makes the return Restocked. Damaged or never received makes it Closed and leaves the stock unchanged. A return shall add stock at most once. The full rule is form FS-2.
 - Classification: system, functional. Refines UR-6. Source: S1-10, S2-5, S2-9, F-10, F-11, F-19, F-24, A-08, A-11, CR-8, CR-9.
 - Rationale: goal 3: a damaged item never goes back on sale, and no return adds stock twice.
-- Priority: Must. Depends on: SR-15. Status: Agreed (RETURN-04, #14). Version: 1.
+- Priority: Must. Depends on: SR-15. Status: Implemented (RETURN-04, #14: `POST /returns/<id>/record`). Version: 1.
 - Boundaries: stock 3, one unit received in good condition: stock 4, Restocked; recording it again leaves 4.
-- Verification: test in RETURN-04.
+- Verification: test, `RecordItemTest`, `RecordItemHandlerTest`; integration test `ReturnStepsDatabaseTest` against PostgreSQL in CI: 8 staff record the same return at the same moment (100 runs), and the stock is added once.
 
 **SR-17 Return status and history.** A return's status shall change only Requested → Approved or Rejected, and Approved → Restocked or Closed. Any other change shall be rejected and the status shall stay the same. Every change shall be saved with its time and the user who made it. Staff shall see the list of returns waiting for a decision.
 - Classification: system, functional. Refines UR-6, UR-7. Source: S1-9, F-9, CR-7; the state diagram; RETURN-05's card.
 - Rationale: the owner wants a name and a time on every decision (S1-9), and a return that could jump or go back between states could add stock twice or reopen a closed request (goal 3). Staff need the waiting list to decide at all.
-- Priority: Must. Depends on: SR-13. Status: Implemented (RETURN-05, #15); staff approve and reject with RETURN-03, and restock or close with RETURN-04. Version: 1.
+- Priority: Must. Depends on: SR-13. Status: Implemented (RETURN-05, #15); staff approve and reject since RETURN-03, and restock or close since RETURN-04. Version: 1.
 - Errors (the status codes are a team proposal): a change that isn't in the state diagram gets 409 and the status stays the same (the decisions: SR-15). The waiting list answers 401 without a valid session and 403 to customers. If the database can't be reached, the answer is 503.
 - Verification: test, `ReturnStepsTest`, `ReturnHistoryTest`, `ReturnListsTest`; the steps are in `ReturnStatus.previous()`, and they agree with the state diagram (review).
 
@@ -288,9 +288,9 @@ Each NFR names what is measured, the threshold and the conditions. TEST-01 (#38)
 - Classification: system, non-functional (security). Refines UR-6, SR-2. Source: team, risk R-08, USER-01 (architecture note D8).
 - Rationale: goal 3 only holds if a customer can't act as staff, and a leaked password or hash in a public repository would let anyone sign in as staff.
 - Measure: the stored hash format and its parameters; the share of staff-only endpoints with an automated test for the 401 and the 403 answer; plain passwords or hashes found in the repository.
-- Conditions: the code on `main` and the seed data; the check is repeated for each new staff-only endpoint: changing stock (INVENTORY-01, `POST /stock/<id>/add` and `/subtract`), marking an order shipped or delivered (ORDER-03, `POST /orders/<id>/ship` and `/deliver`, PR #55), deciding a return (RETURN-03, `POST /returns/<id>/approve` and `/reject`), recording a returned item (RETURN-04) and the list of returns waiting for a decision (RETURN-05).
+- Conditions: the code on `main` and the seed data; the check is repeated for each new staff-only endpoint: changing stock (INVENTORY-01, `POST /stock/<id>/add` and `/subtract`), marking an order shipped or delivered (ORDER-03, `POST /orders/<id>/ship` and `/deliver`, PR #55), deciding a return (RETURN-03, `POST /returns/<id>/approve` and `/reject`), recording a returned item (RETURN-04, `POST /returns/<id>/record`) and the list of returns waiting for a decision (RETURN-05).
 - Threshold: 600,000 iterations or more and 16-byte salts; 100% of staff-only endpoints tested for both answers; 0 real passwords or hashes in the repository. The placeholder `change-me` in `.env.example` and the README isn't a real password and doesn't count (risk R-08).
-- Priority: Must. Depends on: SR-2. Status: Implemented for USER-01 (`PasswordHasherTest`, `StaffOnlyTest`), ORDER-03 (`OrderStepHandlerTest.onlyStaffMoveAnOrder`, `onlyStaffRecordADelivery`), RETURN-05 (`ReturnListsTest.onlyStaffSeeTheWaitingList`), INVENTORY-01 (`StockHandlerTest.onlyStaffChangeStock`) and RETURN-03 (`ReturnDecisionHandlerTest.onlyStaffDecide`); each staff-only card adds its endpoint's tests. Version: 1.
+- Priority: Must. Depends on: SR-2. Status: Implemented for USER-01 (`PasswordHasherTest`, `StaffOnlyTest`), ORDER-03 (`OrderStepHandlerTest.onlyStaffMoveAnOrder`, `onlyStaffRecordADelivery`), RETURN-05 (`ReturnListsTest.onlyStaffSeeTheWaitingList`), INVENTORY-01 (`StockHandlerTest.onlyStaffChangeStock`), RETURN-03 (`ReturnDecisionHandlerTest.onlyStaffDecide`) and RETURN-04 (`RecordItemHandlerTest.onlyStaffRecordTheItem`); each staff-only card adds its endpoint's tests. Version: 1.
 - Verification: test and review (the reviewer of every PR that touches seed data or configuration checks it, R-08).
 
 ## Organisational requirements
@@ -434,3 +434,4 @@ The working agreement asks that a card's criteria change with a comment saying w
 |---|---|---|
 | 1 | 2026-12-27 | First version: UR-1 to UR-8, SR-1 to SR-18, NFR-1 to NFR-4, OR-1 to OR-6, FS-1, FS-2, DT-1, the candidates, conflicts K-1 to K-6 and the card changes (REQUIREMENTS-02). Priorities and team proposals agreed with the client on 2026-12-27; the pages and CR-12 deferred. UR-4, SR-11 and SR-12 marked Implemented after ORDER-03 merged (review of PR #56); UR-5, SR-13 and SR-14 after RETURN-01, UR-7, SR-17 and SR-18 after RETURN-05, UR-2, SR-8 and NFR-3 after ORDER-02, UR-3, SR-9 and SR-10 after INVENTORY-01, and SR-15 after RETURN-03 (2026-12-29). INVENTORY-01 also added to SR-9 what happens to an addition that is too large to store, and RETURN-03 added SR-15's status codes and BR-3 (A-13) |
 | 2 | 2026-12-29 | REQUIREMENTS-04: `requirements.md` becomes this SRS. New sections: introduction, scope, stakeholders, glossary, interfaces, models, assumptions and change history; no requirement's rule changed, so each is still version 1. The baseline is reviewed by the client role-player, not from outside the team. After the client role-player's review ([review record](srs-review.md)): the user requirements' lists of system requirements agree with the Refines lines, errors for SR-11, SR-12, SR-17 and SR-18, one term "out of stock", BR-4, BR-1 and K-6 corrected, CR-18 to CR-20 deferred, RETURN-06's impact on UR-5 and SR-14 |
+| 3 | 2026-12-29 | RETURN-04: UR-6 and SR-16 marked Implemented; the new tests added to SR-10, SR-15, SR-16 and NFR-4. No requirement changed, so each is still version 1 and the change log has no row for it |

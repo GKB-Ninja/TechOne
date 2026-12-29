@@ -52,7 +52,8 @@ public final class ReturnService {
 
     /**
      * The same step with the reason the customer sees. Only a rejected or closed return has one
-     * (RETURN-03), so the customer never sees a reason on another step.
+     * (RETURN-03), so the customer never sees a reason on another step. The step to Restocked also
+     * adds the item to the stock, in the same transaction (RETURN-04).
      *
      * @throws IllegalArgumentException if another step has a reason; then nothing changes
      */
@@ -69,6 +70,9 @@ public final class ReturnService {
                     throw new ReturnNotFoundException(returnId);
                 }
                 throw new InvalidReturnStepException(returnId, status);
+            }
+            if (status == ReturnStatus.RESTOCKED) {
+                transaction.addToStock(returnId);
             }
             transaction.saveChange(returnId, new ReturnStatusChange(
                     status.previous(), status, clock.instant(), user.id(), reason));
@@ -98,6 +102,19 @@ public final class ReturnService {
             throw new MissingReasonException();
         }
         moveTo(staff, returnId, ReturnStatus.REJECTED, Optional.of(reason.strip()));
+    }
+
+    /**
+     * Staff record what happened to the item of an Approved return (RETURN-04, SR-16, form FS-2). An
+     * item in good condition goes back in stock and the return becomes Restocked. For any other
+     * outcome the stock stays the same and the return becomes Closed, with a reason the customer sees.
+     *
+     * @throws ReturnNotFoundException if there is no return with this id
+     * @throws InvalidReturnStepException if the return is not Approved, so a return never adds stock
+     *         twice; then nothing changes
+     */
+    public void recordItem(User staff, long returnId, ItemOutcome outcome) {
+        moveTo(staff, returnId, outcome.status(), outcome.reason());
     }
 
     /** The customer's own returns, oldest first (RETURN-05, SR-18). */

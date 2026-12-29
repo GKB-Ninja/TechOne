@@ -3,6 +3,7 @@ package com.techone.catalog;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.techone.AtOnce;
 import com.techone.TestDatabase;
 import com.techone.order.InsufficientStockException;
 import com.techone.order.JdbcOrderRepository;
@@ -17,12 +18,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.Callable;
-import java.util.concurrent.CyclicBarrier;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
@@ -43,7 +38,6 @@ class StockChangeDatabaseTest {
     private static InventoryService inventory;
     private static OrderService orders;
     private static User customer;
-    private static ExecutorService people;
 
     @BeforeAll
     static void connect() throws SQLException {
@@ -53,14 +47,6 @@ class StockChangeDatabaseTest {
         orders = new OrderService(new JdbcOrderRepository(database.url(), database.user(), database.password()),
                 new SimulatedPaymentGateway(), Clock.systemUTC());
         customer = database.newUser(Role.CUSTOMER);
-        people = Executors.newCachedThreadPool();
-    }
-
-    @AfterAll
-    static void stop() {
-        if (people != null) {
-            people.shutdownNow();
-        }
     }
 
     @Test
@@ -108,7 +94,7 @@ class StockChangeDatabaseTest {
     void onlyOneGetsTheLastUnit() throws Exception {
         long product = database.newProduct(1);
 
-        List<String> outcomes = atOnce(List.of(() -> sellAtTheCounter(product), () -> order(product)));
+        List<String> outcomes = AtOnce.run(List.of(() -> sellAtTheCounter(product), () -> order(product)));
 
         assertEquals(List.of(DONE, NOT_ENOUGH_STOCK), outcomes.stream().sorted().toList());
         assertEquals(0, stockInCatalogue(product));
@@ -125,7 +111,7 @@ class StockChangeDatabaseTest {
             changes.add(() -> order(product));
         }
 
-        assertEquals(Collections.nCopies(12, DONE), atOnce(changes));
+        assertEquals(Collections.nCopies(12, DONE), AtOnce.run(changes));
         assertEquals(10 + 4 * 5 - 4 - 4, stockInCatalogue(product));
     }
 
@@ -150,23 +136,6 @@ class StockChangeDatabaseTest {
         } catch (InsufficientStockException e) {
             return NOT_ENOUGH_STOCK;
         }
-    }
-
-    /** Runs each change in its own thread. They wait for each other, so they start together. */
-    private static List<String> atOnce(List<Callable<String>> changes) throws Exception {
-        CyclicBarrier together = new CyclicBarrier(changes.size());
-        List<Future<String>> running = new ArrayList<>();
-        for (Callable<String> change : changes) {
-            running.add(people.submit(() -> {
-                together.await(10, TimeUnit.SECONDS);
-                return change.call();
-            }));
-        }
-        List<String> outcomes = new ArrayList<>();
-        for (Future<String> change : running) {
-            outcomes.add(change.get(30, TimeUnit.SECONDS));
-        }
-        return outcomes;
     }
 
     private static int stockInCatalogue(long product) {
