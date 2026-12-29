@@ -1,6 +1,6 @@
 # Scope
 
-Card: SCOPE-01 (#26). Version 9, 2026-12-28.
+Card: SCOPE-01 (#26). Version 12, 2026-12-29.
 
 This file says what TechOne does, what it leaves out, and whether it fits in the project's six weeks. Related documents: the [proposal](proposal.md), the [risk register](risks.md) and the [architecture note](design/architecture-note.md). The scope only changes through the board (see [Changing the scope](#changing-the-scope)).
 
@@ -8,7 +8,7 @@ Source: assignment section 13, topic "Online Technology Store" (the guide number
 
 ## Problem
 
-The client is a small technology retailer. It is simulated: no real company is behind it (assignment section 2). Team members take turns playing its owner (Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2 and the question during RETURN-03, Beytullah Arslan in the question round during REQUIREMENTS-02). The client, its goals and the stakeholders are described in [client.md](client.md) (REQUIREMENTS-01 #4).
+The client is a small technology retailer. It is simulated: no real company is behind it (assignment section 2). Team members take turns playing its owner (Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2, the question during RETURN-03 and the review of the SRS in REQUIREMENTS-04, Beytullah Arslan in the question round during REQUIREMENTS-02). The client, its goals and the stakeholders are described in [client.md](client.md) (REQUIREMENTS-01 #4).
 
 The retailer wants to sell a small range of technology products online. Three things go wrong if this is done carelessly:
 
@@ -98,6 +98,9 @@ These are left out of the MVP but could come later. Each one would be added as a
 | A reason the customer writes on a return request | The owner chose to judge an item's condition only when the parcel is opened (client log, S2-10). | No reason field; a damaged item closes the return with stock unchanged. |
 | Staff ordering for a phone customer | Ordering is the customer's action (client log, S2-4). | Phone customers are sent to the site. |
 | Browser pages for customers and staff (UI-01, UI-02) | RETURN-05 wasn't Done at the 2026-12-22 check, so the fallback below applies; the rules come before the pages (S1-12). | Customers and staff use the JSON API, as the README shows; the acceptance tests are at API level (TEST-01). |
+| A staff list of the orders waiting to be shipped (CR-18) | Found in the review of the SRS (REQUIREMENTS-04); the owner agreed it can wait. | Staff find an order to ship by its id; customers have their own order list. |
+| A staff list of approved returns with their approval date (CR-19) | Found in the review of the SRS; the owner agreed it can wait. | Staff keep track of approved returns outside TechOne (BR-1). |
+| A view of who decided each return, for the owner (CR-20) | Found in the review of the SRS; the owner agreed it can wait (S1-9). | Who decided is saved with each status change (SR-17), in the database only. |
 | Naming each short product and its stock in a refused order (CR-12, SR-7) | It needs an API change in a Done card and was planned with the customer pages; the client agreed to wait (client log, R2-3). | The 409 answer names the first short product by its id. |
 
 ## Out of scope
@@ -170,6 +173,8 @@ When the instructor replies, or makes another decision that affects the scope:
 | 5 | 2026-12-17 | SETUP-05 | Feasibility: the test environment is chosen (a GitHub Actions runner), described plainly without quoting the assignment. No scope change. |
 | 6 | 2026-12-19 | REQUIREMENTS-03 | Client: team members take turns playing the owner instead of Kerem alone. Deferred features: a return reason written by the customer and staff ordering for a phone customer, both from session 2 (S2-10, S2-4). A-12 is marked as confirmed in S2-9. The MVP doesn't change. |
 | 7 | 2026-12-28 | ORDER-03 | Interfaces: the delivery service is simulated by a message that staff send, not by a `DeliveryGateway` class. No scope change. |
-| 8 | 2026-12-28 | REQUIREMENTS-02 | Inventory capability and intended outcome: staff add or subtract an amount instead of setting a total, so a stock change can't overwrite an order ([requirements.md](requirements.md), K-2, from S2-4). The capability stays the same. |
+| 8 | 2026-12-28 | REQUIREMENTS-02 | Inventory capability and intended outcome: staff add or subtract an amount instead of setting a total, so a stock change can't overwrite an order ([srs.md](srs.md), K-2, from S2-4). The capability stays the same. |
 | 9 | 2026-12-28 | REQUIREMENTS-02 | The fallback in "If we run out of time" is applied: the browser pages (UI-01, UI-02) and CR-12 move to the deferred features; RELEASE-01 no longer waits for UI-02 (team and client, 2026-12-27). The fallback is marked as agreed at the 2026-12-15 check, and Beytullah is named among the team members who played the client. |
 | 10 | 2026-12-29 | RETURN-03 | Client: Gökhan Koray also played the owner in the question during RETURN-03 (review of PR #61). No scope change. |
+| 11 | 2026-12-29 | REQUIREMENTS-04 | Client: Gökhan Koray plays the owner in the review of the SRS; `requirements.md` is now `srs.md`. The header said version 9 since version 10 (review of PR #61). No scope change. |
+| 12 | 2026-12-29 | REQUIREMENTS-04 | Deferred features: CR-18 to CR-20, the three views the owner found missing in the review of the SRS ([review record](srs-review.md)). He agreed they can wait. |

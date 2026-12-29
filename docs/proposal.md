@@ -1,6 +1,6 @@
 # Project proposal: TechOne
 
-Card: SCOPE-01 (#26). Version 6, 2026-12-27.
+Card: SCOPE-01 (#26). Version 9, 2026-12-29.
 
 Assignment asks each team to submit a concise proposal for scope approval. When the instructor replies, we record it in [scope.md](scope.md#instructor-decisions-that-affect-the-scope) and keep a copy of the messages in `docs/evidence/instructor/`. To keep this file short, the details live in the linked documents.
 
@@ -22,7 +22,7 @@ Kanban has no fixed roles. Every member does requirements work, tests, implement
 
 ## Client
 
-A small technology retailer selling a small range of products, such as laptops, displays and accessories. The client is simulated: no real company is behind it. Team members take turns playing the retailer's owner (Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2 and the question during RETURN-03, Beytullah Arslan in the question round during REQUIREMENTS-02). On 2026-12-09 the instructor told us in person that a team member may play the client ([scope.md, Instructor decisions](scope.md#instructor-decisions-that-affect-the-scope)). REQUIREMENTS-01 (#4) records the full client profile in `docs/client.md`.
+A small technology retailer selling a small range of products, such as laptops, displays and accessories. The client is simulated: no real company is behind it. Team members take turns playing the retailer's owner (Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2, the question during RETURN-03 and the review of the SRS in REQUIREMENTS-04, Beytullah Arslan in the question round during REQUIREMENTS-02). On 2026-12-09 the instructor told us in person that a team member may play the client ([scope.md, Instructor decisions](scope.md#instructor-decisions-that-affect-the-scope)). REQUIREMENTS-01 (#4) records the full client profile in `docs/client.md`.
 
 ## Problem and expected value
 
@@ -51,7 +51,7 @@ Supporting work: accounts and roles (USER-01) and minimal browser pages for cust
 
 ## Deferred features and out of scope
 
-**Deferred** (could come later): order cancellation with stock release, refunds for approved returns, partial-line returns, a return reason written by the customer, staff ordering for a phone customer, the browser pages (UI-01, UI-02), and naming each short product and its stock in a refused order (CR-12).
+**Deferred** (could come later): order cancellation with stock release, refunds for approved returns, partial-line returns, a return reason written by the customer, staff ordering for a phone customer, the browser pages (UI-01, UI-02), naming each short product and its stock in a refused order (CR-12), and three views found in the review of the SRS: the orders waiting to be shipped for staff (CR-18), the approved returns with their approval date for staff (CR-19), and who decided each return for the owner (CR-20).
 
 **Out of scope:** production payment gateways, external marketplace integration, warranty repair workflows, real couriers, real customer data, self-registration, notifications, and a public launch. Reasons: [scope.md](scope.md#deferred-features).
 
@@ -125,7 +125,7 @@ When two customers order the last unit at the same time, exactly one order is cr
 
 - **Client sessions:** a team member in the client role, in turns, about once a week, starting with the first interview (REQUIREMENTS-01). Each session is recorded in `docs/client-log.md`. Unanswered questions become numbered assumptions.
 - **A second elicitation technique:** a walkthrough of the running app with the client role-player (REQUIREMENTS-03, session 2).
-- **Independent review:** the client role-player reviews the SRS in role (REQUIREMENTS-04).
+- **Independent review:** the client role-player reviews the SRS in role (REQUIREMENTS-04): Gökhan Koray Bülbül, as the owner.
 
 ## Change challenge
 
@@ -154,3 +154,5 @@ The topic's change challenge: a different return eligibility rule for one produc
 | 5 | 2026-12-19 | REQUIREMENTS-03: team members take turns playing the client. The second elicitation technique is the walkthrough of the running app; Q3 is marked as confirmed in S1-9 |
 | 6 | 2026-12-27 | REQUIREMENTS-02: the browser pages are deferred by the scope's fallback; staff add or subtract stock; the deferred list matches `scope.md` (it was missing the return reason and staff ordering for a phone customer from REQUIREMENTS-03, and now has the pages and CR-12); Beytullah is named among the team members who played the client |
 | 7 | 2026-12-29 | RETURN-03: Gökhan Koray also played the client in the question during RETURN-03 (review of PR #61) |
+| 8 | 2026-12-29 | REQUIREMENTS-04: Gökhan Koray plays the owner in the review of the SRS. The header said version 6 since version 7 (review of PR #61) |
+| 9 | 2026-12-29 | REQUIREMENTS-04: the deferred list matches `scope.md` again, with CR-18 to CR-20 from the review of the SRS (review of PR #62) |
