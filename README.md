@@ -51,7 +51,7 @@ Sign in with a POST to `/sign-in`:
   curl -X POST http://localhost:4567/sign-in -H "Content-Type: application/json" -d '{"email":"staff1@techone.test","password":"change-me"}'
   ```
 
-The answer has a `token` and the account's `role`, `CUSTOMER` or `STAFF`. A wrong email or password gets 401. Send the token as `Authorization: Bearer <token>` with later requests. Staff-only actions (INVENTORY-01, RETURN-03) answer 401 without a valid token and 403 to customers. Sessions are kept in memory, so they end when the app restarts.
+The answer has a `token` and the account's `role`, `CUSTOMER` or `STAFF`. A wrong email or password gets 401. Send the token as `Authorization: Bearer <token>` with later requests. Staff-only actions, such as changing a product's stock, answer 401 without a valid token and 403 to customers. Sessions are kept in memory, so they end when the app restarts.
 
 If you change `SEED_PASSWORD` later, the accounts keep the password they already have. Reset the database (below) to use the new one.
 
@@ -135,6 +135,30 @@ A signed-in customer sees their own returns, and only those, with a GET to `/ret
 Each return in the customer's list has its `id`, `orderId`, `orderLineId`, `productId`, `productName`, `quantity`, `status` and `changes`, the date of every status change (in UTC). It also has a `reason` when there is one, for a rejected or closed return, and a `nextStep` while it is approved. It doesn't say which member of staff decided. The waiting list has the item, the `customerId` and `requestedAt`.
 
 Without a valid token both lists answer 401. The customer's list answers 403 to staff, and the waiting list 403 to customers.
+
+### Change a product's stock
+
+Staff add the goods that arrived to a product's stock, or subtract what was sold at the counter. Both are POST requests with a staff account's token:
+
+- `/stock/<product id>/add`: goods arrived.
+- `/stock/<product id>/subtract`: sold at the counter.
+
+The body has the number of units as `amount`. `$staff` and `$STAFF` hold the token, as in "Follow an order until it is delivered":
+
+- Windows (PowerShell):
+  ```
+  Invoke-RestMethod -Method Post -Uri http://localhost:4567/stock/1/add -Headers @{Authorization = "Bearer $staff"} -ContentType "application/json" -Body '{"amount":10}'
+  Invoke-RestMethod -Method Post -Uri http://localhost:4567/stock/1/subtract -Headers @{Authorization = "Bearer $staff"} -ContentType "application/json" -Body '{"amount":2}'
+  ```
+- macOS or Linux:
+  ```
+  curl -X POST http://localhost:4567/stock/1/add -H "Authorization: Bearer $STAFF" -H "Content-Type: application/json" -d '{"amount":10}'
+  curl -X POST http://localhost:4567/stock/1/subtract -H "Authorization: Bearer $STAFF" -H "Content-Type: application/json" -d '{"amount":2}'
+  ```
+
+The answer is 200 with the product's `id` and its new `availableStock`, and `/products` shows the new stock at once. An order placed at the same moment still counts, because the database adds to or subtracts from the stock it has at that moment. For the same reason, sending a request twice changes the stock twice.
+
+The amount is a whole number of 1 or more. Anything else gets 400: 0, a negative number, a fraction or a body that isn't this JSON. So does an addition that would take the stock above 2,147,483,647, the largest number the database can hold. Subtracting more than there is in stock gets 409, and a product that doesn't exist gets 404. A customer's token gets 403, and no valid token 401. In all these cases no stock changes.
 
 ### Reset the database to the seed data
 

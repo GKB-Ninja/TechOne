@@ -30,6 +30,82 @@ The Red failure has to come from the missing behaviour, not from the environment
 - Refactor: <commit link, or "none needed because …">
 -->
 
+## INVENTORY-01 staff change a product's stock with POST /stock, and everyone else is refused
+
+- Who: Gökhan Koray Bülbül. Test and code drafted by AI (see the AI usage log); Gökhan Koray made each commit and push.
+- Requirement / card: INVENTORY-01 (#7), staff add or subtract stock and "the catalogue shows the new stock at once", and "customers and anonymous users can't change stock"; SR-9 with its status codes, NFR-4.
+- Test: `StockHandlerTest` (9 tests)
+- Red: [4bb1ef9](https://github.com/GKB-Ninja/TechOne/commit/4bb1ef969cd38644b35ea40c167431fe6f3265d7), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52412186169)
+  ```
+  [ERROR]   StockHandlerTest.addingTooMuchGets400:138 expected: <400> but was: <501>
+  [ERROR]   StockHandlerTest.databaseDownGets503:192 expected: <503> but was: <501>
+  [ERROR]   StockHandlerTest.getGets405:171 expected: <405> but was: <501>
+  [ERROR]   StockHandlerTest.invalidAmountGets400:128 adding {"amount":0} ==> expected: <400> but was: <501>
+  [ERROR]   StockHandlerTest.staffAddStock:92 expected: <200> but was: <501>
+  [ERROR]   StockHandlerTest.staffSubtractStock:105 expected: <200> but was: <501>
+  [ERROR]   StockHandlerTest.subtractingBelow0Gets409:115 expected: <409> but was: <501>
+  [ERROR]   StockHandlerTest.unknownProductGets404:149 /stock/999/add ==> expected: <404> but was: <501>
+  [ERROR] Tests run: 145, Failures: 8, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 137 tests passed. The `StockHandler` skeleton answered 501 to every request. `onlyStaffChangeStock` already passed, because `StaffOnly` from USER-01 wraps the skeleton.
+- Green: [32f45b2](https://github.com/GKB-Ninja/TechOne/commit/32f45b262f015ba33aea9c455f4208079d3f33d0), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52413698896)
+  ```
+  [INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.684 s -- in com.techone.catalog.StockHandlerTest
+  [INFO] Tests run: 145, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+  The database step after it ([8a83116](https://github.com/GKB-Ninja/TechOne/commit/8a83116ad621c1a09a37e3231ad3b1bc46d0b238), not a TDD cycle) saves the changes in PostgreSQL and serves `/stock` in the app. It was checked once with the built app and a temporary PostgreSQL 17: every answer above, the largest stock that fits, and 503 after the database was stopped.
+  `StockChangeDatabaseTest` (not a TDD cycle either, because the behaviour was already there) checks the UPDATE against CI's database in every run, also while customers order the same product (SR-10). To see that it catches a lost change, it also ran once on a copy of the code that reads the stock and writes back a new total: 78 of its 129 tests failed.
+- Refactor: none needed because the handler has the same shape as `OrderStepHandler`. Four handlers now read a JSON body in a similar way, but one shared helper would change the handlers of three other cards.
+
+## INVENTORY-01 an impossible amount, stock or product is refused, and the stock stays the same
+
+- Who: Gökhan Koray Bülbül. Test and code drafted by AI (see the AI usage log); Gökhan Koray made each commit and push.
+- Requirement / card: INVENTORY-01 (#7), "an amount of 0, a negative amount, a fraction or an unknown product is rejected" and "a subtraction that would take the stock below 0 is rejected" (SR-9). The fraction is in the cycle above, because the handler refuses it. SR-9 didn't say what happens to an addition that is too large to store, so this card added it.
+- Test: `InventoryServiceTest`: `subtractingMoreThanTheStockIsRejected`, `amount0IsRejected`, `negativeAmountIsRejected`, `addingTooMuchIsRejected`, `unknownProductIsRejected`
+- Red: [95a24b1](https://github.com/GKB-Ninja/TechOne/commit/95a24b1888d4f5e1bb3254d1db04d78a8c26832e), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52411002240)
+  ```
+  [ERROR]   InventoryServiceTest.addingTooMuchIsRejected:86 Unexpected exception type thrown, expected: <com.techone.catalog.InvalidAmountException> but was: <java.util.NoSuchElementException>
+  [ERROR]   InventoryServiceTest.amount0IsRejected:68 Expected com.techone.catalog.InvalidAmountException to be thrown, but nothing was thrown.
+  [ERROR]   InventoryServiceTest.negativeAmountIsRejected:77 Expected com.techone.catalog.InvalidAmountException to be thrown, but nothing was thrown.
+  [ERROR]   InventoryServiceTest.subtractingMoreThanTheStockIsRejected:60 Unexpected exception type thrown, expected: <com.techone.catalog.NotEnoughStockException> but was: <java.util.NoSuchElementException>
+  [ERROR]   InventoryServiceTest.unknownProductIsRejected:94 Unexpected exception type thrown, expected: <com.techone.catalog.ProductNotFoundException> but was: <java.util.NoSuchElementException>
+  [ERROR] Tests run: 136, Failures: 5, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 131 tests passed. An amount of 0 or less was accepted. The other three changes were refused without a reason: the service failed with `NoSuchElementException`.
+- Green: [0b805b7](https://github.com/GKB-Ninja/TechOne/commit/0b805b775074b851a9a6baaa8bf270bde773450e), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52411792951)
+  ```
+  [INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in com.techone.catalog.InventoryServiceTest
+  [INFO] Tests run: 136, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: none needed because both methods already share their rules, in `requireAtLeast1` and `change`.
+
+## INVENTORY-01 staff add units to a product's stock and subtract them
+
+- Who: Gökhan Koray Bülbül. Test and code drafted by AI (see the AI usage log); Gökhan Koray made each commit and push.
+- Requirement / card: INVENTORY-01 (#7), "staff can add a whole number of units of 1 or more to a product's stock, or subtract one, and the catalogue shows the new stock at once", and "with stock 3, subtracting 3 leaves 0" (SR-9).
+- Test: `InventoryServiceTest`: `addingRaisesTheStock`, `subtractingLowersTheStock`, `subtractingTheWholeStockLeaves0`
+- Red: [736c4ce](https://github.com/GKB-Ninja/TechOne/commit/736c4ce8f06f185b2dedc8e4e930cf863222de40), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52409095991)
+  ```
+  [ERROR]   InventoryServiceTest.addingRaisesTheStock:34 expected: <13> but was: <3>
+  [ERROR]   InventoryServiceTest.subtractingLowersTheStock:43 expected: <2> but was: <3>
+  [ERROR]   InventoryServiceTest.subtractingTheWholeStockLeaves0:52 expected: <0> but was: <3>
+  [ERROR] Tests run: 90, Failures: 3, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 87 tests passed. The `InventoryService` skeleton changed nothing, so the catalogue still showed the old stock.
+- Green: [6106828](https://github.com/GKB-Ninja/TechOne/commit/6106828929526dc42270cc7b5b0eb0856baea61d), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52410425064)
+  ```
+  [INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.techone.catalog.InventoryServiceTest
+  [INFO] Tests run: 131, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+  CI tests the branch merged with `main`, and RETURN-05 was merged in between. That is why the total grew by more than this cycle's tests.
+- Refactor: none needed because both methods are one line and use the same `StockRepository.change`.
+
 ## ORDER-02 two orders for the last unit at once: one is placed, the other gets not enough stock
 
 - Who: Kerem Özakça. Test and code drafted by AI (Claude), checked by Kerem; Kerem made each commit and push. How to record the Red was agreed in the team (Gökhan Koray, Beytullah), see below.

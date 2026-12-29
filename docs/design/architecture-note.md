@@ -1,6 +1,6 @@
 # DESIGN-01 Architecture note
 
-Card: DESIGN-01. Status: v10, for team review.
+Card: DESIGN-01. Status: v11, for team review.
 
 ## Diagrams and cards
 
@@ -50,6 +50,8 @@ RETURN-01's names match the diagrams: `ReturnHandler`, `ReturnService` and `Retu
 
 RETURN-05 follows the state diagram, and `ReturnStatusChange` is the class in the class diagram. The diagram's `approve`, `reject`, `restock` and `closeWithoutRestock` are one method, `ReturnService.moveTo` (D11). `ReturnRequest` has no `reason`, `decidedAt`, `decisionNote` or "decided by": they are in the history, where each change has its time, its user and the reason the customer sees. `TrackedReturn` is a return with its item (`ReturnedItem`) and its history, for the two lists.
 
+INVENTORY-01's `StockHandler` and `InventoryService` have the names in the overview diagram. The diagram's `ProductRepository` is two interfaces in the code: `ProductRepository` only reads, for the public catalogue, and `StockRepository` changes the stock. `JdbcProductRepository` implements both.
+
 ## Responsibilities
 
 | Layer | Responsibility |
@@ -67,7 +69,9 @@ The UPDATE only lowers the stock when enough stock is left. If no row changes, t
 In the code (ORDER-01): `JdbcOrderRepository` runs `UPDATE product SET available_stock = available_stock - ? WHERE id = ? AND available_stock >= ? RETURNING price` for each line, then saves the order in `customer_order` and `order_line`, all in one transaction. Each line keeps the price it was ordered at. `OrderService` reserves the lines in productId order: each reserved product stays locked until the transaction ends, so two orders for the same products lock them in the same order and can't wait for each other (review of PR #51).
 The table's `CHECK (available_stock >= 0)` (`V2__catalog.sql`) is a second guard: even without the condition, the stock can't go below 0. But then the second order fails with a database error instead of the insufficient-stock answer, so the condition is what gives the customer the right answer.
 In the test (ORDER-02): `LastUnitTest` sends two orders for the last unit together, 100 times in one test run, against the CI job's own PostgreSQL (`docs/ci.md`, "Test database").
-Trade-off: this test needs a real database, so it is an integration test.
+In the code (INVENTORY-01): staff change the stock with the same kind of UPDATE. `JdbcProductRepository` runs `UPDATE product SET available_stock = available_stock + ? WHERE id = ? AND available_stock + CAST(? AS BIGINT) BETWEEN 0 AND 2147483647 RETURNING available_stock`, with a negative number for a counter sale. The database changes the stock it has at that moment, so an order and a stock change at the same time both count, and neither overwrites the other (SR-10). 2147483647 is the largest number the column holds. Without that limit, an addition that is too large would fail with a database error.
+In the test (INVENTORY-01): `StockChangeDatabaseTest` uses the same database. It runs a counter sale and an order for the last unit at the same moment, 100 times, and deliveries, counter sales and orders together, 25 times.
+Trade-off: these tests need a real database, so they are integration tests.
 
 **D2. Business rules live in services, handlers stay thin.**
 Rules can be tested with TDD without starting a server. A new endpoint cannot skip the staff check.
@@ -92,7 +96,7 @@ Chosen by the team on USER-01 (#17), 2026-12-14. `/sign-in` is the first endpoin
 Trade-off: one more dependency (Gson 2.15.0, Apache-2.0, which brings only `error_prone_annotations`). `CatalogHandler` still writes its JSON by hand until a card changes it.
 
 **D7. Sessions are kept in memory, behind a random token.**
-`/sign-in` answers with a random 32-byte token, and later requests send it as `Authorization: Bearer <token>`. `Sessions.signedInUser` reads that header for every handler. `StaffOnly` wraps every staff-only handler: it answers 401 or 403 and never runs the action unless `Access.requireStaff` lets the user through. The rule itself is in `Access`, tested without HTTP (D2).
+`/sign-in` answers with a random 32-byte token, and later requests send it as `Authorization: Bearer <token>`. `Sessions.signedInUser` reads that header for every handler. `StaffOnly` wraps every staff-only handler: it answers 401 or 403 and never runs the action unless `Access.requireStaff` lets the user through. The rule itself is in `Access`, tested without HTTP (D2). Changing stock has its own address, `/stock/`, apart from the public `/products`, so `StaffOnly` can wrap everything under it.
 Trade-off: sessions end when the app restarts, never expire and only work with one app instance. That is enough for the MVP, which runs one container.
 
 **D8. The seed accounts get their password from `.env`.**
@@ -168,3 +172,4 @@ Each answer must come from the client or the instructor. The simulated client co
 | v8 | 2026-12-29 | RETURN-01: its names against the diagrams and `ReturnEligibility` as DT-1; D3 and D5 in the code (store time for the window, the UNIQUE constraint and its 409) |
 | v9 | 2026-12-29 | RETURN-05: D11, a return's status and its history change in one transaction; its names against the class diagram |
 | v10 | 2026-12-29 | ORDER-02: D1's test against a real database, and the CHECK constraint as a second guard |
+| v11 | 2026-12-29 | INVENTORY-01: how staff change the stock in D1, with its test; `/stock/` as its own address in D7; its names against the overview diagram |
