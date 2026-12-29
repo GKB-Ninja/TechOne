@@ -52,7 +52,8 @@ public final class ReturnService {
 
     /**
      * The same step with the reason the customer sees. Only a rejected or closed return has one
-     * (RETURN-03), so the customer never sees a reason on another step.
+     * (RETURN-03), so the customer never sees a reason on another step. The step to Restocked also
+     * adds the item to the stock, in the same transaction (RETURN-04).
      *
      * @throws IllegalArgumentException if another step has a reason; then nothing changes
      */
@@ -69,6 +70,9 @@ public final class ReturnService {
                     throw new ReturnNotFoundException(returnId);
                 }
                 throw new InvalidReturnStepException(returnId, status);
+            }
+            if (status == ReturnStatus.RESTOCKED) {
+                transaction.addToStock(returnId);
             }
             transaction.saveChange(returnId, new ReturnStatusChange(
                     status.previous(), status, clock.instant(), user.id(), reason));
@@ -110,7 +114,7 @@ public final class ReturnService {
      *         twice; then nothing changes
      */
     public void recordItem(User staff, long returnId, ItemOutcome outcome) {
-        // Skeleton for the failing test: nothing is recorded yet.
+        moveTo(staff, returnId, outcome.status(), outcome.reason());
     }
 
     /** The customer's own returns, oldest first (RETURN-05, SR-18). */
