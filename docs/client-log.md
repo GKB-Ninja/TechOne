@@ -32,6 +32,29 @@ REQUIREMENTS-02 depends on all of them, so it isn't repeated in each row.
 
 Newest on top.
 
+### Change request during RETURN-06: a longer return window for laptops
+
+| | |
+|---|---|
+| Date | 2026-12-29 |
+| Where | Written, on card RETURN-06 (#36), after the requirements baseline was tagged |
+| Client | Gökhan Koray Bülbül in role as the store's owner (simulated client) |
+| Team members | Kerem (asks and writes the record) |
+| Why it was asked | RETURN-06, the topic's change challenge (assignment section 13): one product category gets its own return rule. The baseline (`requirements-baseline-1`) has one rule for everyone, so this is the first change through the [change log](change-log.md) (CH-1). |
+
+| Question | Answer |
+|---|---|
+| Which category gets its own rule? | "Laptops. Displays and Accessories keep their 14 days." |
+| How long is the new window? | "30 days, counted the same way. A laptop delivered on 1 March can be returned until the end of 31 March; a request at 00:00 on 1 April is refused." |
+| Why? | "A laptop is the most expensive thing I sell, and customers can't try it before they buy it online. Two weeks is short to find out whether it suits their work. I'd rather give them more time than lose the sale." |
+| An order with products from two categories? | "Each line shows its own last day. One date for the whole order would be wrong for one of the items." |
+| Orders delivered before the change? | "The new rule applies to every request made after the change, whenever the order was delivered. A customer whose 14 days are over can still ask until day 30, even if they were refused before for being late." |
+| Does anything else change? | "No, only the window changes. It is still one request per item, for the whole line, and staff decide and restock as before. The 14 days staff wait for an approved item to arrive (BR-1) stay the same too." |
+
+The owner added: "This changes what I said in S2-7, '14 days is 14 days for everyone'. The rest of that answer stays: the rule is the same for every customer, and nobody can get around it, not even me." ([card comment](https://github.com/GKB-Ninja/TechOne/issues/36#issuecomment-8188974641))
+
+What happens next: the request is CH-1 in the [change log](change-log.md), with its impact; the owner decides it there.
+
 ### Review of the SRS during REQUIREMENTS-04
 
 | | |
