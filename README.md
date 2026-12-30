@@ -49,7 +49,7 @@ cd TechOne
 git checkout v1.0.0
 ```
 
-Then follow the steps above. The releases, how to go back to the previous one, and the known limitations: [docs/releases.md](docs/releases.md).
+Then follow the steps above. `docker compose up --build` builds the app from the tag's code, the same code as in the Docker image that CI built for that release. Before you replace a running release with a newer one, [back up the database](docs/releases.md#back-up-the-database-first). The releases, how to go back to the previous one, and the known limitations: [docs/releases.md](docs/releases.md).
 
 ### Sign in
 
