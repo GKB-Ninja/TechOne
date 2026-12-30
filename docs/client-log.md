@@ -53,7 +53,7 @@ Newest on top.
 
 The owner added: "This changes what I said in S2-7, '14 days is 14 days for everyone'. The rest of that answer stays: the rule is the same for every customer, and nobody can get around it, not even me." ([card comment](https://github.com/GKB-Ninja/TechOne/issues/36#issuecomment-8188974641))
 
-What happens next: the request is CH-1 in the [change log](change-log.md), with its impact; the owner decides it there.
+The request is CH-1 in the [change log](change-log.md), with its impact. The owner accepted it on 2026-12-30 ([decision](https://github.com/GKB-Ninja/TechOne/pull/66#issuecomment-8204980746)).
 
 ### Review of the SRS during REQUIREMENTS-04
 
