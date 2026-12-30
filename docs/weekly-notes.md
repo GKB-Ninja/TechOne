@@ -72,7 +72,7 @@ Agreed during the week, outside the check:
 
 Decision(s), owner, and how we check it next week. The next Tuesday is after the delivery, so these are checked on 2026-12-31:
 1. PR #64 is reviewed first, then RETURN-06. TEST-01 and RETURN-06 are Done by 12-30 and RELEASE-01 by 12-31. Before: 4 open cards. Owner: Beytullah
-2. RELEASE-01 and REPORT-02 are not split, and the blocking relations stay as they are. Check: RELEASE-01 starts as soon as RETURN-06 is Done.
+2. RELEASE-01 and REPORT-02 are not split, and the blocking relations stay as they are. Check: RELEASE-01 starts as soon as RETURN-06 is Done. (Changed on 12-30: it also waits for UI-02, see "After the check".)
 3. No fixed note writer for each check: this was the last weekly check before the delivery.
 4. Whoever moves a card to Ready first checks that everything in its "Blocked by" list is Done. Before: 5 cards moved too early, on two occasions. The rule itself is already in the [working agreement](working-agreement.md#when-a-card-can-move); this adds the check. Owner: Gökhan
 5. No new rule about closing cards. The PR template already says to write "Refs" when a card has to stay open after the merge, and we do that (PR #64). Check: no card is closed with an unticked box.
@@ -88,10 +88,11 @@ Board during the meeting, at 23:59, after Kerem had left the call:
 After the check:
 - TEST-01 is Done. Beytullah approved PR #64 at 23:50, and PR #65 with NFR-1's result at 01:03 on 12-30.
 - RETURN-06: the owner accepted the change (CH-1) on 12-30 ([decision](https://github.com/GKB-Ninja/TechOne/pull/66#issuecomment-8204980746)). PR #66 was merged the same day at 05:08.
+- Agreed on 2026-12-30 at 04:44, in the WhatsApp group: the last four cards are done one after another, UI-01 → UI-02 → RELEASE-01 → REPORT-02. So RELEASE-01 waits for UI-02 again, on the board and in the [dependency map](dependency-map.md) ([Kerem's review](https://github.com/GKB-Ninja/TechOne/pull/67#pullrequestreview-6554550486)).
 - Proposed on 2026-12-30 for points 6 and 7. They count once Beytullah and Kerem have agreed, in the review of these notes or on the cards:
   - D-09 (longer paths answer 200) and D-10 (`GET /sign-in` answers 400 instead of 405) become a criterion of RELEASE-01, not part of RETURN-06: each one is fixed, or listed as a known limitation like D-11. A fix is merged with its tests before the last release tag. RETURN-06's PR stays about the requirement change and the tests it replaces. Owner: whoever takes RELEASE-01
   - The second requirement change is CR-12: a refused order names each short product and how many are left. The owner asked for it on 12-19 after seeing the prototype ([S2-1 and S2-3](client-log.md#session-2-prototype-walkthrough)), and it changes an answer that ORDER-01 already gives. It is built in UI-01, because SR-7 asks for the answer and for the page that shows it. It gets its own PR before the pages, so the change counts even if the pages aren't finished. It goes through the change log and needs the decision of the store owner, played by whoever is available. If it isn't finished in time, the final report says there was one change.
-  - The browser pages come back: UI-01 and then UI-02. The team asks for this, not the client, because there is time for them now; on 12-29 the owner had accepted a version without them ([review of the SRS](srs-review.md)). UI-01 comes after RETURN-06, because both change `OrderHandler` and the page shows each line's last return day. RELEASE-01 doesn't wait for the pages, and a page that isn't merged before the last release tag stays deferred. Both go through the change log, and `scope.md`, the SRS and the dependency map change in the same PRs. Whoever is free takes the cards.
+  - The browser pages come back: UI-01 and then UI-02. The team asks for this, not the client, because there is time for them now; on 12-29 the owner had accepted a version without them ([review of the SRS](srs-review.md)). UI-01 comes after RETURN-06, because both change `OrderHandler` and the page shows each line's last return day. The release waits for both pages; what we do if one is late is in [R-07](risks.md). Both go through the change log, and `scope.md` and the SRS change in the same PRs. Whoever is free takes the cards.
 
 ## Week 5, 2026-12-22
 
