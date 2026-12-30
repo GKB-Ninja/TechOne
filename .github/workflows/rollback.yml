@@ -1,0 +1,68 @@
+# RELEASE-01: rehearses going back from one release to an older one (docs/releases.md).
+# Started by hand: Actions tab -> Rollback rehearsal -> Run workflow.
+
+name: Rollback rehearsal
+
+on:
+  workflow_dispatch:
+    inputs:
+      newer:
+        description: The release to go back from (a tag or a commit on main)
+        default: v1.0.0
+        required: true
+      older:
+        description: The release to go back to (a tag or a commit on main)
+        default: v0.9.0
+        required: true
+
+permissions:
+  contents: read # read the code, the tags and the Compose files
+  packages: read # pull the images from GitHub Container Registry
+
+jobs:
+  # The test environment only exists while its job runs (docs/ci.md, "Test environment"),
+  # so both releases are deployed in this one job, on the same database.
+  rehearse:
+    name: Rehearse the rollback
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the code with all tags
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      # CI tags every image with its commit on main, so a release's image is found through its tag's commit.
+      - name: Find the images of both releases
+        env:
+          NEWER: ${{ inputs.newer }}
+          OLDER: ${{ inputs.older }}
+        run: |
+          for name in NEWER OLDER; do
+            commit=$(git rev-parse --verify --quiet --end-of-options "${!name}^{commit}") \
+              || { echo "::error::${!name} isn't a tag or a commit"; exit 1; }
+            git merge-base --is-ancestor "$commit" origin/main \
+              || { echo "::error::${!name} isn't on main"; exit 1; }
+            echo "${!name} is commit $commit"
+            echo "${name}_IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:$commit" >> "$GITHUB_ENV"
+          done
+
+      # Fresh passwords for every rehearsal, so none is stored anywhere. add-mask hides them in the log.
+      - name: Choose the test passwords
+        run: |
+          for name in DB_PASSWORD SEED_PASSWORD; do
+            password=$(openssl rand -hex 16)
+            echo "::add-mask::$password"
+            echo "$name=$password" >> "$GITHUB_ENV"
+          done
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Rehearse the rollback
+        run: bash scripts/rollback-rehearsal.sh "$NEWER_IMAGE" "$OLDER_IMAGE"

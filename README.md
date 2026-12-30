@@ -39,6 +39,18 @@ Stop it with `Ctrl+C`, or with `docker compose down` from another terminal.
 
 The app listens on port 4567. If that port is busy on your machine, change `PORT` in `.env`.
 
+### Install a release
+
+`main` can hold work that isn't released yet. To install a release, use its tag:
+
+```
+git clone https://github.com/GKB-Ninja/TechOne.git
+cd TechOne
+git checkout v1.0.0
+```
+
+Then follow the steps above. The releases, how to go back to the previous one, and the known limitations: [docs/releases.md](docs/releases.md).
+
 ### Sign in
 
 The seed data has three synthetic accounts: `customer1@techone.test` and `customer2@techone.test` are customers, `staff1@techone.test` is staff. They all use the password in `SEED_PASSWORD` in `.env`, which is `change-me` unless you changed it. The repository holds no password or password hash: the first time the app starts on an empty database, it saves a hash of `SEED_PASSWORD` for each account.
@@ -254,6 +266,8 @@ Every pull request is built and tested automatically. A pull request can only be
 - [Software requirements specification (SRS)](docs/srs.md): the requirements baseline: user, system, non-functional and organisational requirements, form-based specifications, the return decision table and the resolved conflicts, with the glossary, interfaces, models and assumptions
 - [Scenarios](docs/scenarios.md): detailed scenarios from the client sessions, each with its acceptance test
 - [Traceability matrix](docs/traceability.md): each requirement with its card, its tests and its status
+- [Releases](docs/releases.md): the released versions, how to go back to the previous one, and the known limitations
+- [Third-party licences](docs/licences.md): the libraries, images and tools we use, with their licences
 - [Test report](docs/test-report.md): the acceptance scenarios, the integration tests and the results of the non-functional checks
 - [SRS review](docs/srs-review.md): the client role-player's review of the SRS before the baseline, with the issues found and the decisions
 - [Change log](docs/change-log.md): every requirement change after the first baseline, with its impact and decision
