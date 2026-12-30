@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TechOne staff</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- UI-02: the staff page. Anyone can open it, but it holds no data: everything comes from the JSON
+       API, which only answers staff (NFR-4). Every rule stays in the services (architecture note D2). -->
+  <header>
+    <h1>TechOne staff</h1>
+    <div id="account">
+      <form id="sign-in">
+        <input id="email" type="email" placeholder="E-mail" autocomplete="username" required>
+        <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+        <button type="submit">Sign in</button>
+      </form>
+      <div id="signed-in" hidden>
+        Signed in as <strong id="who"></strong>
+        <button id="sign-out" type="button">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <p id="message" role="status" hidden></p>
+  <p id="no-access"></p>
+
+  <!-- In the order the owner asked for (change CH-3). -->
+  <main id="tasks" hidden>
+    <section>
+      <h2>Returns waiting for a decision</h2>
+      <p class="hint">Approve a return, or reject it only when the customer says the request was a mistake. A decision is final, and the customer sees the reason.</p>
+      <div id="waiting"></div>
+    </section>
+
+    <section>
+      <h2>Record a returned item</h2>
+      <p class="hint">When the item of an approved return arrives, open the parcel and record what you found. Approved returns aren't listed here, so note the return number and the date when you approve.</p>
+      <form id="record">
+        <p><label>Return number <input id="return-number" type="number" required></label></p>
+        <p>
+          <label class="choice"><input type="radio" name="outcome" value="GOOD" required> Good: complete and undamaged, it goes back in stock</label>
+          <label class="choice"><input type="radio" name="outcome" value="DAMAGED"> Damaged or incomplete: the return is closed</label>
+          <label class="choice"><input type="radio" name="outcome" value="NEVER_RECEIVED"> Never received, at least 14 days after the approval: the return is closed</label>
+        </p>
+        <button type="submit">Record item</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Ship and deliver orders</h2>
+      <p class="hint">Mark an order as shipped when you hand it to the delivery service, and as delivered when the service says it has arrived.</p>
+      <form id="order-step">
+        <label>Order number <input id="order-number" type="number" required></label>
+        <button id="ship" type="button">Mark as shipped</button>
+        <button id="deliver" type="button">Mark as delivered</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Change stock</h2>
+      <p class="hint">Add the units that arrived, or subtract the units sold at the counter.</p>
+      <table id="stock">
+        <thead>
+          <tr><th>Product</th><th>Category</th><th class="number">In stock</th><th>Units</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/staff.js"></script>
+</body>
+</html>

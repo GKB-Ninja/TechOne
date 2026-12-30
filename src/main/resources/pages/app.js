@@ -196,7 +196,7 @@ async function signIn(event) {
   if (answer.status !== 200) { refused(answer, "You weren't signed in"); return; }
   if (answer.body.role !== "CUSTOMER") {
     token = null;
-    show("refused", "These pages are for customers. Staff use the staff pages.");
+    show("refused", "These pages are for customers. Staff use the staff page, /staff.html.");
     return;
   }
   token = answer.body.token;
