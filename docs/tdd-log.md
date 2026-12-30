@@ -30,6 +30,30 @@ The Red failure has to come from the missing behaviour, not from the environment
 - Refactor: <commit link, or "none needed because …">
 -->
 
+## UI-01 a product on two lines is named once, with the stock it had before the order (CR-12, review of PR #68)
+
+- Who: Kerem Özakça. Tests and code drafted by AI at Kerem's request (see the AI usage log); Kerem made each commit and push. The case was found by Beytullah Arslan in his [review](https://github.com/GKB-Ninja/TechOne/pull/68#pullrequestreview-6555133497), against PostgreSQL 17.
+- Requirement / card: UI-01 (#42), first box; change CH-2; SR-7 version 2 ("each short product with its available stock").
+- Test: `OrderServiceTest.productOnTwoLinesIsNamedOnceWithItsStockBeforeTheOrder`, `productShortOnTwoLinesIsNamedOnce`; `JdbcOrderRepositoryTest.productOnTwoLinesIsReadOnceWithItsStockBeforeTheOrder`
+- Red: [b6c7f0d](https://github.com/GKB-Ninja/TechOne/commit/b6c7f0d33eef0704b01ee38c89069e68320124c2), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52675685880)
+  ```
+  [ERROR]   JdbcOrderRepositoryTest.productOnTwoLinesIsReadOnceWithItsStockBeforeTheOrder:119 expected: <[ShortProduct[productId=..., name=Test product ..., availableStock=5]]> but was: <[ShortProduct[productId=..., name=Test product ..., availableStock=1]]>
+  [ERROR]   OrderServiceTest.productOnTwoLinesIsNamedOnceWithItsStockBeforeTheOrder:171 expected: <[ShortProduct[productId=1, name=Product 1, availableStock=5]]> but was: <[ShortProduct[productId=1, name=Product 1, availableStock=1]]>
+  [ERROR]   OrderServiceTest.productShortOnTwoLinesIsNamedOnce:183 expected: <[ShortProduct[productId=1, name=Product 1, availableStock=5]]> but was: <[ShortProduct[productId=1, name=Product 1, availableStock=5], ShortProduct[productId=1, name=Product 1, availableStock=5]]>
+  [ERROR] Tests run: 638, Failures: 3, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the other 635 tests passed. With stock 5 and lines of 4 and 4, the first line had already taken 4 when the stock was read in the same transaction, so the answer said 1, although 5 are left after the rollback. With lines of 6 and 7, both lines were short and the product was listed twice.
+- Green: [c3a3f79](https://github.com/GKB-Ninja/TechOne/commit/c3a3f79af992a4d70f720d1ecb93a87ffbb4a27a), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52676138053)
+  ```
+  [INFO] Tests run: 100, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.order.LastUnitTest
+  [INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.order.JdbcOrderRepositoryTest
+  [INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.order.OrderServiceTest
+  [INFO] Tests run: 638, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: none needed. The change is in one place, `OrderService`, and reads clearly as it is. This Green run is the change's full regression run.
+
 ## UI-01 a refused order names every short product with its name and how many are left (CR-12)
 
 - Who: Kerem Özakça. Tests and code drafted by AI at Kerem's request (see the AI usage log); Kerem made each commit and push.
@@ -56,7 +80,7 @@ The Red failure has to come from the missing behaviour, not from the environment
   [INFO] Tests run: 635, Failures: 0, Errors: 0, Skipped: 0
   [INFO] BUILD SUCCESS
   ```
-- Refactor: [74346b9](https://github.com/GKB-Ninja/TechOne/commit/74346b995b4f111c8ddec4cc2c84daeec70c2a75), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52672641141). After Green the exception still had the single-product constructor and `productId()` that ORDER-01 used; nothing needed them any more except three tests, which now read the id from the list. `OrderHandler`'s description says what the 409 answer gives now. The tests stayed green (635); this run is the change's full regression run.
+- Refactor: [74346b9](https://github.com/GKB-Ninja/TechOne/commit/74346b995b4f111c8ddec4cc2c84daeec70c2a75), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52672641141). After Green the exception still had the single-product constructor and `productId()` that ORDER-01 used; nothing needed them any more except three tests, which now read the id from the list. `OrderHandler`'s description says what the 409 answer gives now. The tests stayed green (635). The full regression run of the change is the Green of the next cycle, above.
 
 ## RETURN-06 each line of a delivered order gives its own last return day
 

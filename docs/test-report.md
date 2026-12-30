@@ -33,7 +33,7 @@ AT-1 to AT-3 follow the main workflow to each of its ends: restocked, rejected a
 
 ## Integration tests
 
-They run the real SQL, constraints and transactions in PostgreSQL 17, the CI job's own [test database](ci.md#test-database). CI fails if that database is missing, so a green run always means they ran. The numbers are from the [`main` run](https://github.com/GKB-Ninja/TechOne/actions/runs/52541853934) at 7c08466 (2026-12-29): 608 tests, none failed or skipped. UI-01 added one more to `JdbcOrderRepositoryTest` for CR-12 ([run](https://github.com/GKB-Ninja/TechOne/actions/runs/52672641141)). RETURN-06 added one test each to `JdbcOrderRepositoryTest` and `JdbcReturnRepositoryTest` ([regression run](https://github.com/GKB-Ninja/TechOne/actions/runs/52650738645)).
+They run the real SQL, constraints and transactions in PostgreSQL 17, the CI job's own [test database](ci.md#test-database). CI fails if that database is missing, so a green run always means they ran. The numbers are from the [`main` run](https://github.com/GKB-Ninja/TechOne/actions/runs/52541853934) at 7c08466 (2026-12-29): 608 tests, none failed or skipped. UI-01 added two more to `JdbcOrderRepositoryTest` for CR-12 ([run](https://github.com/GKB-Ninja/TechOne/actions/runs/52676138053)). RETURN-06 added one test each to `JdbcOrderRepositoryTest` and `JdbcReturnRepositoryTest` ([regression run](https://github.com/GKB-Ninja/TechOne/actions/runs/52650738645)).
 
 | Test class | What it checks | Test runs |
 |---|---|---|
@@ -42,7 +42,7 @@ They run the real SQL, constraints and transactions in PostgreSQL 17, the CI job
 | `ReturnStepsDatabaseTest` | several staff act on one return at the same moment; restocking adds the item once (RETURN-03, RETURN-04, SR-10, SR-15, SR-16) | 155 |
 | `JdbcProductRepositoryTest` | products are read with their category, price and stock (SR-1) | 2 |
 | `JdbcUserRepositoryTest` | accounts are found, and a missing password is set once (SR-2) | 2 |
-| `JdbcOrderRepositoryTest` | an order is saved or rolled back whole, and its steps are saved; each line is read with its product's category; a refused order names every short product with its name and stock (SR-5 to SR-7, SR-11, SR-14) | 6 |
+| `JdbcOrderRepositoryTest` | an order is saved or rolled back whole, and its steps are saved; each line is read with its product's category; a refused order names every short product once, with its name and stock (SR-5 to SR-7, SR-11, SR-14) | 7 |
 | `JdbcReturnRepositoryTest` | returns and their history are saved, one line can have one request, and a line is read with its product's category (SR-13, SR-17) | 9 |
 
 The acceptance tests above also use this database, through the API.
@@ -135,4 +135,4 @@ With a test database, `mvn verify` runs the acceptance and integration tests wit
 | 1 | 2026-12-29 | First version: the acceptance scenarios, the integration tests, and the results of NFR-2 to NFR-4. NFR-1 is measured after the merge (TEST-01) |
 | 2 | 2026-12-30 | NFR-1 is measured and met. The acceptance scenarios name their run on `main` |
 | 3 | 2026-12-30 | RETURN-06, change CH-1: AT-7, AT-1's last return day on the line, and the integration tests that read the category |
-| 4 | 2026-12-30 | UI-01, change CH-2: AT-5 also checks that the refusal names the mouse and its stock; `JdbcOrderRepositoryTest` has 6 tests |
+| 4 | 2026-12-30 | UI-01, change CH-2: AT-5 also checks that the refusal names the mouse and its stock; `JdbcOrderRepositoryTest` has 7 tests |

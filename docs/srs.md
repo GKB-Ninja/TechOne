@@ -154,7 +154,8 @@ Each system requirement refines one or more user requirements. Exceptions, bound
 - Rationale: the customer doesn't know product ids, and wants to know how many are left so they can order again without waiting (S2-3).
 - Priority: Could. Depends on: SR-6. Status: Implemented in the API (UI-01, CH-2: the 409 answer of `POST /orders` lists `shortProducts`); the customer pages show it with UI-01's pages. Version: 2 (CH-2).
 - Exceptions: a product that doesn't exist is listed by its id, with no name and stock 0 (team decision in CH-2); the order is still refused whole (SR-6).
-- Verification: test, `OrderServiceTest.everyShortProductIsNamedWithItsStock`, `unknownProductIsListedWithoutNameOrStock`, `OrderHandlerTest.notEnoughStockGets409NamingEveryShortProduct`; integration `JdbcOrderRepositoryTest.shortProductsAreReadWithTheirNameAndStock`; scenario SC-2; acceptance test AT-5.
+- Boundaries: a product on two lines is listed once, with the stock it had before the order: stock 5, lines of 4 and 4, the answer lists it once with 5 (review of PR #68).
+- Verification: test, `OrderServiceTest.everyShortProductIsNamedWithItsStock`, `unknownProductIsListedWithoutNameOrStock`, `productOnTwoLinesIsNamedOnceWithItsStockBeforeTheOrder`, `productShortOnTwoLinesIsNamedOnce`, `OrderHandlerTest.notEnoughStockGets409NamingEveryShortProduct`; integration `JdbcOrderRepositoryTest.shortProductsAreReadWithTheirNameAndStock`, `productOnTwoLinesIsReadOnceWithItsStockBeforeTheOrder`; scenario SC-2; acceptance test AT-5.
 
 **SR-8 Two orders at once.** When orders need the last units of a product at the same time, the order processed first shall be accepted and the other rejected as in SR-6. Available stock shall never go below 0 and a unit shall never be sold twice. Lines shall be reserved in product id order, so two orders for the same products can't block each other.
 - Classification: system, functional, domain (inventory). Refines UR-2. Source: S2-3, F-17, CR-13; review of PR #51.
@@ -454,7 +455,7 @@ What CH-2 changed. The reason, the decision and the tests are in the [change log
 
 | Requirement | Version 1 (baseline) | Version 2 (CH-2) |
 |---|---|---|
-| SR-7 | Deferred; in this version the answer names only the first short product, by id | Implemented in the API: the answer lists every short product with its id, name and available stock; a product that doesn't exist has no name and stock 0 |
+| SR-7 | Deferred; in this version the answer names only the first short product, by id | Implemented in the API: the answer lists every short product once, with its id, name and the stock it had before the order; a product that doesn't exist has no name and stock 0 |
 | K-3 | CR-12 deferred; ORDER-01 names only the first short product | the owner asked for CR-12 again, and it is built (UI-01) |
 
 ### Version history
@@ -467,4 +468,4 @@ What CH-2 changed. The reason, the decision and the tests are in the [change log
 | 4 | 2026-12-29 | TEST-01: links to the [test report](test-report.md) with the results of the NFR checks; `AccessProtectionTest` added to NFR-4. No requirement changed, so each is still version 1 and the change log has no row for it |
 | 5 | 2026-12-30 | TEST-01: NFR-1 is measured and met, so its status is Implemented. No requirement changed, so each is still version 1 |
 | 6 | 2026-12-30 | RETURN-06, change [CH-1](change-log.md): a laptop can be returned until the end of day 30, everything else until day 14, and the last return day belongs to each order line. UR-5, UR-7, SR-13, SR-14, FS-1, DT-1 and K-4 are version 2; the introduction and the glossary's "Return window" and "Last return day" follow. Version 1 of each is [kept above](#ch-1-version-1-and-version-2). After the review of PR #66: DT-1's example says "after the line's last day" instead of "day 15", and K-3 no longer names CR-12 as RETURN-06's backup |
-| 7 | 2026-12-30 | UI-01, change [CH-2](change-log.md): a refused order names every short product with how many are left (CR-12). SR-7 and K-3 are version 2; SR-6, UR-2 and CR-12 name the change. Version 1 is [kept above](#ch-2-version-1-and-version-2) |
+| 7 | 2026-12-30 | UI-01, change [CH-2](change-log.md): a refused order names every short product with how many are left (CR-12). SR-7 and K-3 are version 2; SR-6, UR-2 and CR-12 name the change. Version 1 is [kept above](#ch-2-version-1-and-version-2). After the review of PR #68: a product on two lines is listed once, with the stock it had before the order |
