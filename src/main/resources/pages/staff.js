@@ -83,7 +83,7 @@ async function approveReturn(r) {
   } else {
     refused(answer, "Return " + r.id + " wasn't approved");
   }
-  await reloadWaiting();
+  if (!answer.sessionEnded) await reloadWaiting();
 }
 
 async function rejectReturn(r, reason) {
@@ -94,7 +94,7 @@ async function rejectReturn(r, reason) {
   } else {
     refused(answer, "Return " + r.id + " wasn't rejected");
   }
-  await reloadWaiting();
+  if (!answer.sessionEnded) await reloadWaiting();
 }
 
 async function recordItem() {
