@@ -10,15 +10,13 @@ import java.util.function.BooleanSupplier;
 /**
  * RETURN-01: the return eligibility rule in one place, decision table DT-1 in
  * {@code docs/srs.md}. The conditions are checked in DT-1's order, and the first one that
- * fails decides the answer.
+ * fails decides the answer. RETURN-06: how many days a line has comes from {@link ReturnPolicy},
+ * by its product's category (CH-1).
  */
 public final class ReturnEligibility {
 
     /** Store time (A-09): Turkey. The delivery day and day 14 are dates in this zone. */
     static final ZoneId STORE = ZoneId.of("Europe/Istanbul");
-
-    /** The delivery day is day 0, and a request is accepted until the end of day 14 (A-01). */
-    static final int LAST_DAY = ReturnPolicy.LAST_DAY;
 
     private ReturnEligibility() {
     }
@@ -57,12 +55,10 @@ public final class ReturnEligibility {
         }
     }
 
-    /** The last day a return can be requested for an order delivered at this time (SR-14). */
-    public static LocalDate lastReturnDay(Instant deliveredAt) {
-        return deliveredAt.atZone(STORE).toLocalDate().plusDays(LAST_DAY);
-    }
-
-    /** RETURN-06: the last day a return can be requested for a line of this category (CH-1). */
+    /**
+     * The last day a return can be requested for a line delivered at this time (SR-14): the delivery
+     * day is day 0, and the line's category gives the number of days (RETURN-06, CH-1).
+     */
     public static LocalDate lastReturnDay(Instant deliveredAt, String category) {
         return deliveredAt.atZone(STORE).toLocalDate().plusDays(ReturnPolicy.lastDay(category));
     }
