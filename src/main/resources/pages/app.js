@@ -10,24 +10,30 @@ let products = [];
 const $ = (id) => document.getElementById(id);
 
 /**
- * Calls the API and returns the status and the JSON body, or null for a body that isn't JSON. When
- * a signed-in request gets 401, the session has ended (for example after a restart of the app), so
- * the page signs out and says so.
+ * Calls the API and returns the status and the JSON body, or null for a body that isn't JSON. The
+ * status is 0 when no answer came. When a signed-in request gets 401, the session has ended (for
+ * example after a restart of the app), so the page signs out and says so.
  */
 async function api(method, path, body) {
   const headers = {};
   const sentToken = token;
   if (sentToken) headers["Authorization"] = "Bearer " + sentToken;
   if (body !== undefined) headers["Content-Type"] = "application/json";
-  const response = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  let response;
+  try {
+    response = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  } catch (e) {
+    return { status: 0, body: null };
+  }
   let json = null;
   try { json = await response.json(); } catch (e) { json = null; }
-  if (response.status === 401 && sentToken && path !== "/sign-in") {
+  const sessionEnded = response.status === 401 && Boolean(sentToken);
+  if (sessionEnded) {
     forgetSession();
     await showAccount();
     show("refused", "Your session has ended. Please sign in again.");
   }
-  return { status: response.status, body: json };
+  return { status: response.status, body: json, sessionEnded };
 }
 
 /**
@@ -65,7 +71,11 @@ function show(kind, text, items) {
 }
 
 function refused(answer, what) {
-  if (answer.status === 401 && !token) return; // the page has already said that the session ended
+  if (answer.sessionEnded) return; // the page has already said so
+  if (answer.status === 0) {
+    show("refused", "No answer from the store. Check whether it was done before you try again.");
+    return;
+  }
   const reason = answer.body && answer.body.error ? answer.body.error : "The store answered " + answer.status;
   show("refused", what + ": " + reason);
 }
