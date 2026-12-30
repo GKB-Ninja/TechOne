@@ -1,6 +1,6 @@
 # Scenarios
 
-Card: REQUIREMENTS-03 (#19). Version 6, 2026-12-30.
+Card: REQUIREMENTS-03 (#19). Version 7, 2026-12-30.
 
 Detailed scenarios from the client sessions. Each one gives the initial state, the normal flow, the exceptions, concurrent activity where it matters, and the final state. They use the seed products and accounts, and the dates are examples. REQUIREMENTS-02 turned them into requirements ([srs.md](srs.md)), and since TEST-01 each one is an acceptance test that runs in CI ([test report](test-report.md#acceptance-scenarios)). Their sources are the findings in the [client log](client-log.md).
 
@@ -63,7 +63,7 @@ Source: S1-6, S2-7, S2-8, S2-9 (F-6, F-22, F-23, F-24); A-01, A-09, A-12; CR-6, 
 
 **Initial state**
 - customer1's order with one 24-inch monitor was delivered on 1 March (day 0), Turkey time.
-- The API gives the monitor's line its last return day, 15 March (SR-14, CR-14). Since change CH-1 the day is on each line, because a laptop in the same order would have 31 March. In this version there is no order page: it is deferred with UI-01.
+- The API gives the monitor's line its last return day, 15 March (SR-14, CR-14). Since change CH-1 the day is on each line, because a laptop in the same order would have 31 March. The customer's order page shows it on the line (UI-01).
 - The monitor has no return request yet.
 
 **Normal flow**
@@ -94,3 +94,4 @@ Source: S1-6, S2-7, S2-8, S2-9 (F-6, F-22, F-23, F-24); A-01, A-09, A-12; CR-6, 
 | 4 | 2026-12-29 | Each scenario names its acceptance test (TEST-01) |
 | 5 | 2026-12-30 | SC-3: the last return day is on the monitor's line, change CH-1 (RETURN-06). A monitor keeps 14 days, so the scenario stays valid |
 | 6 | 2026-12-30 | SC-1 and SC-2: the refusal names the short product and how many are left, change CH-2 (UI-01) |
+| 7 | 2026-12-30 | SC-3: the order page shows the line's last return day (UI-01, change CH-3) |

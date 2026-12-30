@@ -15,7 +15,7 @@ What is in and out of scope, and why: [docs/scope.md](docs/scope.md).
 | Database | PostgreSQL 17 |
 | Database migrations | Flyway |
 | Web server | Java built-in HTTP server, no framework |
-| Browser pages | Plain HTML, CSS and JavaScript served by the app, no framework. Deferred on 2026-12-27 (`docs/scope.md`): for now TechOne is used through its JSON API |
+| Browser pages | Plain HTML, CSS and JavaScript served by the app, no framework. The customer pages (UI-01) call the JSON API; the staff pages come with UI-02 |
 | Packaging and local run | Docker and Docker Compose |
 
 ## Run the app with Docker
@@ -31,6 +31,8 @@ Requirements: Docker Desktop, or Docker Engine with Docker Compose. You don't ne
    ```
 3. Open http://localhost:4567/health. It returns `{"status":"UP"}` when the app can reach the database.
 4. Open http://localhost:4567/products to see the product catalogue as JSON: id, name, category, price, available stock, and `outOfStock` for products with no stock. The products are synthetic seed data.
+
+5. Open http://localhost:4567/ for the customer pages: the products with their stock, signing in, ordering one or more products, your orders with the last return day of each item, requesting a return and following it. Sign in with a customer account (below). The pages only call the JSON API, so every rule and every refusal comes from the app, with its reason.
 
 Stop it with `Ctrl+C`, or with `docker compose down` from another terminal.
 

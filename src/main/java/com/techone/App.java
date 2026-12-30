@@ -110,6 +110,9 @@ public final class App {
         // The longer path wins, so /returns/<id>/approve, /reject and /record come here.
         server.createContext("/returns/", new StaffOnly(sessions, new ReturnDecisionHandler(returns, sessions)));
         server.createContext("/returns/waiting", new StaffOnly(sessions, new WaitingReturnsHandler(returns)));
+        // UI-01: the browser pages. Every path that no other context takes comes here; a path that
+        // isn't a page in the folder gets 404, as before.
+        server.createContext("/", new PageHandler("/pages"));
         server.start();
         LOG.info("TechOne is listening on port " + server.getAddress().getPort());
         return server;

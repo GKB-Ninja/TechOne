@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TechOne</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- UI-01: the customer pages. They only call the JSON API; every rule stays in the services
+       (architecture note D2), so the page shows what the API answers, including its reasons. -->
+  <header>
+    <h1>TechOne</h1>
+    <div id="account">
+      <form id="sign-in">
+        <input id="email" type="email" placeholder="E-mail" autocomplete="username" required>
+        <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+        <button type="submit">Sign in</button>
+      </form>
+      <div id="signed-in" hidden>
+        Signed in as <strong id="who"></strong>
+        <button id="sign-out" type="button">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <p id="message" role="status" hidden></p>
+
+  <main>
+    <section>
+      <h2>Products</h2>
+      <p class="hint">Choose how many of each you want, then place one order. Sign in as a customer to order.</p>
+      <table id="products">
+        <thead>
+          <tr><th>Product</th><th>Category</th><th class="number">Price</th><th class="number">In stock</th><th class="number">Quantity</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <button id="place-order" type="button" disabled>Place order</button>
+    </section>
+
+    <section id="orders-section" hidden>
+      <h2>My orders</h2>
+      <p class="hint">A delivered item can be returned until its last return day.</p>
+      <div id="orders"></div>
+    </section>
+
+    <section id="returns-section" hidden>
+      <h2>My returns</h2>
+      <div id="returns"></div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

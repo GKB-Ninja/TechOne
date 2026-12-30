@@ -1,6 +1,6 @@
 # Traceability matrix
 
-Card: REQUIREMENTS-04 (#34). Version 5, 2026-12-30.
+Card: REQUIREMENTS-04 (#34). Version 6, 2026-12-30.
 
 Each requirement in the [SRS](srs.md), with the card that implements it, the tests that check it and its status. It is updated in the same pull request as the SRS and the code (OR-5): a card adds its tests here when it is merged, and after the baseline a change in the [change log](change-log.md) updates its rows.
 
@@ -11,13 +11,13 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 | ID | Refined by | Cards | Status |
 |---|---|---|---|
 | UR-1 | SR-1, NFR-1 | CATALOG-01 (#6) | Implemented |
-| UR-2 | SR-3 to SR-8, SR-10, NFR-1, NFR-3; scenarios SC-1, SC-2 | ORDER-01 (#8), ORDER-02 (#9), UI-01 (#42, CH-2) | Implemented; SR-7 in the API, the page with UI-01 |
+| UR-2 | SR-3 to SR-8, SR-10, NFR-1, NFR-3; scenarios SC-1, SC-2 | ORDER-01 (#8), ORDER-02 (#9), UI-01 (#42, CH-2) | Implemented |
 | UR-3 | SR-2, SR-9, SR-10 | INVENTORY-01 (#7) | Implemented |
 | UR-4 | SR-11, SR-12 | ORDER-03 (#10) | Implemented |
 | UR-5 | SR-13, DT-1; scenario SC-3 | RETURN-01 (#11), RETURN-06 (#36, CH-1) | Implemented |
-| UR-6 | SR-2, SR-15, SR-16, SR-17, NFR-2, NFR-4, FS-2 | RETURN-03 (#13), RETURN-04 (#14) | Implemented; NFR-2 deferred |
-| UR-7 | SR-14, SR-17, SR-18 | RETURN-01 (#11), RETURN-05 (#15), RETURN-06 (#36, CH-1) | Implemented in the API; the pages deferred |
-| UR-8 | SR-7, NFR-2 | UI-01 (#42), UI-02 (#43) | Deferred |
+| UR-6 | SR-2, SR-15, SR-16, SR-17, NFR-2, NFR-4, FS-2 | RETURN-03 (#13), RETURN-04 (#14) | Implemented; NFR-2 waits for the staff pages (UI-02) |
+| UR-7 | SR-14, SR-17, SR-18 | RETURN-01 (#11), RETURN-05 (#15), RETURN-06 (#36, CH-1), UI-01 (#42) | Implemented |
+| UR-8 | SR-7, NFR-2 | UI-01 (#42), UI-02 (#43), CH-3 | Customer pages implemented (`PageHandlerTest`; checked in a browser, PR #69); staff pages agreed |
 
 ## System requirements
 
@@ -29,7 +29,7 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 | SR-4 | ORDER-01 (#8) | `OrderServiceTest.quantity0IsRejected`, `negativeQuantityIsRejected`, `emptyOrderIsRejected`; `OrderHandlerTest.quantity0Gets400`, `badJsonGets400` | Implemented |
 | SR-5 | ORDER-01 (#8) | `OrderServiceTest.ordering3Of5LeavesStock2`, `ordering5Of5LeavesStock0`, `severalProductsMakeOneOrder`; `OrderHandlerTest.customerGets201WithTheOrder`; integration `JdbcOrderRepositoryTest.placedOrderIsSaved` | Implemented |
 | SR-6 | ORDER-01 (#8) | `OrderServiceTest.ordering6Of5IsRejected`, `productWithNoStockIsRejected`, `everyShortProductIsNamedWithItsStock`; `OrderHandlerTest.notEnoughStockGets409NamingEveryShortProduct` (both replaced their ORDER-01 tests in CH-2); integration `JdbcOrderRepositoryTest.shortOrderIsRolledBack` | Implemented |
-| SR-7 | UI-01 (#42, CH-2) | `OrderServiceTest.everyShortProductIsNamedWithItsStock`, `unknownProductIsListedWithoutNameOrStock`, `productOnTwoLinesIsNamedOnceWithItsStockBeforeTheOrder`, `productShortOnTwoLinesIsNamedOnce`; `OrderHandlerTest.notEnoughStockGets409NamingEveryShortProduct`; integration `JdbcOrderRepositoryTest.shortProductsAreReadWithTheirNameAndStock`, `productOnTwoLinesIsReadOnceWithItsStockBeforeTheOrder`; acceptance AT-5 | Implemented in the API; the page with UI-01 |
+| SR-7 | UI-01 (#42, CH-2; the page in PR #69) | `OrderServiceTest.everyShortProductIsNamedWithItsStock`, `unknownProductIsListedWithoutNameOrStock`, `productOnTwoLinesIsNamedOnceWithItsStockBeforeTheOrder`, `productShortOnTwoLinesIsNamedOnce`; `OrderHandlerTest.notEnoughStockGets409NamingEveryShortProduct`; integration `JdbcOrderRepositoryTest.shortProductsAreReadWithTheirNameAndStock`, `productOnTwoLinesIsReadOnceWithItsStockBeforeTheOrder`; acceptance AT-5 | Implemented |
 | SR-8 | ORDER-01 (#8), ORDER-02 (#9) | `OrderServiceTest.linesAreReservedInProductIdOrder`; integration `LastUnitTest` (100 runs) | Implemented |
 | SR-9 | INVENTORY-01 (#7) | `InventoryServiceTest`, `StockHandlerTest`; integration `StockChangeDatabaseTest` | Implemented |
 | SR-10 | INVENTORY-01 (#7) | integration `StockChangeDatabaseTest`, `ReturnStepsDatabaseTest.restockAndOrderAtOnceBothCount` | Implemented |
@@ -61,7 +61,7 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 | ID | Card | How it is checked | Result | Status |
 |---|---|---|---|---|
 | NFR-1 | TEST-01 (#38) | `ResponseTimeCheck` in the test environment, under the conditions in the SRS | [met](test-report.md#nfr-1-response-time-on-the-busiest-day), 100 % within 2 seconds, no 5xx error | Implemented |
-| NFR-2 | TEST-01 (#38), UI-02 (#43) | a usability check once the staff pages exist | [can't be checked in this version](test-report.md#nfr-2-a-new-staff-member-finishes-a-first-return) | Deferred |
+| NFR-2 | TEST-01 (#38), UI-02 (#43) | a usability check once the staff pages exist | [not checked yet: it needs the staff pages](test-report.md#nfr-2-a-new-staff-member-finishes-a-first-return) | Agreed (CH-3); waits for UI-02 |
 | NFR-3 | ORDER-02 (#9) | integration `LastUnitTest`: 100 runs on every pull request and on `main` | [met](test-report.md#nfr-3-no-oversell-under-concurrent-orders), 0 failed | Implemented |
 | NFR-4 | USER-01 (#17), TEST-01 (#38) and every staff-only card | `AccessProtectionTest` for the whole app; `PasswordHasherTest`, `StaffOnlyTest`, `OrderStepHandlerTest.onlyStaffMoveAnOrder`, `onlyStaffRecordADelivery`, `ReturnListsTest.onlyStaffSeeTheWaitingList`, `StockHandlerTest.onlyStaffChangeStock`, `ReturnDecisionHandlerTest.onlyStaffDecide`, `RecordItemHandlerTest.onlyStaffRecordTheItem`; review of seed data and configuration (R-08) | [met](test-report.md#nfr-4-credentials-and-staff-only-actions) | Implemented for the cards so far |
 
@@ -97,3 +97,4 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 | 3 | 2026-12-30 | TEST-01: NFR-1 is measured and met, so NFR-1, UR-1 and UR-2 no longer wait for it |
 | 4 | 2026-12-30 | RETURN-06, change [CH-1](change-log.md): RETURN-06 and its tests for UR-5, UR-7, SR-13, SR-14, FS-1 and DT-1; the replaced SR-14 test; AT-7 |
 | 5 | 2026-12-30 | UI-01, change [CH-2](change-log.md): SR-7's card and tests, the replaced SR-6 tests, AT-5 also checks SR-7 |
+| 6 | 2026-12-30 | UI-01, change [CH-3](change-log.md): the customer pages for UR-7 and UR-8, `PageHandlerTest`; NFR-2 is agreed and waits for UI-02 (its row and UR-6 after the review of PR #69) |
