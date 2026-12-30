@@ -63,6 +63,19 @@ class JdbcOrderRepositoryTest {
     }
 
     @Test
+    @DisplayName("RETURN-06: each line of an order is read with its product's category (CH-1)")
+    void linesAreReadWithTheirCategory() throws Exception {
+        User customer = database.newUser(Role.CUSTOMER);
+        long laptop = database.newProduct(5, "Laptops");
+        long cable = database.newProduct(5);
+
+        orders.placeOrder(customer, List.of(new RequestedLine(laptop, 1), new RequestedLine(cable, 1)));
+
+        List<CustomerOrder.Line> lines = repository.ordersOf(customer.id()).getFirst().lines();
+        assertEquals(List.of("Laptops", "Accessories"), lines.stream().map(CustomerOrder.Line::category).toList());
+    }
+
+    @Test
     @DisplayName("ORDER-02: an order with one short product is rolled back whole: no order, and no stock taken")
     void shortOrderIsRolledBack() throws Exception {
         User customer = database.newUser(Role.CUSTOMER);

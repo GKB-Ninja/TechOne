@@ -41,6 +41,7 @@ class OrderHandlerTest {
 
     private static final long PRODUCT_A = 1;
     private static final long PRODUCT_C = 3;
+    private static final long LAPTOP = 4;
     private static final Instant NOW = Instant.parse("2027-03-01T09:00:00Z");
 
     private final FakeOrderRepository repository = new FakeOrderRepository();
@@ -56,6 +57,7 @@ class OrderHandlerTest {
     void startServer() throws IOException {
         repository.addProduct(PRODUCT_A, "24.50", 5);
         repository.addProduct(PRODUCT_C, "189.00", 0);
+        repository.addProduct(LAPTOP, "849.00", 4, "Laptops");
         server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
         server.createContext("/orders", new OrderHandler(orders, sessions, ReturnEligibility::lastReturnDay));
         server.start();
@@ -217,20 +219,35 @@ class OrderHandlerTest {
         assertFalse(second.has("deliveredAt"));
     }
 
+    /** RETURN-06: the last return day on the line of this product, or null when it has none. */
+    private static String lastReturnDayOf(JsonObject order, long productId) {
+        for (var line : order.getAsJsonArray("lines")) {
+            JsonObject fields = line.getAsJsonObject();
+            if (fields.get("productId").getAsLong() == productId) {
+                return fields.has("lastReturnDay") ? fields.get("lastReturnDay").getAsString() : null;
+            }
+        }
+        throw new AssertionError("no line of product " + productId + " in " + order);
+    }
+
     @Test
-    @DisplayName("RETURN-01: a delivered order in the list gives its last return day; an order not delivered gives none")
-    void deliveredOrderGivesItsLastReturnDay() throws Exception {
-        // Delivered at 09:00 UTC on 1 March, 12:00 store time: day 14 is 15 March (SR-14).
-        PlacedOrder delivered = orders.placeOrder(customer, List.of(new RequestedLine(PRODUCT_A, 1)));
-        orders.placeOrder(customer, List.of(new RequestedLine(PRODUCT_A, 1)));
+    @DisplayName("RETURN-06: each line of a delivered order gives its own last return day: day 30 for a laptop, day 14 for the rest (CH-1)")
+    void eachLineGivesItsLastReturnDay() throws Exception {
+        // Delivered at 09:00 UTC on 1 March, 12:00 store time (SR-14).
+        PlacedOrder delivered = orders.placeOrder(customer,
+                List.of(new RequestedLine(PRODUCT_A, 1), new RequestedLine(LAPTOP, 1)));
+        PlacedOrder notDelivered = orders.placeOrder(customer, List.of(new RequestedLine(LAPTOP, 1)));
         orders.moveTo(delivered.id(), OrderStatus.SHIPPED);
         orders.moveTo(delivered.id(), OrderStatus.DELIVERED);
 
         JsonArray list = JsonParser.parseString(send("GET", url, sessions.start(customer)).body()).getAsJsonArray();
 
         JsonObject first = list.get(0).getAsJsonObject();
-        assertEquals("2027-03-15", first.has("lastReturnDay") ? first.get("lastReturnDay").getAsString() : null);
-        assertFalse(list.get(1).getAsJsonObject().has("lastReturnDay"));
+        assertEquals("2027-03-31", lastReturnDayOf(first, LAPTOP));
+        assertEquals("2027-03-15", lastReturnDayOf(first, PRODUCT_A));
+        assertFalse(first.has("lastReturnDay"), "the last return day belongs to the line, not the order");
+        assertEquals(notDelivered.id(), list.get(1).getAsJsonObject().get("id").getAsLong());
+        assertEquals(null, lastReturnDayOf(list.get(1).getAsJsonObject(), LAPTOP));
     }
 
     @Test

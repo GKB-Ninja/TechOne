@@ -17,14 +17,21 @@ final class FakeOrderRepository implements OrderRepository {
 
     private final Map<Long, Integer> stock = new HashMap<>();
     private final Map<Long, BigDecimal> prices = new HashMap<>();
+    private final Map<Long, String> categories = new HashMap<>();
     private final List<PlacedOrder> saved = new ArrayList<>();
     private final List<Long> reserved = new ArrayList<>();
     private final Map<Long, Instant> deliveryTimes = new HashMap<>();
     private boolean statusChangesFail;
 
     void addProduct(long productId, String price, int availableStock) {
+        addProduct(productId, price, availableStock, "Accessories");
+    }
+
+    /** RETURN-06: a product in this category. */
+    void addProduct(long productId, String price, int availableStock, String category) {
         prices.put(productId, new BigDecimal(price));
         stock.put(productId, availableStock);
+        categories.put(productId, category);
     }
 
     int stockOf(long productId) {
@@ -68,7 +75,8 @@ final class FakeOrderRepository implements OrderRepository {
         for (PlacedOrder order : saved) {
             List<CustomerOrder.Line> lines = new ArrayList<>();
             for (OrderLine line : order.lines()) {
-                lines.add(new CustomerOrder.Line(++lineId, line.productId(), line.quantity(), line.unitPrice()));
+                lines.add(new CustomerOrder.Line(++lineId, line.productId(), line.quantity(), line.unitPrice(),
+                        categories.get(line.productId())));
             }
             if (order.customerId() == customerId) {
                 orders.add(new CustomerOrder(order.id(), order.status(), deliveryTimeOf(order.id()), lines));

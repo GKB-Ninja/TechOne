@@ -110,7 +110,7 @@ public final class JdbcOrderRepository implements OrderRepository {
                                 deliveredAt, new ArrayList<>()));
                     }
                     orders.get(orders.size() - 1).lines().add(new CustomerOrder.Line(rows.getLong("line_id"),
-                            rows.getLong("product_id"), rows.getInt("quantity"), rows.getBigDecimal("unit_price")));
+                            rows.getLong("product_id"), rows.getInt("quantity"), rows.getBigDecimal("unit_price"), null));
                 }
             }
             return orders;
