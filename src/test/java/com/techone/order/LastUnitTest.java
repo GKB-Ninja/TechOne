@@ -81,7 +81,9 @@ class LastUnitTest {
             orders.placeOrder(customer, List.of(new RequestedLine(product, 1)));
             return PLACED;
         } catch (InsufficientStockException e) {
-            return e.productId() == product ? NOT_ENOUGH_STOCK : "not enough stock of product " + e.productId();
+            List<Long> shortIds = e.shortProducts().stream().map(ShortProduct::productId).toList();
+            return shortIds.equals(List.of(product)) ? NOT_ENOUGH_STOCK
+                    : "not enough stock of products " + shortIds;
         } catch (RuntimeException e) {
             return e.getClass().getSimpleName() + ": " + e.getMessage();
         }

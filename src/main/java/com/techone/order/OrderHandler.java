@@ -28,9 +28,10 @@ import java.util.logging.Logger;
  * <p>The answer is 201 with the new order, or 200 with the list. Without a valid token it is 401,
  * and for staff it is 403: only customers order (CR-4; the client decided on 2026-12-16 that staff
  * accounts cannot order).
- * Not enough stock gets 409 with the product's id, and a quantity below 1, an empty order or a
- * body that isn't the expected JSON gets 400. A refused request changes nothing. Other methods
- * than GET and POST get 405, and when the database can't be reached the answer is 503.
+ * Not enough stock gets 409 naming every short product with its name and how many are left
+ * (CR-12), and a quantity below 1, an empty order or a body that isn't the expected JSON gets
+ * 400. A refused request changes nothing. Other methods than GET and POST get 405, and when the
+ * database can't be reached the answer is 503.
  */
 public final class OrderHandler implements HttpHandler {
 

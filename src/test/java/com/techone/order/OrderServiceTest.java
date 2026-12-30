@@ -127,7 +127,7 @@ class OrderServiceTest {
         InsufficientStockException refused = assertThrows(InsufficientStockException.class,
                 () -> orders.placeOrder(customer, List.of(new RequestedLine(PRODUCT_A, 6))));
 
-        assertEquals(PRODUCT_A, refused.productId());
+        assertEquals(List.of(PRODUCT_A), idsOf(refused));
         assertNothingChanged();
     }
 
@@ -137,8 +137,12 @@ class OrderServiceTest {
         InsufficientStockException refused = assertThrows(InsufficientStockException.class,
                 () -> orders.placeOrder(customer, List.of(new RequestedLine(PRODUCT_C, 1))));
 
-        assertEquals(PRODUCT_C, refused.productId());
+        assertEquals(List.of(PRODUCT_C), idsOf(refused));
         assertNothingChanged();
+    }
+
+    private static List<Long> idsOf(InsufficientStockException refused) {
+        return refused.shortProducts().stream().map(ShortProduct::productId).toList();
     }
 
     @Test
