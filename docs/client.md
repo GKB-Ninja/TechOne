@@ -10,7 +10,7 @@ Card: REQUIREMENTS-01 (#4). Version 8, 2026-12-30.
 |---|---|
 | Business | A small technology retailer with a small range of laptops, displays and accessories |
 | Represented by | The store's owner |
-| Played by | A member of our team, in turns: Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2, the question during RETURN-03, the review of the SRS in REQUIREMENTS-04 the change request during RETURN-06 and the try-out of v1.0.0, Beytullah Arslan in the question round during REQUIREMENTS-02 and the questions during UI-01. Each session record in the [client log](client-log.md) names who played the owner. The instructor allowed a team member in this role on 2026-12-09 ([scope.md](scope.md#instructor-decisions-that-affect-the-scope)); the team decided on 2026-12-19 that members take turns. |
+| Played by | A member of our team, in turns: Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2, the question during RETURN-03, the review of the SRS in REQUIREMENTS-04, the change request during RETURN-06 and the try-out of v1.0.0, Beytullah Arslan in the question round during REQUIREMENTS-02 and the questions during UI-01. Each session record in the [client log](client-log.md) names who played the owner. The instructor allowed a team member in this role on 2026-12-09 ([scope.md](scope.md#instructor-decisions-that-affect-the-scope)); the team decided on 2026-12-19 that members take turns. |
 
 TechOne is the name of our product, not of the store.
 
