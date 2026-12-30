@@ -1,6 +1,6 @@
 # Client and stakeholders
 
-Card: REQUIREMENTS-01 (#4). Version 7, 2026-12-30.
+Card: REQUIREMENTS-01 (#4). Version 8, 2026-12-30.
 
 **The client is simulated.** No real company or real customer is behind this project. The team wrote this profile for the role-play, and team members take turns playing the store's owner. What the client says in the sessions is in the [client log](client-log.md).
 
@@ -10,7 +10,7 @@ Card: REQUIREMENTS-01 (#4). Version 7, 2026-12-30.
 |---|---|
 | Business | A small technology retailer with a small range of laptops, displays and accessories |
 | Represented by | The store's owner |
-| Played by | A member of our team, in turns: Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2, the question during RETURN-03, the review of the SRS in REQUIREMENTS-04 and the change request during RETURN-06, Beytullah Arslan in the question round during REQUIREMENTS-02 and the questions during UI-01. Each session record in the [client log](client-log.md) names who played the owner. The instructor allowed a team member in this role on 2026-12-09 ([scope.md](scope.md#instructor-decisions-that-affect-the-scope)); the team decided on 2026-12-19 that members take turns. |
+| Played by | A member of our team, in turns: Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2, the question during RETURN-03, the review of the SRS in REQUIREMENTS-04 the change request during RETURN-06 and the try-out of v1.0.0, Beytullah Arslan in the question round during REQUIREMENTS-02 and the questions during UI-01. Each session record in the [client log](client-log.md) names who played the owner. The instructor allowed a team member in this role on 2026-12-09 ([scope.md](scope.md#instructor-decisions-that-affect-the-scope)); the team decided on 2026-12-19 that members take turns. |
 
 TechOne is the name of our product, not of the store.
 
@@ -67,3 +67,4 @@ We ask them in the team's group chat, marked as a question to the client, and co
 | 5 | 2026-12-29 | REQUIREMENTS-04: Gökhan Koray plays the owner in the review of the SRS. The header said version 3 since version 4 (review of PR #61) |
 | 6 | 2026-12-30 | RETURN-06: goal 2 gives laptops 30 days, the owner's change request CH-1 |
 | 7 | 2026-12-30 | UI-01: who played the owner now includes Beytullah Arslan in the questions during UI-01, and Gökhan Koray Bülbül in the change request during RETURN-06, which version 6 left out |
+| 8 | 2026-12-30 | RELEASE-01: Gökhan Koray Bülbül plays the owner in the try-out of v1.0.0 |

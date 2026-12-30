@@ -29,6 +29,7 @@ Requirements: Docker Desktop, or Docker Engine with Docker Compose. You don't ne
    ```
    docker compose up --build
    ```
+   The first start creates the database. On a very slow disk the app can start before the database is ready, and stop with "the database system is starting up". Then run the same command again ([D-14](docs/defect-log.md)).
 3. Open http://localhost:4567/health. It returns `{"status":"UP"}` when the app can reach the database.
 4. Open http://localhost:4567/products to see the product catalogue as JSON: id, name, category, price, available stock, and `outOfStock` for products with no stock. The products are synthetic seed data.
 
@@ -41,15 +42,24 @@ The app listens on port 4567. If that port is busy on your machine, change `PORT
 
 ### Install a release
 
-`main` can hold work that isn't released yet. To install a release, use its tag:
+`main` can hold work that isn't released yet. To install a release, clone the project into a new folder and use the release's tag:
 
 ```
-git clone https://github.com/GKB-Ninja/TechOne.git
-cd TechOne
+git clone https://github.com/GKB-Ninja/TechOne.git TechOne-v1.0.0
+cd TechOne-v1.0.0
 git checkout v1.0.0
 ```
 
-Then follow the steps above. `docker compose up --build` builds the app from the tag's code, the same code as in the Docker image that CI built for that release. Before you replace a running release with a newer one, [back up the database](docs/releases.md#back-up-the-database-first). The releases, how to go back to the previous one, and the known limitations: [docs/releases.md](docs/releases.md).
+Git answers with a message about a "detached HEAD". That is expected.
+
+- **Use a folder name you don't have yet.** Docker Compose names the containers and the database after the folder. In a second folder called `TechOne`, the release would use the first one's database, with its old data and passwords.
+- **If TechOne already runs from another folder, stop it first:** run `docker compose down` in that folder. Both use port 4567.
+
+Then follow the steps above, starting with `.env`: without it, every `docker compose` command stops with "Copy .env.example to .env first". `docker compose up --build` builds the app from the tag's code, the same code as in the Docker image that CI built for that release.
+
+To replace an installed release with a newer one and keep its data, stay in the same folder: [back up the database](docs/releases.md#back-up-the-database-first), then run `git fetch --tags`, `git checkout` with the new tag, and `docker compose up --build`.
+
+The releases, how to go back to the previous one, and the known limitations: [docs/releases.md](docs/releases.md).
 
 ### Sign in
 
