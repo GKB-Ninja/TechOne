@@ -55,6 +55,11 @@ class JdbcReturnRepositoryTest {
 
     /** A new order of this customer with one line of the product, and returns the line's id. */
     private long orderLine(OrderStatus status, Instant deliveredAt) throws Exception {
+        return orderLine(status, deliveredAt, product);
+    }
+
+    /** RETURN-06: the same, with a line of this product. */
+    private long orderLine(OrderStatus status, Instant deliveredAt, long product) throws Exception {
         long order = database.insert(
                 "INSERT INTO customer_order (customer_id, status, delivered_at) VALUES (?, ?, ?) RETURNING id",
                 customer.id(), status.name(), deliveredAt == null ? null : deliveredAt.atOffset(ZoneOffset.UTC));
@@ -71,9 +76,19 @@ class JdbcReturnRepositoryTest {
         long shipped = orderLine(OrderStatus.SHIPPED, null);
 
         assertEquals(Optional.of(new ReturnableLine(delivered, customer.id(), OrderStatus.DELIVERED,
-                Optional.of(DELIVERED))), repository.findLine(delivered));
+                Optional.of(DELIVERED), "Accessories")), repository.findLine(delivered));
         assertEquals(Optional.empty(), repository.findLine(shipped).orElseThrow().deliveredAt());
         assertEquals(Optional.empty(), repository.findLine(-1));
+    }
+
+    @Test
+    @DisplayName("RETURN-06: an order line is read with its product's category, which decides its return window (CH-1)")
+    void lineIsReadWithItsProductsCategory() throws Exception {
+        long laptop = orderLine(OrderStatus.DELIVERED, DELIVERED, database.newProduct(5, "Laptops"));
+        long display = orderLine(OrderStatus.DELIVERED, DELIVERED, database.newProduct(5, "Displays"));
+
+        assertEquals("Laptops", repository.findLine(laptop).orElseThrow().category());
+        assertEquals("Displays", repository.findLine(display).orElseThrow().category());
     }
 
     @Test

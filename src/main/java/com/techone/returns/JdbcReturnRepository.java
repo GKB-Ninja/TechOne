@@ -98,7 +98,7 @@ public final class JdbcReturnRepository implements ReturnRepository {
                         .ofNullable(rows.getObject("delivered_at", OffsetDateTime.class))
                         .map(OffsetDateTime::toInstant);
                 return Optional.of(new ReturnableLine(rows.getLong("id"), rows.getLong("customer_id"),
-                        OrderStatus.valueOf(rows.getString("status")), deliveredAt));
+                        OrderStatus.valueOf(rows.getString("status")), deliveredAt, null));
             }
         } catch (SQLException e) {
             throw new IllegalStateException("Could not read order line " + orderLineId + ": " + e.getMessage(), e);
