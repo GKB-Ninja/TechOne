@@ -107,7 +107,7 @@ public final class OrderHandler implements HttpHandler {
             PlacedOrder order = orders.placeOrder(customer, request.get().lines());
             JsonResponse.send(exchange, 201, GSON.toJson(order));
         } catch (InsufficientStockException e) {
-            JsonResponse.send(exchange, 409, GSON.toJson(new StockAnswer(e.getMessage(), e.productId())));
+            JsonResponse.send(exchange, 409, GSON.toJson(new StockAnswer(e.getMessage(), e.shortProducts())));
         } catch (InvalidOrderException e) {
             JsonResponse.error(exchange, 400, e.getMessage());
         } catch (RuntimeException e) {
@@ -161,6 +161,7 @@ public final class OrderHandler implements HttpHandler {
         }
     }
 
-    private record StockAnswer(String error, long productId) {
+    /** CR-12: the refusal names every short product with how many are left (SR-7). */
+    private record StockAnswer(String error, List<ShortProduct> shortProducts) {
     }
 }

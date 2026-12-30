@@ -6,6 +6,7 @@ import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 /** ORDER-01: places a customer's order, taking the stock it needs. */
 public final class OrderService {
@@ -37,13 +38,22 @@ public final class OrderService {
         requireValid(lines);
         return orders.inTransaction(transaction -> {
             List<OrderLine> placed = new ArrayList<>();
+            List<ShortProduct> shortProducts = new ArrayList<>();
             List<RequestedLine> byProduct = lines.stream()
                     .sorted(Comparator.comparingLong(RequestedLine::productId))
                     .toList();
+            // CR-12: every line is tried, so the refusal names every short product, not only the first.
             for (RequestedLine line : byProduct) {
-                BigDecimal price = transaction.reserve(line.productId(), line.quantity())
-                        .orElseThrow(() -> new InsufficientStockException(line.productId()));
-                placed.add(new OrderLine(line.productId(), line.quantity(), price));
+                Optional<BigDecimal> price = transaction.reserve(line.productId(), line.quantity());
+                if (price.isPresent()) {
+                    placed.add(new OrderLine(line.productId(), line.quantity(), price.get()));
+                } else {
+                    shortProducts.add(transaction.shortProduct(line.productId()));
+                }
+            }
+            if (!shortProducts.isEmpty()) {
+                // Thrown inside the transaction, so the stock taken for the other lines is given back.
+                throw new InsufficientStockException(shortProducts);
             }
             long id = transaction.save(customer.id(), placed);
             // Always changes it: this transaction has just saved the order as Created.

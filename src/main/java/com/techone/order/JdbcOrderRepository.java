@@ -30,6 +30,13 @@ public final class JdbcOrderRepository implements OrderRepository {
             RETURNING price
             """;
 
+    /** CR-12: the name and the stock of a product the order was short of. */
+    private static final String SHORT_PRODUCT = """
+            SELECT name, available_stock
+            FROM product
+            WHERE id = ?
+            """;
+
     private static final String SAVE_ORDER = """
             INSERT INTO customer_order (customer_id, status)
             VALUES (?, ?)
@@ -126,8 +133,16 @@ public final class JdbcOrderRepository implements OrderRepository {
 
         @Override
         public ShortProduct shortProduct(long productId) {
-            // CR-12 skeleton: not read from the database yet.
-            return new ShortProduct(productId, null, 0);
+            try (PreparedStatement statement = connection.prepareStatement(SHORT_PRODUCT)) {
+                statement.setLong(1, productId);
+                try (ResultSet rows = statement.executeQuery()) {
+                    return rows.next()
+                            ? new ShortProduct(productId, rows.getString("name"), rows.getInt("available_stock"))
+                            : new ShortProduct(productId, null, 0);
+                }
+            } catch (SQLException e) {
+                throw new IllegalStateException("Could not read product " + productId + ": " + e.getMessage(), e);
+            }
         }
 
         @Override

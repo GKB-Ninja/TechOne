@@ -12,10 +12,14 @@ public final class InsufficientStockException extends RuntimeException {
     private final List<ShortProduct> shortProducts;
 
     public InsufficientStockException(long productId) {
-        super("Not enough stock for product " + productId);
-        this.productId = productId;
-        // CR-12 skeleton: only the first short product, without its name and stock.
-        this.shortProducts = List.of(new ShortProduct(productId, null, 0));
+        this(List.of(new ShortProduct(productId, null, 0)));
+    }
+
+    /** CR-12: the order is refused because of these products, at least one. */
+    public InsufficientStockException(List<ShortProduct> shortProducts) {
+        super("Not enough stock");
+        this.productId = shortProducts.get(0).productId();
+        this.shortProducts = List.copyOf(shortProducts);
     }
 
     /** CR-12: every short product in the order, by product id, with its name and stock. */
