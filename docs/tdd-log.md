@@ -30,6 +30,28 @@ The Red failure has to come from the missing behaviour, not from the environment
 - Refactor: <commit link, or "none needed because …">
 -->
 
+## UI-02 the staff page is served, with a part for each staff task in the owner's order
+
+- Who: Gökhan Koray Bülbül. Test and code drafted by AI at Gökhan Koray's request (see the AI usage log); Gökhan Koray made each commit.
+- Requirement / card: UI-02 (#43), "the app serves pages where staff can sign in, ..."; UR-8, change CH-3, which gives the order of the tasks.
+- Test: `PagesTest` (3 test runs), against the running app with the real pages
+- Red: [28d6d02](https://github.com/GKB-Ninja/TechOne/commit/28d6d02f594d2b7b524b07f3c14d1c329f780ed8), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52759057568)
+  ```
+  [ERROR]   PagesTest.pageIsServedWithItsFiles:48 /staff.html ==> expected: <200> but was: <404>
+  [ERROR]   PagesTest.staffPageHasEveryTaskInTheOwnersOrder:61 expected: <[Returns waiting for a decision, Record a returned item, Ship and deliver orders, Change stock]> but was: <[]>
+  [ERROR] Tests run: 652, Failures: 2, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 650 tests passed. There was no staff page, so `/staff.html` got 404 and had no parts. The same check passed for the customer page `/`, which already existed.
+- Green: [51868cf](https://github.com/GKB-Ninja/TechOne/commit/51868cfe1f63a2a0204d12bcef906e592fccf23d), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52761033287)
+  ```
+  [INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.acceptance.PagesTest
+  [INFO] Tests run: 652, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: [24ff9d3](https://github.com/GKB-Ninja/TechOne/commit/24ff9d3871354010bb7385821d2e4b49b9bbdd8b), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52763409989), 652 tests green. `staff.js` had copied the session, the API calls and the messages from `app.js`; both pages now load them from `common.js`. `PagesTest` also checks that the new file is served. The fix for D-12 came just before it, in its own commit [8c76500](https://github.com/GKB-Ninja/TechOne/commit/8c76500902dc2d6e57fce401233978409e0ae73c) ([defect log](defect-log.md)).
+- What the page does with the API's answers has no automated test: the rules behind them are tested in the services and at API level. It was checked by hand in a browser (PR #70).
+
 ## UI-01 the app serves the pages from one folder, and nothing else
 
 - Who: Kerem Özakça. Tests and code drafted by AI at Kerem's request (see the AI usage log); Kerem made each commit and push.

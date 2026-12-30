@@ -962,8 +962,8 @@
         <mxCell id="ar-2" value="TechOne architecture overview (the rules of SR-1 to SR-18 in the service layer, NFR-4 at the HTTP layer)" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="40" y="8" width="600" height="30" as="geometry"/>
         </mxCell>
-        <mxCell id="ar-3" value='Customer / Staff&lt;br&gt;&lt;font style="font-size:10px"&gt;browser pages (UI-01) or HTTP client&lt;/font&gt;' style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" vertex="1" parent="1">
-          <mxGeometry x="440" y="40" width="200" height="50" as="geometry"/>
+        <mxCell id="ar-3" value='Customer / Staff&lt;br&gt;&lt;font style="font-size:10px"&gt;browser pages (UI-01, UI-02) or HTTP client&lt;/font&gt;' style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="420" y="40" width="240" height="50" as="geometry"/>
         </mxCell>
         <mxCell id="ar-4" value="HTTP layer: handlers, no business rules" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;dashed=1;verticalAlign=top;align=left;spacingLeft=8;spacingTop=4;fontSize=11;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="40" y="140" width="1140" height="120" as="geometry"/>

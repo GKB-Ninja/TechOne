@@ -18,3 +18,8 @@ button:disabled { cursor: default; }
 #message.ok { background: #e7f5e9; border: 1px solid #8cc49a; }
 #message.refused { background: #fdecea; border: 1px solid #e0a19b; }
 #message ul { margin: 0.4rem 0 0; }
+/* UI-02: the staff page. */
+form.inline { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.decision { min-width: 17rem; }
+.decision > button { margin-bottom: 0.4rem; }
+label.choice { display: block; margin: 0.3rem 0; }

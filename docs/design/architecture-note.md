@@ -1,6 +1,6 @@
 # DESIGN-01 Architecture note
 
-Card: DESIGN-01. Status: v18, for team review.
+Card: DESIGN-01. Status: v19, for team review.
 
 ## Diagrams and requirements
 
@@ -80,6 +80,7 @@ Trade-off: these tests need a real database, so they are integration tests.
 **D2. Business rules live in services, handlers stay thin.**
 Rules can be tested with TDD without starting a server. A new endpoint cannot skip the staff check.
 The browser pages follow it too (UI-01): `PageHandler` serves plain files from `src/main/resources/pages`, by plain file name only, and the pages only call the JSON API. They decide nothing: a page shows what the API answers, and its reason when it refuses.
+The staff page (UI-02, `/staff.html`) is public like every page, because it holds no data. It opens its tasks only when the API gives it the waiting returns, so `StaffOnly` (D7) decides who is staff, not the page. What the two pages share (the session, the API calls, the messages) is in `common.js`. Each page keeps its session token in the browser tab under its own name, so a customer's session is never used on the staff page.
 Trade-off: more classes.
 
 **D3. Time comes from an injected Clock.**
@@ -188,3 +189,4 @@ Each answer must come from the client or the instructor. The simulated client co
 | v16 | 2026-12-30 | RETURN-06, change CH-1: a laptop's days in D3; `ReturnPolicy` in D4 and on page 2, the line's category on page 4, the laptop's window on page 5; Q1's note |
 | v17 | 2026-12-30 | UI-01, change CH-2: page 3 notes every short line in the loop and the 409 names each short product with its stock (SR-7) |
 | v18 | 2026-12-30 | UI-01, change CH-3: the pages in D2, and `PageHandler` on page 6 |
+| v19 | 2026-12-30 | UI-02, change CH-3: the staff page in D2, and both pages on page 6 |

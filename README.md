@@ -15,7 +15,7 @@ What is in and out of scope, and why: [docs/scope.md](docs/scope.md).
 | Database | PostgreSQL 17 |
 | Database migrations | Flyway |
 | Web server | Java built-in HTTP server, no framework |
-| Browser pages | Plain HTML, CSS and JavaScript served by the app, no framework. The customer pages (UI-01) call the JSON API; the staff pages come with UI-02 |
+| Browser pages | Plain HTML, CSS and JavaScript served by the app, no framework. The customer page (UI-01) and the staff page (UI-02) only call the JSON API |
 | Packaging and local run | Docker and Docker Compose |
 
 ## Run the app with Docker
@@ -33,6 +33,7 @@ Requirements: Docker Desktop, or Docker Engine with Docker Compose. You don't ne
 4. Open http://localhost:4567/products to see the product catalogue as JSON: id, name, category, price, available stock, and `outOfStock` for products with no stock. The products are synthetic seed data.
 
 5. Open http://localhost:4567/ for the customer pages: the products with their stock, signing in, ordering one or more products, your orders with the last return day of each item, requesting a return and following it. Sign in with a customer account (below). The pages only call the JSON API, so every rule and every refusal comes from the app, with its reason.
+6. Open http://localhost:4567/staff.html for the staff page: the returns waiting for a decision, recording a returned item, marking orders as shipped and delivered, and changing stock. Sign in with the staff account (below). Anyone can open the page, but the app refuses everyone who isn't staff. Two things aren't listed there yet: orders waiting to be shipped (CR-18) and approved returns (CR-19). So staff use the order's number, and note a return's number and the date when they approve it.
 
 Stop it with `Ctrl+C`, or with `docker compose down` from another terminal.
 
