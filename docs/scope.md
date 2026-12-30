@@ -1,6 +1,6 @@
 # Scope
 
-Card: SCOPE-01 (#26). Version 15, 2026-12-30.
+Card: SCOPE-01 (#26). Version 16, 2026-12-30.
 
 This file says what TechOne does, what it leaves out, and whether it fits in the project's six weeks. Related documents: the [proposal](proposal.md), the [risk register](risks.md) and the [architecture note](design/architecture-note.md). The scope only changes through the board (see [Changing the scope](#changing-the-scope)).
 
@@ -35,11 +35,11 @@ Inside TechOne:
 - orders and their statuses: Created → Paid → Shipped → Delivered
 - return requests, staff decisions, restocking, and the history of every return status change
 - the rules: stock checks, return eligibility, who may do what, and which status changes are allowed
-- minimal browser pages for customers and staff (deferred on 2026-12-27, see [If we run out of time](#if-we-run-out-of-time))
+- minimal browser pages for customers and staff (deferred on 2026-12-27, see [If we run out of time](#if-we-run-out-of-time), and back on 2026-12-30 as change CH-3)
 
 Outside TechOne:
 
-- customers and staff, who use it through the JSON API (and through the browser pages, once they come)
+- customers and staff, who use it through the browser pages or the JSON API
 - the store owner (the client), who decides the rules but doesn't use the system day to day
 - the payment service and the delivery service. They are actors outside the boundary in the use case diagram. In the MVP both are simulated inside the app (`SimulatedPaymentGateway`; staff send the delivery service's message, architecture note D10), so no real outside system is ever called.
 - real payment providers, couriers and marketplaces, which aren't connected at all (see [Out of scope](#out-of-scope))
@@ -48,7 +48,7 @@ Outside TechOne:
 
 | Interface | Connects to | What is exchanged | Form in the MVP | Cards |
 |---|---|---|---|---|
-| Browser pages | customers and staff | pages that call the JSON API | deferred on 2026-12-27; when built, minimal pages served by the app, with no business rules in them | UI-01, UI-02 |
+| Browser pages | customers and staff | pages that call the JSON API | minimal pages served by the app, with no business rules in them; the customer pages are built (UI-01), the staff pages come with UI-02 | UI-01, UI-02 |
 | HTTP/JSON API | the browser pages and our acceptance tests | requests, JSON answers, HTTP status codes for errors | each Feature card adds the endpoints it needs | all Feature cards |
 | `PaymentGateway` | payment service, simulated | payment for an order | payment always succeeds (Q4) | ORDER-03 |
 | Delivery message | delivery service, simulated | that an order was delivered | staff send it for the simulated service, which has no account; the order becomes Delivered and the delivery time is saved (Q6) | ORDER-03 |
@@ -80,7 +80,7 @@ Six capabilities is the top of the 4–6 range in assignment section 2.
 Supporting work that the capabilities need, not counted as capabilities of its own:
 
 - accounts and roles: USER-01
-- browser pages: UI-01 for customers, UI-02 for staff. They call the same JSON API, so the rules stay in the services (architecture note D2) and the acceptance tests stay at API level (TEST-01). Deferred on 2026-12-27 by the fallback below: the MVP is used through the JSON API.
+- browser pages: UI-01 for customers, UI-02 for staff. They call the same JSON API, so the rules stay in the services (architecture note D2) and the acceptance tests stay at API level (TEST-01). Deferred on 2026-12-27 by the fallback below, and back on 2026-12-30 (CH-3): the owner wants them, and there is time. A page that isn't ready in time is deferred again ([risks.md](risks.md), R-07).
 
 The requirement change is part of the plan: RETURN-06 gives one product category its own return rule. This is the topic's change challenge. The owner chose laptops, with 30 days (CH-1 in the [change log](change-log.md)). On 2026-12-09 the instructor said no other change challenge will be given (see [Instructor decisions](#instructor-decisions-that-affect-the-scope)).
 
@@ -97,7 +97,6 @@ These are left out of the MVP but could come later. Each one would be added as a
 | Partial-line returns | Adds a quantity rule to return eligibility and to restocking. | A return covers the whole order line (Q5). |
 | A reason the customer writes on a return request | The owner chose to judge an item's condition only when the parcel is opened (client log, S2-10). | No reason field; a damaged item closes the return with stock unchanged. |
 | Staff ordering for a phone customer | Ordering is the customer's action (client log, S2-4). | Phone customers are sent to the site. |
-| Browser pages for customers and staff (UI-01, UI-02) | RETURN-05 wasn't Done at the 2026-12-22 check, so the fallback below applies; the rules come before the pages (S1-12). | Customers and staff use the JSON API, as the README shows; the acceptance tests are at API level (TEST-01). |
 | A staff list of the orders waiting to be shipped (CR-18) | Found in the review of the SRS (REQUIREMENTS-04); the owner agreed it can wait. | Staff find an order to ship by its id; customers have their own order list. |
 | A staff list of approved returns with their approval date (CR-19) | Found in the review of the SRS; the owner agreed it can wait. | Staff keep track of approved returns outside TechOne (BR-1). |
 | A view of who decided each return, for the owner (CR-20) | Found in the review of the SRS; the owner agreed it can wait (S1-9). | Who decided is saved with each status change (SR-17), in the database only. |
@@ -180,3 +179,4 @@ When the instructor replies, or makes another decision that affects the scope:
 | 13 | 2026-12-29 | TEST-01 | Feasibility: the date line says that the rows are updated after the first check on 2026-12-13. Team skills row: integration tests against the database are done since ORDER-02, as the Technology row already said, so R-03 is no longer listed there as a gap. No scope change. |
 | 14 | 2026-12-30 | RETURN-06 | Capability 4 and the v1 assumptions: day 30 for a laptop, the owner's change CH-1. The change challenge is no longer only planned. |
 | 15 | 2026-12-30 | UI-01 | Deferred features: CR-12 (naming each short product and its stock) is no longer deferred. The owner asked for it again, and it is built as change CH-2. |
+| 16 | 2026-12-30 | UI-01 | The browser pages leave the deferred features (change CH-3): the customer pages are built, the staff pages come with UI-02. The fallback's history stays below. |

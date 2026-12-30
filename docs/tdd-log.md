@@ -30,6 +30,28 @@ The Red failure has to come from the missing behaviour, not from the environment
 - Refactor: <commit link, or "none needed because …">
 -->
 
+## UI-01 the app serves the pages from one folder, and nothing else
+
+- Who: Kerem Özakça. Tests and code drafted by AI at Kerem's request (see the AI usage log); Kerem made each commit and push.
+- Requirement / card: UI-01 (#42), "the app only serves files from the pages folder: a request for any other path, such as `/../pom.xml`, gets 404"; UR-8, change CH-3.
+- Test: `PageHandlerTest` (11 tests, with its own folder of small pages in `src/test/resources/test-pages`)
+- Red: [235eb19](https://github.com/GKB-Ninja/TechOne/commit/235eb1922a5b7577ff6849bd88de7a9c6c8aea72), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52679774169)
+  ```
+  [ERROR]   PageHandlerTest.otherMethodsGet405:78 expected: <405> but was: <404>
+  [ERROR]   PageHandlerTest.scriptAndStyleAreServed:63 expected: <200> but was: <404>
+  [ERROR]   PageHandlerTest.startPageIsServed:52 expected: <200> but was: <404>
+  [ERROR] Tests run: 649, Failures: 3, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 646 tests passed. The `PageHandler` skeleton answered 404 to everything, so no page was served and POST got 404 instead of 405. The 8 tests for paths outside the folder (`/../pom.xml`, encoded dots and slashes, `/com/techone/App.class`) and for a missing page passed already, as they should: they guard that nothing else is ever served.
+- Green: [1e4d2d1](https://github.com/GKB-Ninja/TechOne/commit/1e4d2d1c8e68a91ca36b5848be32555f4c79782a), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52680195496)
+  ```
+  [INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.PageHandlerTest
+  [INFO] Tests run: 649, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: none needed. The handler is small and does one thing. The pages themselves came in the next commit, [b5a6c1d](https://github.com/GKB-Ninja/TechOne/commit/b5a6c1dfde8a3856f96564e547431a495af264ef) ([CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52681022092), 649 passed); they only call the JSON API, so their rules are tested where they live, in the services. They were checked in a browser against the running app (PR #69).
+
 ## UI-01 a product on two lines is named once, with the stock it had before the order (CR-12, review of PR #68)
 
 - Who: Kerem Özakça. Tests and code drafted by AI at Kerem's request (see the AI usage log); Kerem made each commit and push. The case was found by Beytullah Arslan in his [review](https://github.com/GKB-Ninja/TechOne/pull/68#pullrequestreview-6555133497), against PostgreSQL 17.

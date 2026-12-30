@@ -1,6 +1,6 @@
 # Project proposal: TechOne
 
-Card: SCOPE-01 (#26). Version 10, 2026-12-30.
+Card: SCOPE-01 (#26). Version 11, 2026-12-30.
 
 Assignment asks each team to submit a concise proposal for scope approval. When the instructor replies, we record it in [scope.md](scope.md#instructor-decisions-that-affect-the-scope) and keep a copy of the messages in `docs/evidence/instructor/`. To keep this file short, the details live in the linked documents.
 
@@ -36,7 +36,7 @@ A small technology retailer selling a small range of products, such as laptops, 
 
 ## System boundary
 
-Inside: products and stock, accounts and roles, orders and their statuses, return requests with decisions, restocking and status history, the business rules, and minimal browser pages (deferred on 2026-12-27). Outside: customers and staff (using the JSON API, and the pages once they come), the store owner, and the payment and delivery services, which are simulated inside the app so no real outside system is called. Full boundary and interface table: [scope.md](scope.md#system-boundary).
+Inside: products and stock, accounts and roles, orders and their statuses, return requests with decisions, restocking and status history, the business rules, and minimal browser pages (deferred on 2026-12-27, back on 2026-12-30). Outside: customers and staff (using the pages or the JSON API), the store owner, and the payment and delivery services, which are simulated inside the app so no real outside system is called. Full boundary and interface table: [scope.md](scope.md#system-boundary).
 
 ## Core capabilities (the MVP)
 
@@ -47,11 +47,11 @@ Inside: products and stock, accounts and roles, orders and their statuses, retur
 5. Return approval by staff and restocking (RETURN-03, RETURN-04)
 6. Return status tracking (RETURN-05)
 
-Supporting work: accounts and roles (USER-01) and minimal browser pages for customers and staff (UI-01, UI-02), deferred on 2026-12-27 by the scope's fallback. Workflow and key rules: [scope.md, MVP](scope.md#mvp).
+Supporting work: accounts and roles (USER-01) and minimal browser pages for customers and staff (UI-01, UI-02), deferred on 2026-12-27 by the scope's fallback and back on 2026-12-30 (change CH-3). Workflow and key rules: [scope.md, MVP](scope.md#mvp).
 
 ## Deferred features and out of scope
 
-**Deferred** (could come later): order cancellation with stock release, refunds for approved returns, partial-line returns, a return reason written by the customer, staff ordering for a phone customer, the browser pages (UI-01, UI-02), and three views found in the review of the SRS: the orders waiting to be shipped for staff (CR-18), the approved returns with their approval date for staff (CR-19), and who decided each return for the owner (CR-20).
+**Deferred** (could come later): order cancellation with stock release, refunds for approved returns, partial-line returns, a return reason written by the customer, staff ordering for a phone customer, and three views found in the review of the SRS: the orders waiting to be shipped for staff (CR-18), the approved returns with their approval date for staff (CR-19), and who decided each return for the owner (CR-20).
 
 **Out of scope:** production payment gateways, external marketplace integration, warranty repair workflows, real couriers, real customer data, self-registration, notifications, and a public launch. Reasons: [scope.md](scope.md#deferred-features).
 
@@ -84,7 +84,7 @@ The five highest risks from the [risk register](risks.md):
 | Tests | JUnit 5 |
 | Database | PostgreSQL 17, schema changes with Flyway |
 | Web server | Java built-in HTTP server, no framework |
-| Browser pages | Plain HTML, CSS and JavaScript served by the app, no framework (UI-01, UI-02, deferred on 2026-12-27) |
+| Browser pages | Plain HTML, CSS and JavaScript served by the app, no framework (UI-01 built, UI-02 to come) |
 | Packaging and local run | Docker and Docker Compose |
 | Continuous integration | GitHub Actions: build, test and line coverage on every pull request and on `main`; a Docker image tagged with the commit hash in GitHub Container Registry; each `main` build deployed to a test environment and checked with `/health` |
 | Version control and board | Git, GitHub, and a GitHub Projects Kanban board |
@@ -157,3 +157,4 @@ The topic's change challenge: a different return eligibility rule for one produc
 | 8 | 2026-12-29 | REQUIREMENTS-04: Gökhan Koray plays the owner in the review of the SRS. The header said version 6 since version 7 (review of PR #61) |
 | 9 | 2026-12-29 | REQUIREMENTS-04: the deferred list matches `scope.md` again, with CR-18 to CR-20 from the review of the SRS (review of PR #62) |
 | 10 | 2026-12-30 | UI-01: CR-12 leaves the deferred list, because it is built as change CH-2, as in `scope.md` |
+| 11 | 2026-12-30 | UI-01: the browser pages leave the deferred list (change CH-3), as in `scope.md` |

@@ -1,6 +1,6 @@
 # Test report
 
-Card: TEST-01 (#38). Version 4, 2026-12-30.
+Card: TEST-01 (#38). Version 5, 2026-12-30.
 
 The checks of the whole workflow: the acceptance scenarios, the integration tests and the non-functional requirements (NFRs), with their results (assignment sections 3 and 7). The unit tests of each rule are in the [traceability matrix](traceability.md) and the [TDD log](tdd-log.md).
 
@@ -9,7 +9,7 @@ The checks of the whole workflow: the acceptance scenarios, the integration test
 | [Acceptance scenarios](#acceptance-scenarios) | **All 7 pass.** They run automatically on every pull request and on `main` (AT-1 to AT-6 in the [`main` run](https://github.com/GKB-Ninja/TechOne/actions/runs/52614371316) at aa7c882: 626 tests, none failed or skipped; AT-7, added by RETURN-06, in its [regression run](https://github.com/GKB-Ninja/TechOne/actions/runs/52650738645) at 1423f19: 633 tests, none failed or skipped) |
 | [Integration tests](#integration-tests) | 7 test classes against PostgreSQL 17, run in the same CI job |
 | [NFR-1](#nfr-1-response-time-on-the-busiest-day) response time | **Met:** every request was answered within 2 seconds, and none got a 5xx error |
-| [NFR-2](#nfr-2-a-new-staff-member-finishes-a-first-return) first return by new staff | **Can't be checked in this version:** the staff pages are deferred |
+| [NFR-2](#nfr-2-a-new-staff-member-finishes-a-first-return) first return by new staff | **Not checked yet:** it needs the staff pages, which come with UI-02 |
 | [NFR-3](#nfr-3-no-oversell-under-concurrent-orders) no oversell | **Met:** 0 failed runs out of 100 |
 | [NFR-4](#nfr-4-credentials-and-staff-only-actions) credentials and staff-only actions | **Met:** all three measures |
 
@@ -68,7 +68,7 @@ The thresholds and conditions are in the [SRS](srs.md#non-functional-requirement
 
 ### NFR-2 A new staff member finishes a first return
 
-**Can't be checked in this version.** The time starts when a new member of staff opens the staff sign-in page, and there are no staff pages: UI-02 (#43) was deferred on 2026-12-27 ([scope.md](scope.md#if-we-run-out-of-time)). Timing someone who sends API requests would measure how well they know an API tool, not whether the pages explain themselves. The owner accepted this in the [SRS review](srs-review.md#the-owners-answers-to-the-questions) (Q5).
+**Can't be checked in this version.** The time starts when a new member of staff opens the staff sign-in page, and there are no staff pages yet: UI-02 (#43) was deferred on 2026-12-27 and is back since change CH-3. Timing someone who sends API requests would measure how well they know an API tool, not whether the pages explain themselves. The owner accepted this in the [SRS review](srs-review.md#the-owners-answers-to-the-questions) (Q5).
 
 **What this means:** the API steps work (AT-1), but we have no evidence that new staff can handle a return without training. Until UI-02 exists, someone who knows the API, or has the [README](../README.md#decide-a-return) next to them, has to do it. The five-minute goal stays and is checked with at least 2 participants once the pages exist.
 
@@ -136,3 +136,4 @@ With a test database, `mvn verify` runs the acceptance and integration tests wit
 | 2 | 2026-12-30 | NFR-1 is measured and met. The acceptance scenarios name their run on `main` |
 | 3 | 2026-12-30 | RETURN-06, change CH-1: AT-7, AT-1's last return day on the line, and the integration tests that read the category |
 | 4 | 2026-12-30 | UI-01, change CH-2: AT-5 also checks that the refusal names the mouse and its stock; `JdbcOrderRepositoryTest` has 7 tests |
+| 5 | 2026-12-30 | UI-01, change CH-3: NFR-2 waits for the staff pages (UI-02), which are back in this version |
