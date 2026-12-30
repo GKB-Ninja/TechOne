@@ -18,7 +18,7 @@ public final class ReturnEligibility {
     static final ZoneId STORE = ZoneId.of("Europe/Istanbul");
 
     /** The delivery day is day 0, and a request is accepted until the end of day 14 (A-01). */
-    static final int LAST_DAY = 14;
+    static final int LAST_DAY = ReturnPolicy.LAST_DAY;
 
     private ReturnEligibility() {
     }
@@ -43,8 +43,9 @@ public final class ReturnEligibility {
             throw new ReturnRefusedException(ReturnRefusedException.Reason.NOT_DELIVERED,
                     "The order isn't delivered yet");
         }
-        // R3: until midnight at the end of day 14, store time. Nobody can accept a request after it.
-        LocalDate lastDay = lastReturnDay(found.deliveredAt().get());
+        // R3: until midnight at the end of the last day, store time: day 30 for a laptop, day 14 for
+        // everything else (CH-1). Nobody can accept a request after it.
+        LocalDate lastDay = lastReturnDay(found.deliveredAt().get(), found.category());
         if (!now.isBefore(lastDay.plusDays(1).atStartOfDay(STORE).toInstant())) {
             throw new ReturnRefusedException(ReturnRefusedException.Reason.WINDOW_ENDED,
                     "The return window ended on " + lastDay);
@@ -59,5 +60,10 @@ public final class ReturnEligibility {
     /** The last day a return can be requested for an order delivered at this time (SR-14). */
     public static LocalDate lastReturnDay(Instant deliveredAt) {
         return deliveredAt.atZone(STORE).toLocalDate().plusDays(LAST_DAY);
+    }
+
+    /** RETURN-06: the last day a return can be requested for a line of this category (CH-1). */
+    public static LocalDate lastReturnDay(Instant deliveredAt, String category) {
+        return deliveredAt.atZone(STORE).toLocalDate().plusDays(ReturnPolicy.lastDay(category));
     }
 }
