@@ -32,6 +32,23 @@ REQUIREMENTS-02 depends on all of them, so it isn't repeated in each row.
 
 Newest on top.
 
+### Try-out of v1.0.0 during RELEASE-01
+
+| | |
+|---|---|
+| Date | 2026-12-30, 20:34 |
+| Where | The owner tried the release alone and answered in writing, on card RELEASE-01 (#39) |
+| Client | Gökhan Koray Bülbül in role as the store's owner (simulated client) |
+| Team members | Beytullah (asks and writes the record) |
+| Why it was asked | RELEASE-01 needs the client's acceptance of, or feedback on, the release. |
+
+| Question | Answer |
+|---|---|
+| Order as a customer, ship and deliver as staff, request a return and decide it. Does it work? | "I placed an order for a laptop and a mechanical keyboard, marked it as shipped and delivered, requested a return for the laptop, and approved the return as staff. All steps worked successfully. Stock quantities, return deadlines, and return statuses were displayed correctly." |
+| Do you accept the release? Is anything missing or bad? | "I accept v1.0.0 without conditions." |
+
+The owner named nothing missing ([card comment](https://github.com/GKB-Ninja/TechOne/issues/39#issuecomment-8229468434)). The [known limitations](releases.md#known-limitations-of-v100) stay as they are.
+
 ### Questions during UI-01: CR-12 and the browser pages
 
 | | |
