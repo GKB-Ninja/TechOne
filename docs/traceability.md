@@ -1,6 +1,6 @@
 # Traceability matrix
 
-Card: REQUIREMENTS-04 (#34). Version 4, 2026-12-30.
+Card: REQUIREMENTS-04 (#34). Version 5, 2026-12-30.
 
 Each requirement in the [SRS](srs.md), with the card that implements it, the tests that check it and its status. It is updated in the same pull request as the SRS and the code (OR-5): a card adds its tests here when it is merged, and after the baseline a change in the [change log](change-log.md) updates its rows.
 
@@ -11,7 +11,7 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 | ID | Refined by | Cards | Status |
 |---|---|---|---|
 | UR-1 | SR-1, NFR-1 | CATALOG-01 (#6) | Implemented |
-| UR-2 | SR-3 to SR-8, SR-10, NFR-1, NFR-3; scenarios SC-1, SC-2 | ORDER-01 (#8), ORDER-02 (#9) | Implemented; SR-7 deferred |
+| UR-2 | SR-3 to SR-8, SR-10, NFR-1, NFR-3; scenarios SC-1, SC-2 | ORDER-01 (#8), ORDER-02 (#9), UI-01 (#42, CH-2) | Implemented; SR-7 in the API, the page with UI-01 |
 | UR-3 | SR-2, SR-9, SR-10 | INVENTORY-01 (#7) | Implemented |
 | UR-4 | SR-11, SR-12 | ORDER-03 (#10) | Implemented |
 | UR-5 | SR-13, DT-1; scenario SC-3 | RETURN-01 (#11), RETURN-06 (#36, CH-1) | Implemented |
@@ -28,8 +28,8 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 | SR-3 | ORDER-01 (#8) | `OrderHandlerTest.anonymousUserGets401`, `OrderHandlerTest.staffGets403` | Implemented |
 | SR-4 | ORDER-01 (#8) | `OrderServiceTest.quantity0IsRejected`, `negativeQuantityIsRejected`, `emptyOrderIsRejected`; `OrderHandlerTest.quantity0Gets400`, `badJsonGets400` | Implemented |
 | SR-5 | ORDER-01 (#8) | `OrderServiceTest.ordering3Of5LeavesStock2`, `ordering5Of5LeavesStock0`, `severalProductsMakeOneOrder`; `OrderHandlerTest.customerGets201WithTheOrder`; integration `JdbcOrderRepositoryTest.placedOrderIsSaved` | Implemented |
-| SR-6 | ORDER-01 (#8) | `OrderServiceTest.ordering6Of5IsRejected`, `productWithNoStockIsRejected`, `shortProductRejectsTheWholeOrder`; `OrderHandlerTest.notEnoughStockGets409`; integration `JdbcOrderRepositoryTest.shortOrderIsRolledBack` | Implemented |
-| SR-7 | (CR-12, after the baseline) | none yet | Deferred (K-3) |
+| SR-6 | ORDER-01 (#8) | `OrderServiceTest.ordering6Of5IsRejected`, `productWithNoStockIsRejected`, `everyShortProductIsNamedWithItsStock`; `OrderHandlerTest.notEnoughStockGets409NamingEveryShortProduct` (both replaced their ORDER-01 tests in CH-2); integration `JdbcOrderRepositoryTest.shortOrderIsRolledBack` | Implemented |
+| SR-7 | UI-01 (#42, CH-2) | `OrderServiceTest.everyShortProductIsNamedWithItsStock`, `unknownProductIsListedWithoutNameOrStock`; `OrderHandlerTest.notEnoughStockGets409NamingEveryShortProduct`; integration `JdbcOrderRepositoryTest.shortProductsAreReadWithTheirNameAndStock`; acceptance AT-5 | Implemented in the API; the page with UI-01 |
 | SR-8 | ORDER-01 (#8), ORDER-02 (#9) | `OrderServiceTest.linesAreReservedInProductIdOrder`; integration `LastUnitTest` (100 runs) | Implemented |
 | SR-9 | INVENTORY-01 (#7) | `InventoryServiceTest`, `StockHandlerTest`; integration `StockChangeDatabaseTest` | Implemented |
 | SR-10 | INVENTORY-01 (#7) | integration `StockChangeDatabaseTest`, `ReturnStepsDatabaseTest.restockAndOrderAtOnceBothCount` | Implemented |
@@ -52,7 +52,7 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 | AT-2 | a rejected return | SR-13, SR-15, SR-17, SR-18 | `rejectedReturnIsFinal` |
 | AT-3 | a damaged item | SR-16, SR-17, SR-18 | `damagedItemIsNotRestocked` |
 | AT-4 | SC-3, a return requested after the window | SR-13, DT-1 (R3, R6) | `returnWindowEndsAfterDay14` |
-| AT-5 | SC-2, an order with a short product | SR-4 to SR-6 | `shortProductRefusesTheWholeOrder` |
+| AT-5 | SC-2, an order with a short product | SR-4 to SR-7 | `shortProductRefusesTheWholeOrder` |
 | AT-6 | SC-1, two customers order the last item | SR-1, SR-6, SR-8 | `lastItemIsSoldOnce` |
 | AT-7 | CH-1, an order with a laptop and a cable | SR-13, SR-14, DT-1 (R3, R6) | `laptopCanBeReturnedUntilDay30` |
 
@@ -96,3 +96,4 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 | 2 | 2026-12-29 | TEST-01: the acceptance scenarios, and the results of the NFR checks |
 | 3 | 2026-12-30 | TEST-01: NFR-1 is measured and met, so NFR-1, UR-1 and UR-2 no longer wait for it |
 | 4 | 2026-12-30 | RETURN-06, change [CH-1](change-log.md): RETURN-06 and its tests for UR-5, UR-7, SR-13, SR-14, FS-1 and DT-1; the replaced SR-14 test; AT-7 |
+| 5 | 2026-12-30 | UI-01, change [CH-2](change-log.md): SR-7's card and tests, the replaced SR-6 tests, AT-5 also checks SR-7 |

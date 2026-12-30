@@ -1,6 +1,6 @@
 # Scenarios
 
-Card: REQUIREMENTS-03 (#19). Version 5, 2026-12-30.
+Card: REQUIREMENTS-03 (#19). Version 6, 2026-12-30.
 
 Detailed scenarios from the client sessions. Each one gives the initial state, the normal flow, the exceptions, concurrent activity where it matters, and the final state. They use the seed products and accounts, and the dates are examples. REQUIREMENTS-02 turned them into requirements ([srs.md](srs.md)), and since TEST-01 each one is an acceptance test that runs in CI ([test report](test-report.md#acceptance-scenarios)). Their sources are the findings in the [client log](client-log.md).
 
@@ -16,7 +16,7 @@ Source: S2-2, S2-3 (F-14, F-17); CR-5, CR-13. Cards: ORDER-01, ORDER-02. Accepta
 1. customer1 orders 1 monitor. customer2 orders 1 monitor at the same moment.
 2. The system processes customer1's order first. It takes the monitor out of stock (1 → 0) and creates the order. Placing an order also pays it, so its status is Paid (SR-11, ORDER-03).
 3. The system processes customer2's order. There is no stock left, so it rejects the whole order and creates nothing.
-4. customer2 sees that the order was not created, which product is sold out and that nothing was taken. In this version the product is given by its id; naming it is CR-12, deferred (SR-7). They may order again without it.
+4. customer2 sees that the order was not created, which product is sold out and that nothing was taken. The answer names the product and how many are left, 0 (SR-7, change CH-2). They may order again without it.
 5. The catalogue shows the monitor as out of stock for everyone.
 
 **Exceptions**
@@ -43,7 +43,7 @@ Source: S1-3, S2-1, S2-3 (F-3, F-14, F-15); CR-5, CR-12. Cards: ORDER-01, UI-01.
 1. customer1 orders 2 keyboards and 1 wireless mouse in one order.
 2. The system checks every line in one transaction. The mouse is short.
 3. The system rejects the whole order: no order is created and no stock changes; the keyboards stay at 8.
-4. customer1 sees which product is short. In this version the answer gives its id ("Not enough stock for product <id>"); naming it ("Wireless mouse") and how many are left (0) is CR-12, deferred to a later version ([srs.md](srs.md), SR-7).
+4. customer1 sees which product is short: the answer names it ("Wireless mouse") and how many are left (0) ([srs.md](srs.md), SR-7, change CH-2).
 5. customer1 orders again without the mouse: 2 keyboards. The order is created, and the keyboards go from 8 to 6.
 
 **Exceptions**
@@ -93,3 +93,4 @@ Source: S1-6, S2-7, S2-8, S2-9 (F-6, F-22, F-23, F-24); A-01, A-09, A-12; CR-6, 
 | 3 | 2026-12-29 | SC-1 names ORDER-02's test (ORDER-02) |
 | 4 | 2026-12-29 | Each scenario names its acceptance test (TEST-01) |
 | 5 | 2026-12-30 | SC-3: the last return day is on the monitor's line, change CH-1 (RETURN-06). A monitor keeps 14 days, so the scenario stays valid |
+| 6 | 2026-12-30 | SC-1 and SC-2: the refusal names the short product and how many are left, change CH-2 (UI-01) |

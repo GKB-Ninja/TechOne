@@ -1,6 +1,6 @@
 # DESIGN-01 Architecture note
 
-Card: DESIGN-01. Status: v16, for team review.
+Card: DESIGN-01. Status: v17, for team review.
 
 ## Diagrams and requirements
 
@@ -8,7 +8,7 @@ Card: DESIGN-01. Status: v16, for team review.
 |---|---|---|
 | 1 | Use case | UR-1 to UR-7; each use case names its system requirements |
 | 2 | Class | SR-1 to SR-18 |
-| 3 | Sequence: place order, insufficient stock path | SR-3 to SR-6, SR-8, SR-11, NFR-3 |
+| 3 | Sequence: place order, insufficient stock path | SR-3 to SR-8, SR-11, NFR-3 |
 | 4 | Sequence: request return, refused and repeated request paths | SR-13, FS-1, DT-1 |
 | 5 | State: ReturnRequest | SR-13, SR-15 to SR-17 |
 | 6 | Architecture overview | the rules of SR-1 to SR-18 in the service layer, NFR-4 at the HTTP layer |
@@ -185,3 +185,4 @@ Each answer must come from the client or the instructor. The simulated client co
 | v14 | 2026-12-29 | RETURN-04: how a returned item goes back in stock once, in D1 and D11, with its test; `recordItem` against the class diagram |
 | v15 | 2026-12-29 | TEST-01: the clock in `App.start` in D3; the test that checks the staff-only wrapping in D7; integration and acceptance tests in the tools table |
 | v16 | 2026-12-30 | RETURN-06, change CH-1: a laptop's days in D3; `ReturnPolicy` in D4 and on page 2, the line's category on page 4, the laptop's window on page 5; Q1's note |
+| v17 | 2026-12-30 | UI-01, change CH-2: page 3 notes every short line in the loop and the 409 names each short product with its stock (SR-7) |

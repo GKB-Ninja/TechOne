@@ -1,6 +1,6 @@
 # Scope
 
-Card: SCOPE-01 (#26). Version 14, 2026-12-30.
+Card: SCOPE-01 (#26). Version 15, 2026-12-30.
 
 This file says what TechOne does, what it leaves out, and whether it fits in the project's six weeks. Related documents: the [proposal](proposal.md), the [risk register](risks.md) and the [architecture note](design/architecture-note.md). The scope only changes through the board (see [Changing the scope](#changing-the-scope)).
 
@@ -101,7 +101,6 @@ These are left out of the MVP but could come later. Each one would be added as a
 | A staff list of the orders waiting to be shipped (CR-18) | Found in the review of the SRS (REQUIREMENTS-04); the owner agreed it can wait. | Staff find an order to ship by its id; customers have their own order list. |
 | A staff list of approved returns with their approval date (CR-19) | Found in the review of the SRS; the owner agreed it can wait. | Staff keep track of approved returns outside TechOne (BR-1). |
 | A view of who decided each return, for the owner (CR-20) | Found in the review of the SRS; the owner agreed it can wait (S1-9). | Who decided is saved with each status change (SR-17), in the database only. |
-| Naming each short product and its stock in a refused order (CR-12, SR-7) | It needs an API change in a Done card and was planned with the customer pages; the client agreed to wait (client log, R2-3). | The 409 answer names the first short product by its id. |
 
 ## Out of scope
 
@@ -180,3 +179,4 @@ When the instructor replies, or makes another decision that affects the scope:
 | 12 | 2026-12-29 | REQUIREMENTS-04 | Deferred features: CR-18 to CR-20, the three views the owner found missing in the review of the SRS ([review record](srs-review.md)). He agreed they can wait. |
 | 13 | 2026-12-29 | TEST-01 | Feasibility: the date line says that the rows are updated after the first check on 2026-12-13. Team skills row: integration tests against the database are done since ORDER-02, as the Technology row already said, so R-03 is no longer listed there as a gap. No scope change. |
 | 14 | 2026-12-30 | RETURN-06 | Capability 4 and the v1 assumptions: day 30 for a laptop, the owner's change CH-1. The change challenge is no longer only planned. |
+| 15 | 2026-12-30 | UI-01 | Deferred features: CR-12 (naming each short product and its stock) is no longer deferred. The owner asked for it again, and it is built as change CH-2. |
