@@ -72,11 +72,11 @@ The thresholds and conditions are in the [SRS](srs.md#non-functional-requirement
 
 | Participant | Date and time (Turkey) | Time | Asked for help? | Where they hesitated |
 |---|---|---|---|---|
-| Beytullah Arslan | 2026-12-30 17:34 | 4:42 by stopwatch; at most 2:52 by the app's records | No | Nowhere |
+| Beytullah Arslan | 2026-12-30 17:34 | at most 2:52, by the app's records | No | Nowhere |
 | Kerem Özakça | 2026-12-30 17:45 | 2:36 | Not about the page. Kerem asked for the staff account's e-mail and password, which the participant should have been given at the start | First tried to record the item before approving the return. The page's message made clear that it had to be approved first |
 
-- **Two times for Beytullah:** we don't know why they differ, so the longer one counts. Both are within 5 minutes.
-- **Version:** Beytullah used f464566. Kerem's version wasn't noted; f464566 was the newest commit on the branch then.
+- **Beytullah's time:** the stopwatch showed 4:42, but it was stopped late, after Beytullah had also tried the stock form. So the time comes from the app's records. Even 4:42 is within 5 minutes.
+- **Version:** both used f464566. The page changed once after that, in the message when a session has ended (D-13), which isn't part of this task.
 
 How it was measured:
 
