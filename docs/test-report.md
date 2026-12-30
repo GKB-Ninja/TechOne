@@ -9,7 +9,7 @@ The checks of the whole workflow: the acceptance scenarios, the integration test
 | [Acceptance scenarios](#acceptance-scenarios) | **All 7 pass.** They run automatically on every pull request and on `main` (AT-1 to AT-6 in the [`main` run](https://github.com/GKB-Ninja/TechOne/actions/runs/52614371316) at aa7c882: 626 tests, none failed or skipped; AT-7, added by RETURN-06, in its [regression run](https://github.com/GKB-Ninja/TechOne/actions/runs/52650738645) at 1423f19: 633 tests, none failed or skipped) |
 | [Integration tests](#integration-tests) | 7 test classes against PostgreSQL 17, run in the same CI job |
 | [NFR-1](#nfr-1-response-time-on-the-busiest-day) response time | **Met:** every request was answered within 2 seconds, and none got a 5xx error |
-| [NFR-2](#nfr-2-a-new-staff-member-finishes-a-first-return) first return by new staff | **Not measured yet:** the staff page exists since UI-02 |
+| [NFR-2](#nfr-2-a-new-staff-member-finishes-a-first-return) first return by new staff | **Met:** both participants finished within 5 minutes, without help with the page |
 | [NFR-3](#nfr-3-no-oversell-under-concurrent-orders) no oversell | **Met:** 0 failed runs out of 100 |
 | [NFR-4](#nfr-4-credentials-and-staff-only-actions) credentials and staff-only actions | **Met:** all three measures |
 
@@ -68,14 +68,26 @@ The thresholds and conditions are in the [SRS](srs.md#non-functional-requirement
 
 ### NFR-2 A new staff member finishes a first return
 
-**Not measured yet.** The staff page exists since UI-02 (change CH-3), so it can be measured now.
+**Met: both participants finished within 5 minutes, without help with the page.** Measured on 2026-12-30 on the staff page (UI-02, change CH-3).
+
+| Participant | Date and time (Turkey) | Time | Asked for help? | Where they hesitated |
+|---|---|---|---|---|
+| Beytullah Arslan | 2026-12-30 17:34 | 4:42 by stopwatch; at most 2:52 by the app's records | No | Nowhere |
+| Kerem Özakça | 2026-12-30 17:45 | 2:36 | Not about the page. Kerem asked for the staff account's e-mail and password, which the participant should have been given at the start | First tried to record the item before approving the return. The page's message made clear that it had to be approved first |
+
+- **Two times for Beytullah:** we don't know why they differ, so the longer one counts. Both are within 5 minutes.
+- **Version:** Beytullah used f464566. Kerem's version wasn't noted; f464566 was the newest commit on the branch then.
+
+How it was measured:
 
 - **Participants:** at least 2 people who haven't used the staff page and didn't build it. They do it before they review UI-02.
 - **Start:** the app runs locally from the [README](../README.md#run-the-app-with-docker), with one Requested return of a 24-inch monitor. The participant gets the address of the staff page and the staff account.
 - **Task, in one sentence:** "Approve the return of the 24-inch monitor and put it back in stock." Nobody explains the page.
 - **Measured:** the time from opening the staff page until it says that the return is restocked, and whether the person asked for help.
 
-**What this means:** the steps work through the API (AT-1) and on the staff page, but until this is measured we have no evidence that new staff can handle a return without training.
+**What this means:** someone new to the page can finish a first return without training, and a wrong first step is explained by the page.
+
+**Limits:** two people are few, and both are team members who already know how returns work in TechOne. Real new staff could need longer.
 
 ### NFR-3 No oversell under concurrent orders
 
@@ -142,4 +154,4 @@ With a test database, `mvn verify` runs the acceptance and integration tests wit
 | 3 | 2026-12-30 | RETURN-06, change CH-1: AT-7, AT-1's last return day on the line, and the integration tests that read the category |
 | 4 | 2026-12-30 | UI-01, change CH-2: AT-5 also checks that the refusal names the mouse and its stock; `JdbcOrderRepositoryTest` has 7 tests |
 | 5 | 2026-12-30 | UI-01, change CH-3: NFR-2 waits for the staff pages (UI-02), which are back in this version |
-| 6 | 2026-12-30 | UI-02, change CH-3: `PagesTest`, how NFR-2 is measured on the staff page, and why the acceptance tests stay at API level |
+| 6 | 2026-12-30 | UI-02, change CH-3: `PagesTest`, NFR-2 measured on the staff page and met, and why the acceptance tests stay at API level |
