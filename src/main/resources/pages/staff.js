@@ -1,91 +1,8 @@
 // UI-02: the staff page. Every action is one call to the JSON API; the page decides nothing itself
 // (architecture note D2), not even who is staff: the API refuses everyone else. When the API
-// refuses, the page shows its reason and doesn't show the action as done.
+// refuses, the page shows its reason and doesn't show the action as done. What it shares with the
+// customer page is in common.js.
 "use strict";
-
-// Not the names the customer page uses, so the two pages never share a session.
-const TOKEN = "staff-token";
-const EMAIL = "staff-email";
-
-let token = sessionStorage.getItem(TOKEN);
-let email = sessionStorage.getItem(EMAIL);
-
-const $ = (id) => document.getElementById(id);
-
-/**
- * Calls the API and returns the status and the JSON body, or null for a body that isn't JSON. The
- * status is 0 when no answer came. When a signed-in request gets 401, the session has ended (for
- * example after a restart of the app), so the page signs out and says so.
- */
-async function api(method, path, body) {
-  const headers = {};
-  const sentToken = token;
-  if (sentToken) headers["Authorization"] = "Bearer " + sentToken;
-  if (body !== undefined) headers["Content-Type"] = "application/json";
-  let response;
-  try {
-    response = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
-  } catch (e) {
-    return { status: 0, body: null };
-  }
-  let json = null;
-  try { json = await response.json(); } catch (e) { json = null; }
-  const sessionEnded = response.status === 401 && Boolean(sentToken);
-  if (sessionEnded) {
-    forgetSession();
-    showAccount();
-    closeTasks("Sign in with a staff account.");
-    show("refused", "Your session has ended. Please sign in again.");
-  }
-  return { status: response.status, body: json, sessionEnded };
-}
-
-/**
- * Runs one action at a time: the button is disabled until the API has answered, so a double click
- * can't add the same delivery to the stock twice.
- */
-async function once(button, action) {
-  if (button.disabled) return;
-  button.disabled = true;
-  try {
-    await action();
-  } finally {
-    button.disabled = false;
-  }
-}
-
-function element(tag, text, className) {
-  const e = document.createElement(tag);
-  if (text !== undefined && text !== null) e.textContent = text;
-  if (className) e.className = className;
-  return e;
-}
-
-function header(names) {
-  const row = element("tr");
-  names.forEach((name) => row.append(element("th", name)));
-  const head = element("thead");
-  head.append(row);
-  return head;
-}
-
-/** Shows a message: "ok" for an action that was done, "refused" with the API's reason otherwise. */
-function show(kind, text) {
-  const box = $("message");
-  box.className = kind;
-  box.replaceChildren(element("span", text));
-  box.hidden = false;
-}
-
-function refused(answer, what) {
-  if (answer.sessionEnded) return; // the page has already said so
-  if (answer.status === 0) {
-    show("refused", "No answer from the store. Check whether it was done before you try again.");
-    return;
-  }
-  const reason = answer.body && answer.body.error ? answer.body.error : "The store answered " + answer.status;
-  show("refused", what + ": " + reason);
-}
 
 /** A button that runs the action when every field of its form is filled in. */
 function formButton(form, text, action) {
@@ -251,20 +168,10 @@ async function signIn(event) {
   event.preventDefault();
   const answer = await api("POST", "/sign-in", { email: $("email").value, password: $("password").value });
   if (answer.status !== 200) { refused(answer, "You weren't signed in"); return; }
-  token = answer.body.token;
-  email = answer.body.email;
-  sessionStorage.setItem(TOKEN, token);
-  sessionStorage.setItem(EMAIL, email);
+  saveSession(answer.body);
   $("password").value = "";
   $("message").hidden = true;
   await openTasks();
-}
-
-function forgetSession() {
-  token = null;
-  email = null;
-  sessionStorage.removeItem(TOKEN);
-  sessionStorage.removeItem(EMAIL);
 }
 
 async function signOut() {
@@ -273,17 +180,15 @@ async function signOut() {
   await openTasks();
 }
 
-function showAccount() {
-  const signedIn = Boolean(token);
-  $("sign-in").hidden = signedIn;
-  $("signed-in").hidden = !signedIn;
-  $("who").textContent = email || "";
-}
-
 function closeTasks(why) {
   $("tasks").hidden = true;
   $("no-access").textContent = why;
   $("no-access").hidden = false;
+}
+
+function whenSessionEnds() {
+  showWhoIsSignedIn();
+  closeTasks("Sign in with a staff account.");
 }
 
 /** Opens the tasks if the API gives this user the waiting returns; otherwise shows why it refused. */
@@ -294,7 +199,7 @@ async function openTasks() {
     forgetSession();
     refused(answer, "This page is for staff");
   }
-  showAccount();
+  showWhoIsSignedIn();
   if (answer.status === 401 || answer.status === 403) {
     closeTasks(answer.status === 401 ? "This page is for staff: " + answer.body.error + "." : "Sign in with a staff account.");
     return;
@@ -305,6 +210,7 @@ async function openTasks() {
   await loadStock();
 }
 
+useSession("staff-");
 $("sign-in").addEventListener("submit", signIn);
 $("sign-out").addEventListener("click", signOut);
 $("record").addEventListener("submit", (event) => {
