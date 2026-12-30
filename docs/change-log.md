@@ -29,5 +29,41 @@ Every change to the requirements after the first baseline, `requirements-baselin
 
 | Request ID | Date | Requester | Reason | Affected requirements | Impact | Decision | Status |
 |---|---|---|---|---|---|---|---|
+| CH-1 | 2026-12-29 | Gökhan Koray Bülbül, in role as the store's owner (simulated client), on [RETURN-06 (#36)](https://github.com/GKB-Ninja/TechOne/issues/36#issuecomment-8188974641); record in the [client log](client-log.md#change-request-during-return-06-a-longer-return-window-for-laptops) | A laptop is the most expensive item the store sells and can't be tried before an online purchase; two weeks is short to find out whether it suits the customer's work, and the owner would rather give more time than lose the sale. This is the topic's change challenge (assignment section 13), from a simulated owner. It changes what the owner said in S2-7 ("14 days is 14 days for everyone"); the rest of S2-7 stays: one rule for every customer, with no override. | UR-5, UR-7, SR-13, SR-14, FS-1, DT-1, K-4 | **Rule:** a return can be requested until the end of day 30 for a line whose product is a Laptop, and day 14 for every other category; counted as now (day 0 is the delivery day, store time). It applies to every request after the change, whenever the order was delivered, also to a line whose earlier late request was refused (that request saved nothing). One request per line, whole lines, staff decisions, restocking and BR-1 don't change. **Code:** the window depends on the line's category (`ReturnEligibility`, with a `ReturnPolicy` for the category as architecture note D4 planned); the line is read with its category; `GET /orders` gives `lastReturnDay` on each line instead of each order, an API change. **Tests:** `OrderHandlerTest.deliveredOrderGivesItsLastReturnDay` is replaced by a per-line test; new boundary tests for a laptop (day 30 accepted, day 31 refused) and for an order with a laptop and an accessory; the 14-day tests stay, for the other categories, and so does acceptance test AT-4 (SC-3, an accessory); acceptance test AT-1 stays too, because it checks only the value of `lastReturnDay`, not where it is (TEST-01 wrote it so for this change); a new acceptance test checks an order with a laptop and a cable; the full suite is run after the change. **Docs:** the SRS (the requirements above, the introduction and the glossary's "Return window" and "Last return day"), the traceability matrix, the test report, `client.md` goal 2, `scope.md` capability 4 and its paragraph on the v1 assumptions, architecture note D4 and Q1 and diagram pages 2, 4 and 5, the README, `scenarios.md` SC-3 (its initial state names the order's last return day, which now belongs to the line), and A-01 in the client log (the original answers stay, with a note that CH-1 changes them for laptops). Scenario SC-3 (a monitor) stays valid. **Risk:** clients that read `lastReturnDay` on the order must read it on the line. | **Accepted** by the store owner (Gökhan Koray Bülbül, in role), 2026-12-30, [on PR #66](https://github.com/GKB-Ninja/TechOne/pull/66#issuecomment-8204980746), including that `lastReturnDay` moves from the order to its lines | **Implemented** in RETURN-06 ([PR #66](https://github.com/GKB-Ninja/TechOne/pull/66)), when it is merged; [what changed](#ch-1-in-detail) |
 
-No changes yet: the baseline isn't tagged. The first planned change is the topic's change challenge, a different return rule for one product category (RETURN-06, #36), which changes the implemented rule in UR-5, SR-13, SR-14 and DT-1 (one last return day per order no longer works when an order has products from two categories). If it doesn't fit before the delivery, CR-12 (SR-7) is the backup ([SRS, Dependencies](srs.md#dependencies)).
+## CH-1 in detail
+
+What assignment section 7 asks for a requirement change through tests: the original criterion, the approved change, the revised tests, the implementation change and the regression results, with the tests that were intentionally replaced.
+
+**Original criteria** (RETURN-01, [#11](https://github.com/GKB-Ninja/TechOne/issues/11), from the baseline): "for an order delivered on 1 March, a request on 15 March (day 14) is accepted"; "a request at 23:59 on 15 March is accepted, one at 00:00 on 16 March is rejected"; "a request on 16 March (day 15) is rejected, and no return is created"; "the API gives each delivered order's last return day (15 March for a delivery on 1 March)". The requirements as they were are version 1 in the [SRS](srs.md#ch-1-version-1-and-version-2).
+
+**Approved change** (the decision above): a laptop can be returned until the end of day 30, every other category until day 14, and each line has its own last return day.
+
+**Revised criteria** (RETURN-06, [#36](https://github.com/GKB-Ninja/TechOne/issues/36)):
+- The first three criteria above stay for displays and accessories.
+- A laptop delivered on 1 March: a request at 23:59 on 31 March is accepted; one at 00:00 on 1 April is refused with "The return window ended on 2027-03-31"; a request on 16 March (day 15) is accepted.
+- The API gives each line of a delivered order its own last return day: 15 March for a display or an accessory, 31 March for a laptop. The order no longer has one.
+- A customer refused for being late before the change can ask again until day 30: a refused request saves nothing (FS-1), so the line has no request yet (DT-1 R6).
+
+**Tests**
+
+| Test | What happened to it | Why |
+|---|---|---|
+| `OrderHandlerTest.deliveredOrderGivesItsLastReturnDay` | **Replaced** by `eachLineGivesItsLastReturnDay` | It expected one `lastReturnDay` on the order, which no longer exists. The new test orders a laptop and an accessory together: 31 March and 15 March on the lines, none on the order, none on a line that isn't delivered |
+| `JdbcReturnRepositoryTest.lineIsReadWithItsOrder` | **Changed**: it also expects the category, `Accessories` | The line read for a request now carries its product's category |
+| `LaptopWindowTest` (4 tests) | New | Day 30 at 23:59 accepted, day 31 at 00:00 refused with 31 March, day 15 accepted; a display still ends on day 14 |
+| `JdbcReturnRepositoryTest.lineIsReadWithItsProductsCategory`, `JdbcOrderRepositoryTest.linesAreReadWithTheirCategory` | New | The SQL reads the category of each line from PostgreSQL |
+| AT-7, `MainWorkflowTest.laptopCanBeReturnedUntilDay30` | New | The whole app: an order with a laptop and a cable, both lines' days, and on day 20 the laptop is accepted and the cable refused |
+| `ReturnWindowTest` (3), AT-1, AT-4 | Unchanged, still pass | An accessory keeps 14 days; AT-1 checks only the value of `lastReturnDay` |
+
+**Implementation**: `ReturnPolicy` (new: 30 days for Laptops, 14 for the rest, in code so that a change to it goes through this log); `ReturnEligibility` asks it for the line's last day; `JdbcReturnRepository` and `JdbcOrderRepository` read each line's category; `OrderHandler` gives `lastReturnDay` on each line. The TDD cycles are in the [TDD log](tdd-log.md).
+
+| Step | Commit | CI |
+|---|---|---|
+| Cycle 1 Red: the laptop window | [40c2140](https://github.com/GKB-Ninja/TechOne/commit/40c2140cc7dbc023fb17c5e526b53da29dcba293) | [run](https://github.com/GKB-Ninja/TechOne/actions/runs/52647832000): 631 tests, 5 failures, 0 errors |
+| Cycle 1 Green | [fafc433](https://github.com/GKB-Ninja/TechOne/commit/fafc43307c10fa3446ff831c234463628cbf6f6b) | [run](https://github.com/GKB-Ninja/TechOne/actions/runs/52648458939): 631 passed |
+| Cycle 2 Red: a last return day on each line | [29459fe](https://github.com/GKB-Ninja/TechOne/commit/29459fea40e688f250417714e64a5f29603eccca) | [run](https://github.com/GKB-Ninja/TechOne/actions/runs/52649609556): 633 tests, 3 failures, 0 errors |
+| Cycle 2 Green | [18c73a6](https://github.com/GKB-Ninja/TechOne/commit/18c73a6f4670e3a09794fbebeac3388d50c82b9c) | [run](https://github.com/GKB-Ninja/TechOne/actions/runs/52650110150): 633 passed |
+| Cycle 2 Refactor | [1423f19](https://github.com/GKB-Ninja/TechOne/commit/1423f19f237dc13c3ed960273b31b5247aeb75d8) | [run](https://github.com/GKB-Ninja/TechOne/actions/runs/52650738645): 633 passed |
+
+**Regression result**: the [full run](https://github.com/GKB-Ninja/TechOne/actions/runs/52650738645) at 1423f19, the last code commit: 633 tests with the PostgreSQL 17 test database, 0 failures, 0 errors, 0 skipped; line coverage 96.9 % (901 of 930 lines). Every test that was there before CH-1 still passes, except the one replaced above.

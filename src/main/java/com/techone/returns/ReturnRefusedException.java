@@ -9,7 +9,7 @@ public final class ReturnRefusedException extends RuntimeException {
         NOT_FOUND,
         /** The order isn't delivered yet (R2). */
         NOT_DELIVERED,
-        /** The request is after the end of day 14 (R3). */
+        /** The request is after the end of the line's last day: day 14, or day 30 for a laptop (R3). */
         WINDOW_ENDED,
         /** The line already has a return request, whatever its status (R4, R5). */
         ALREADY_REQUESTED

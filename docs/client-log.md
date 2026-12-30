@@ -12,7 +12,7 @@ REQUIREMENTS-02 depends on all of them, so it isn't repeated in each row.
 
 | ID | Question | Value we use | Cards that depend on it | If the answer is different | Status |
 |---|---|---|---|---|---|
-| A-01 | Is day 14 still allowed, and how are days counted? | Yes. The delivery day is day 0 and day 14 is the last day: for a delivery on 1 March, 15 March is accepted and 16 March is rejected. | RETURN-01, RETURN-06 | RETURN-01's date examples and sequence diagram 2 change. | Confirmed, S1-6 |
+| A-01 | Is day 14 still allowed, and how are days counted? | Yes. The delivery day is day 0 and day 14 is the last day: for a delivery on 1 March, 15 March is accepted and 16 March is rejected. | RETURN-01, RETURN-06 | RETURN-01's date examples and sequence diagram 2 change. | Confirmed, S1-6. For laptops, changed by CH-1 to day 30, counted the same way ([change request](#change-request-during-return-06-a-longer-return-window-for-laptops)); the answer stays for every other category |
 | A-02 | After a rejection, can the customer request a return again for the same item? | No | RETURN-01 | The one-return-per-order-line constraint (architecture note D5) and the class, sequence and state diagrams change. | Confirmed, S1-7 |
 | A-03 | Can every staff account approve and restock? | Yes | RETURN-03, RETURN-04, UI-02; USER-01 (Done) | A third role is needed. USER-01 only has customer and staff. | Confirmed, S1-9 |
 | A-04 | If payment fails, is the order cancelled and the stock released? | It doesn't happen: the simulated payment always succeeds. | ORDER-03 | Order cancellation with stock release is a deferred feature, so this is a scope change. | Confirmed for the first version, S1-4 |
@@ -31,6 +31,29 @@ REQUIREMENTS-02 depends on all of them, so it isn't repeated in each row.
 ## Sessions
 
 Newest on top.
+
+### Change request during RETURN-06: a longer return window for laptops
+
+| | |
+|---|---|
+| Date | 2026-12-29 |
+| Where | Written, on card RETURN-06 (#36), after the requirements baseline was tagged |
+| Client | Gökhan Koray Bülbül in role as the store's owner (simulated client) |
+| Team members | Kerem (asks and writes the record) |
+| Why it was asked | RETURN-06, the topic's change challenge (assignment section 13): one product category gets its own return rule. The baseline (`requirements-baseline-1`) has one rule for everyone, so this is the first change through the [change log](change-log.md) (CH-1). |
+
+| Question | Answer |
+|---|---|
+| Which category gets its own rule? | "Laptops. Displays and Accessories keep their 14 days." |
+| How long is the new window? | "30 days, counted the same way. A laptop delivered on 1 March can be returned until the end of 31 March; a request at 00:00 on 1 April is refused." |
+| Why? | "A laptop is the most expensive thing I sell, and customers can't try it before they buy it online. Two weeks is short to find out whether it suits their work. I'd rather give them more time than lose the sale." |
+| An order with products from two categories? | "Each line shows its own last day. One date for the whole order would be wrong for one of the items." |
+| Orders delivered before the change? | "The new rule applies to every request made after the change, whenever the order was delivered. A customer whose 14 days are over can still ask until day 30, even if they were refused before for being late." |
+| Does anything else change? | "No, only the window changes. It is still one request per item, for the whole line, and staff decide and restock as before. The 14 days staff wait for an approved item to arrive (BR-1) stay the same too." |
+
+The owner added: "This changes what I said in S2-7, '14 days is 14 days for everyone'. The rest of that answer stays: the rule is the same for every customer, and nobody can get around it, not even me." ([card comment](https://github.com/GKB-Ninja/TechOne/issues/36#issuecomment-8188974641))
+
+The request is CH-1 in the [change log](change-log.md), with its impact. The owner accepted it on 2026-12-30 ([decision](https://github.com/GKB-Ninja/TechOne/pull/66#issuecomment-8204980746)).
 
 ### Review of the SRS during REQUIREMENTS-04
 

@@ -19,9 +19,11 @@ import java.util.function.Function;
 public final class JdbcReturnRepository implements ReturnRepository {
 
     private static final String FIND_LINE = """
-            SELECT l.id, o.customer_id, o.status, o.delivered_at
+            SELECT l.id, o.customer_id, o.status, o.delivered_at, c.name AS category
             FROM order_line l
             JOIN customer_order o ON o.id = l.order_id
+            JOIN product p ON p.id = l.product_id
+            JOIN category c ON c.id = p.category_id
             WHERE l.id = ?
             """;
 
@@ -98,7 +100,7 @@ public final class JdbcReturnRepository implements ReturnRepository {
                         .ofNullable(rows.getObject("delivered_at", OffsetDateTime.class))
                         .map(OffsetDateTime::toInstant);
                 return Optional.of(new ReturnableLine(rows.getLong("id"), rows.getLong("customer_id"),
-                        OrderStatus.valueOf(rows.getString("status")), deliveredAt));
+                        OrderStatus.valueOf(rows.getString("status")), deliveredAt, rows.getString("category")));
             }
         } catch (SQLException e) {
             throw new IllegalStateException("Could not read order line " + orderLineId + ": " + e.getMessage(), e);

@@ -25,7 +25,8 @@ import java.util.UUID;
 /**
  * TEST-01: the whole app for the acceptance tests, started by {@link App#start} as in production,
  * on a free port with the {@link TestDatabase}. The tests only use its HTTP API, as a client would.
- * Its clock stands still until a test moves it, so the 14 days of the return window need no waiting.
+ * Its clock stands still until a test moves it, so the 14 and 30 days of the return windows need no
+ * waiting.
  */
 final class RunningApp implements AutoCloseable {
 

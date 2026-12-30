@@ -30,6 +30,55 @@ The Red failure has to come from the missing behaviour, not from the environment
 - Refactor: <commit link, or "none needed because …">
 -->
 
+## RETURN-06 each line of a delivered order gives its own last return day
+
+- Who: Kerem Özakça. Tests and code drafted by AI at Kerem's request (see the AI usage log); Kerem made each commit and push.
+- Requirement / card: RETURN-06 (#36), change CH-1; SR-14 version 2, UR-7. "Tests for old behaviour that no longer applies are replaced, and the PR names them": `OrderHandlerTest.deliveredOrderGivesItsLastReturnDay` is replaced by `eachLineGivesItsLastReturnDay`.
+- Test: `OrderHandlerTest.eachLineGivesItsLastReturnDay`, `JdbcOrderRepositoryTest.linesAreReadWithTheirCategory`, acceptance test AT-7 `MainWorkflowTest.laptopCanBeReturnedUntilDay30`
+- Red: [29459fe](https://github.com/GKB-Ninja/TechOne/commit/29459fea40e688f250417714e64a5f29603eccca), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52649609556)
+  ```
+  [ERROR]   MainWorkflowTest.laptopCanBeReturnedUntilDay30:173 expected: <2027-03-31> but was: <null>
+  [ERROR]   JdbcOrderRepositoryTest.linesAreReadWithTheirCategory:75 expected: <[Laptops, Accessories]> but was: <[null, null]>
+  [ERROR]   OrderHandlerTest.eachLineGivesItsLastReturnDay:246 expected: <2027-03-31> but was: <null>
+  [ERROR] Tests run: 633, Failures: 3, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 630 tests passed. An order line had a `category` field, but `JdbcOrderRepository` still filled it with null, and `GET /orders` gave `lastReturnDay` on the order only, so no line had one. AT-1 still passed: it checks only the value of `lastReturnDay`, wherever it is.
+- Green: [18c73a6](https://github.com/GKB-Ninja/TechOne/commit/18c73a6f4670e3a09794fbebeac3388d50c82b9c), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52650110150)
+  ```
+  [INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.order.OrderHandlerTest
+  [INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.order.JdbcOrderRepositoryTest
+  [INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.acceptance.MainWorkflowTest
+  [INFO] Tests run: 633, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: [1423f19](https://github.com/GKB-Ninja/TechOne/commit/1423f19f237dc13c3ed960273b31b5247aeb75d8), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52650738645). After Green nothing used the category-less `ReturnEligibility.lastReturnDay(Instant)` or its 14-day constant, so both are gone and the number of days is only in `ReturnPolicy`. The tests stayed green (633); this run is the change's full regression run.
+
+## RETURN-06 a laptop can be returned until the end of day 30, other categories until day 14
+
+- Who: Kerem Özakça. Tests and code drafted by AI at Kerem's request (see the AI usage log); Kerem made each commit and push.
+- Requirement / card: RETURN-06 (#36), change CH-1; SR-13 version 2, DT-1 R3 and R6, FS-1. "The changed category follows the new rule at its boundaries, and other categories keep the old rule."
+- Test: `LaptopWindowTest` (4 tests), `JdbcReturnRepositoryTest.lineIsReadWithItsProductsCategory`; `JdbcReturnRepositoryTest.lineIsReadWithItsOrder` changed to expect the category
+- Red: [40c2140](https://github.com/GKB-Ninja/TechOne/commit/40c2140cc7dbc023fb17c5e526b53da29dcba293), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52647832000)
+  ```
+  [ERROR]   JdbcReturnRepositoryTest.lineIsReadWithItsOrder:78 expected: <Optional[ReturnableLine[... category=Accessories]]> but was: <Optional[ReturnableLine[... category=null]]>
+  [ERROR]   JdbcReturnRepositoryTest.lineIsReadWithItsProductsCategory:90 expected: <Laptops> but was: <null>
+  [ERROR]   LaptopWindowTest.laptopIsAcceptedOnDay15:78 Unexpected exception thrown: com.techone.returns.ReturnRefusedException: The return window ended on 2027-03-15
+  [ERROR]   LaptopWindowTest.laptopIsAcceptedUntilTheEndOfDay30:55 Unexpected exception thrown: com.techone.returns.ReturnRefusedException: The return window ended on 2027-03-15
+  [ERROR]   LaptopWindowTest.laptopIsRefusedFromMidnightOfDay31:69 expected: <The return window ended on 2027-03-31> but was: <The return window ended on 2027-03-15>
+  [ERROR] Tests run: 631, Failures: 5, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+  Why this failure shows the behaviour was missing: the code compiled and the other 626 tests passed. The line read for a request had a `category` field, but `JdbcReturnRepository` filled it with null and the window was 14 days for every line, so a laptop was refused after 15 March. `otherCategoriesKeep14Days` passed already, as it should: it guards the old rule for displays.
+- Green: [fafc433](https://github.com/GKB-Ninja/TechOne/commit/fafc43307c10fa3446ff831c234463628cbf6f6b), [CI run](https://github.com/GKB-Ninja/TechOne/actions/runs/52648458939)
+  ```
+  [INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.returns.LaptopWindowTest
+  [INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0 -- in com.techone.returns.JdbcReturnRepositoryTest
+  [INFO] Tests run: 631, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+- Refactor: none in this cycle. The rule was added in one place, `ReturnPolicy`; the old category-less method was still used by `OrderHandler` until cycle 2, so it was removed in cycle 2's Refactor.
+
 ## RETURN-04 staff record a returned item at /returns/<id>/record, and everyone else is refused
 
 - Who: Gökhan Koray Bülbül. Test and code drafted by AI (see the AI usage log); Gökhan Koray made each commit and push.

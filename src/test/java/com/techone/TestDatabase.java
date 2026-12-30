@@ -85,9 +85,14 @@ public final class TestDatabase {
 
     /** A new product in the seed category Accessories, priced 10.00, with this much stock. */
     public long newProduct(int stock) throws SQLException {
+        return newProduct(stock, "Accessories");
+    }
+
+    /** RETURN-06: a new product in this seed category, priced 10.00, with this much stock. */
+    public long newProduct(int stock, String category) throws SQLException {
         return insert("INSERT INTO product (name, category_id, price, available_stock) "
-                + "SELECT ?, id, 10.00, ? FROM category WHERE name = 'Accessories' RETURNING id",
-                "Test product " + UUID.randomUUID(), stock);
+                + "SELECT ?, id, 10.00, ? FROM category WHERE name = ? RETURNING id",
+                "Test product " + UUID.randomUUID(), stock, category);
     }
 
     /** Runs an INSERT ... RETURNING id with these values and returns the id. */

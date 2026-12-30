@@ -1,6 +1,6 @@
 # Client and stakeholders
 
-Card: REQUIREMENTS-01 (#4). Version 5, 2026-12-29.
+Card: REQUIREMENTS-01 (#4). Version 6, 2026-12-30.
 
 **The client is simulated.** No real company or real customer is behind this project. The team wrote this profile for the role-play, and team members take turns playing the store's owner. What the client says in the sessions is in the [client log](client-log.md).
 
@@ -21,7 +21,7 @@ The member playing the owner answers in the client sessions, and when we ask a q
 The owner wants to sell online without losing control of stock and returns:
 
 1. Never sell an item the store doesn't have.
-2. Treat every return by the same rule, with a clear time limit.
+2. Treat every return by the same rule, with a clear time limit: 14 days, or 30 days for a laptop since change CH-1 (2026-12-30, [change log](change-log.md)).
 3. Let only staff decide returns and put items back in stock. A damaged item never goes back on sale, and no return adds stock twice.
 4. Let customers follow their orders and returns themselves, without calling the store.
 
@@ -65,3 +65,4 @@ We ask them in the team's group chat, marked as a question to the client, and co
 | 3 | 2026-12-28 | REQUIREMENTS-02: staff add or subtract stock instead of setting it (K-2); who played the owner now includes the question during ORDER-01 and Beytullah's question round (review of PR #56) |
 | 4 | 2026-12-29 | RETURN-03: who played the owner now includes the question during RETURN-03 (review of PR #61) |
 | 5 | 2026-12-29 | REQUIREMENTS-04: Gökhan Koray plays the owner in the review of the SRS. The header said version 3 since version 4 (review of PR #61) |
+| 6 | 2026-12-30 | RETURN-06: goal 2 gives laptops 30 days, the owner's change request CH-1 |

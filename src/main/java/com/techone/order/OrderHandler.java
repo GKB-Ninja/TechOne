@@ -10,12 +10,13 @@ import com.techone.user.AccessDeniedException;
 import com.techone.user.Sessions;
 import com.techone.user.User;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
+import java.util.function.BiFunction;
 import java.util.logging.Logger;
 
 /**
@@ -38,13 +39,15 @@ public final class OrderHandler implements HttpHandler {
 
     private final OrderService orders;
     private final Sessions sessions;
-    private final Function<Instant, LocalDate> lastReturnDay;
+    private final BiFunction<Instant, String, LocalDate> lastReturnDay;
 
     /**
-     * @param lastReturnDay the last day a return can be requested for an order delivered at a given
-     *     time (RETURN-01, SR-14). The rule lives with the returns, so it is handed in here.
+     * @param lastReturnDay the last day a return can be requested for a line delivered at a given
+     *     time, by its product's category (RETURN-01, SR-14; RETURN-06, CH-1). The rule lives with the
+     *     returns, so it is handed in here.
      */
-    public OrderHandler(OrderService orders, Sessions sessions, Function<Instant, LocalDate> lastReturnDay) {
+    public OrderHandler(OrderService orders, Sessions sessions,
+            BiFunction<Instant, String, LocalDate> lastReturnDay) {
         this.orders = orders;
         this.sessions = sessions;
         this.lastReturnDay = lastReturnDay;
@@ -131,17 +134,30 @@ public final class OrderHandler implements HttpHandler {
     }
 
     /**
-     * One order in the list. {@code deliveredAt} and {@code lastReturnDay} are left out of the JSON
-     * until the order is delivered.
+     * One order in the list. {@code deliveredAt} is left out of the JSON until the order is
+     * delivered, and so is each line's {@code lastReturnDay}.
      */
-    private record OrderAnswer(long id, OrderStatus status, String deliveredAt, String lastReturnDay,
-            List<CustomerOrder.Line> lines) {
+    private record OrderAnswer(long id, OrderStatus status, String deliveredAt, List<LineAnswer> lines) {
 
-        static OrderAnswer of(CustomerOrder order, Function<Instant, LocalDate> lastReturnDay) {
+        static OrderAnswer of(CustomerOrder order, BiFunction<Instant, String, LocalDate> lastReturnDay) {
             return new OrderAnswer(order.id(), order.status(),
                     order.deliveredAt().map(Instant::toString).orElse(null),
-                    order.deliveredAt().map(lastReturnDay).map(LocalDate::toString).orElse(null),
-                    order.lines());
+                    order.lines().stream().map(line -> LineAnswer.of(order, line, lastReturnDay)).toList());
+        }
+    }
+
+    /**
+     * One line of an order. RETURN-06: each line has its own last return day, because the window
+     * depends on the product's category (CH-1).
+     */
+    private record LineAnswer(long id, long productId, int quantity, BigDecimal unitPrice,
+            String lastReturnDay) {
+
+        static LineAnswer of(CustomerOrder order, CustomerOrder.Line line,
+                BiFunction<Instant, String, LocalDate> lastReturnDay) {
+            return new LineAnswer(line.id(), line.productId(), line.quantity(), line.unitPrice(),
+                    order.deliveredAt().map(at -> lastReturnDay.apply(at, line.category()))
+                            .map(LocalDate::toString).orElse(null));
         }
     }
 

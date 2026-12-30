@@ -21,10 +21,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * TEST-01: the acceptance scenarios AT-1 to AT-6 in {@code docs/test-report.md}. They follow the main
- * workflow (order, delivery, return, decision, restock) through the HTTP API of the running app and
- * its PostgreSQL database. Everything is checked as the customer and the staff see it, in the API's
- * answers. The products are Accessories, which can be returned until the end of day 14.
+ * TEST-01: the acceptance scenarios AT-1 to AT-7 in {@code docs/test-report.md}; AT-7 came with
+ * RETURN-06. They follow the main workflow (order, delivery, return, decision, restock) through the
+ * HTTP API of the running app and its PostgreSQL database. Everything is checked as the customer
+ * and the staff see it, in the API's answers. The products are Accessories, which can be returned
+ * until the end of day 14, except in AT-7, whose laptop can be returned until the end of day 30
+ * (CH-1).
  */
 class MainWorkflowTest {
 
@@ -163,6 +165,26 @@ class MainWorkflowTest {
     }
 
     @Test
+    @DisplayName("AT-7 (CH-1): in an order with a laptop and a cable, each line has its own last day; on day 20 the laptop can be returned and the cable can't")
+    void laptopCanBeReturnedUntilDay30() throws Exception {
+        long laptop = app.database().newProduct(3, "Laptops");
+        long cable = app.database().newProduct(3);
+        deliver(order(customer, line(laptop, 1), line(cable, 1)));
+
+        JsonObject order = onlyOne(app.get("/orders", customer));
+        assertEquals("2027-03-31", lastReturnDayOf(order, laptop));
+        assertEquals("2027-03-15", lastReturnDayOf(order, cable));
+        assertFalse(order.has("lastReturnDay"), "the last return day belongs to the line, not the order");
+
+        app.timeIs("2027-03-20T12:00:00+03:00");
+        assertEquals(201, requestReturn(lineOf(order, laptop)).status());
+        Answer refused = requestReturn(lineOf(order, cable));
+        assertEquals(409, refused.status());
+        assertEquals("The return window ended on 2027-03-15", refused.field("error"));
+        assertEquals(1, app.get("/returns", customer).list().size());
+    }
+
+    @Test
     @DisplayName("AT-5 (SC-2): an order with one short product is refused whole, and works without that product")
     void shortProductRefusesTheWholeOrder() throws Exception {
         long keyboard = app.database().newProduct(8);
@@ -250,6 +272,24 @@ class MainWorkflowTest {
         return StreamSupport.stream(oneReturn.getAsJsonArray("changes").spliterator(), false)
                 .map(change -> change.getAsJsonObject().get("status").getAsString())
                 .toList();
+    }
+
+    /** RETURN-06: the line of this product in an order. */
+    private static JsonObject lineOfProduct(JsonObject order, long product) {
+        return StreamSupport.stream(order.getAsJsonArray("lines").spliterator(), false)
+                .map(JsonElement::getAsJsonObject)
+                .filter(line -> line.get("productId").getAsLong() == product)
+                .findFirst().orElseThrow();
+    }
+
+    private static long lineOf(JsonObject order, long product) {
+        return lineOfProduct(order, product).get("id").getAsLong();
+    }
+
+    /** The last return day on the line of this product, or null when it has none. */
+    private static String lastReturnDayOf(JsonObject order, long product) {
+        JsonObject line = lineOfProduct(order, product);
+        return line.has("lastReturnDay") ? line.get("lastReturnDay").getAsString() : null;
     }
 
     private static long onlyLineOf(Answer orders) {

@@ -8,8 +8,8 @@ import java.util.Optional;
 
 /**
  * RETURN-01: a customer requests a return of one whole line of their own delivered order, within
- * 14 days of the delivery (SR-13, form FS-1). The rule itself is {@link ReturnEligibility}, decision
- * table DT-1.
+ * 14 days of the delivery, or 30 days for a laptop (RETURN-06, CH-1) (SR-13, form FS-1). The rule
+ * itself is {@link ReturnEligibility}, decision table DT-1.
  */
 public final class ReturnService {
 

@@ -1,6 +1,6 @@
 # Scope
 
-Card: SCOPE-01 (#26). Version 13, 2026-12-29.
+Card: SCOPE-01 (#26). Version 14, 2026-12-30.
 
 This file says what TechOne does, what it leaves out, and whether it fits in the project's six weeks. Related documents: the [proposal](proposal.md), the [risk register](risks.md) and the [architecture note](design/architecture-note.md). The scope only changes through the board (see [Changing the scope](#changing-the-scope)).
 
@@ -71,7 +71,7 @@ The MVP is one workflow, from order to restock:
 | 1 | Product catalogue | each product shows its name, category, price and available stock; a product with no stock shows as out of stock | CATALOG-01 |
 | 2 | Inventory | only staff change stock, by adding what arrived or subtracting what was sold at the counter; stock never goes below zero; an invalid amount changes nothing | INVENTORY-01 |
 | 3 | Orders within stock | one order can contain several products, and if one is short the whole order is rejected; an order never takes more than the available stock, also when two orders arrive at once; payment and delivery are simulated; order status steps can't be skipped or reversed | ORDER-01, ORDER-02, ORDER-03 |
-| 4 | Return requests | only for the customer's own delivered order, up to and including day 14 (Q1), and only one request per item, whatever happened to the first one (Q2, architecture note D5; A-12, confirmed in S2-9) | RETURN-01, changed by RETURN-06 |
+| 4 | Return requests | only for the customer's own delivered order, up to and including day 14 (Q1), or day 30 for a laptop (change CH-1), and only one request per item, whatever happened to the first one (Q2, architecture note D5; A-12, confirmed in S2-9) | RETURN-01, changed by RETURN-06 |
 | 5 | Return approval and restock | only staff decide; a rejection needs a reason the customer can see; an item in good condition goes back into stock once; a damaged one, or one that never arrives, closes the return and the stock stays the same | RETURN-03, RETURN-04 |
 | 6 | Return status tracking | only the transitions in the state diagram; every change saved with its time and user; customers see their own returns, staff see the ones waiting for a decision | RETURN-05 |
 
@@ -82,9 +82,9 @@ Supporting work that the capabilities need, not counted as capabilities of its o
 - accounts and roles: USER-01
 - browser pages: UI-01 for customers, UI-02 for staff. They call the same JSON API, so the rules stay in the services (architecture note D2) and the acceptance tests stay at API level (TEST-01). Deferred on 2026-12-27 by the fallback below: the MVP is used through the JSON API.
 
-The requirement change is part of the plan: RETURN-06 gives one product category its own return rule. This is the topic's change challenge. On 2026-12-09 the instructor said no other change challenge will be given (see [Instructor decisions](#instructor-decisions-that-affect-the-scope)).
+The requirement change is part of the plan: RETURN-06 gives one product category its own return rule. This is the topic's change challenge. The owner chose laptops, with 30 days (CH-1 in the [change log](change-log.md)). On 2026-12-09 the instructor said no other change challenge will be given (see [Instructor decisions](#instructor-decisions-that-affect-the-scope)).
 
-The MVP uses the v1 assumptions for Q1–Q8 in the architecture note, which the simulated client confirmed in session 1 ([client log](client-log.md#assumptions)): returns allowed up to and including day 14 (the delivery day is day 0), no new request after a rejection, every staff account may decide and restock, payment always succeeds, a return covers the whole order line, the simulated delivery service marks orders Delivered, visitors may browse without signing in, and staff decide an item's condition when they restock it.
+The MVP uses the v1 assumptions for Q1–Q8 in the architecture note, which the simulated client confirmed in session 1 ([client log](client-log.md#assumptions)): returns allowed up to and including day 14 (the delivery day is day 0; since CH-1, day 30 for a laptop), no new request after a rejection, every staff account may decide and restock, payment always succeeds, a return covers the whole order line, the simulated delivery service marks orders Delivered, visitors may browse without signing in, and staff decide an item's condition when they restock it.
 
 ## Deferred features
 
@@ -179,3 +179,4 @@ When the instructor replies, or makes another decision that affects the scope:
 | 11 | 2026-12-29 | REQUIREMENTS-04 | Client: Gökhan Koray plays the owner in the review of the SRS; `requirements.md` is now `srs.md`. The header said version 9 since version 10 (review of PR #61). No scope change. |
 | 12 | 2026-12-29 | REQUIREMENTS-04 | Deferred features: CR-18 to CR-20, the three views the owner found missing in the review of the SRS ([review record](srs-review.md)). He agreed they can wait. |
 | 13 | 2026-12-29 | TEST-01 | Feasibility: the date line says that the rows are updated after the first check on 2026-12-13. Team skills row: integration tests against the database are done since ORDER-02, as the Technology row already said, so R-03 is no longer listed there as a gap. No scope change. |
+| 14 | 2026-12-30 | RETURN-06 | Capability 4 and the v1 assumptions: day 30 for a laptop, the owner's change CH-1. The change challenge is no longer only planned. |

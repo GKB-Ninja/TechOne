@@ -58,9 +58,11 @@ public final class JdbcOrderRepository implements OrderRepository {
 
     private static final String ORDERS_OF_CUSTOMER = """
             SELECT o.id AS order_id, o.status, o.delivered_at,
-                   l.id AS line_id, l.product_id, l.quantity, l.unit_price
+                   l.id AS line_id, l.product_id, l.quantity, l.unit_price, c.name AS category
             FROM customer_order o
             JOIN order_line l ON l.order_id = o.id
+            JOIN product p ON p.id = l.product_id
+            JOIN category c ON c.id = p.category_id
             WHERE o.customer_id = ?
             ORDER BY o.id, l.id
             """;
@@ -110,7 +112,7 @@ public final class JdbcOrderRepository implements OrderRepository {
                                 deliveredAt, new ArrayList<>()));
                     }
                     orders.get(orders.size() - 1).lines().add(new CustomerOrder.Line(rows.getLong("line_id"),
-                            rows.getLong("product_id"), rows.getInt("quantity"), rows.getBigDecimal("unit_price")));
+                            rows.getLong("product_id"), rows.getInt("quantity"), rows.getBigDecimal("unit_price"), rows.getString("category")));
                 }
             }
             return orders;

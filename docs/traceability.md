@@ -1,6 +1,6 @@
 # Traceability matrix
 
-Card: REQUIREMENTS-04 (#34). Version 3, 2026-12-30.
+Card: REQUIREMENTS-04 (#34). Version 4, 2026-12-30.
 
 Each requirement in the [SRS](srs.md), with the card that implements it, the tests that check it and its status. It is updated in the same pull request as the SRS and the code (OR-5): a card adds its tests here when it is merged, and after the baseline a change in the [change log](change-log.md) updates its rows.
 
@@ -14,9 +14,9 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 | UR-2 | SR-3 to SR-8, SR-10, NFR-1, NFR-3; scenarios SC-1, SC-2 | ORDER-01 (#8), ORDER-02 (#9) | Implemented; SR-7 deferred |
 | UR-3 | SR-2, SR-9, SR-10 | INVENTORY-01 (#7) | Implemented |
 | UR-4 | SR-11, SR-12 | ORDER-03 (#10) | Implemented |
-| UR-5 | SR-13, DT-1; scenario SC-3 | RETURN-01 (#11) | Implemented |
+| UR-5 | SR-13, DT-1; scenario SC-3 | RETURN-01 (#11), RETURN-06 (#36, CH-1) | Implemented |
 | UR-6 | SR-2, SR-15, SR-16, SR-17, NFR-2, NFR-4, FS-2 | RETURN-03 (#13), RETURN-04 (#14) | Implemented; NFR-2 deferred |
-| UR-7 | SR-14, SR-17, SR-18 | RETURN-01 (#11), RETURN-05 (#15) | Implemented in the API; the pages deferred |
+| UR-7 | SR-14, SR-17, SR-18 | RETURN-01 (#11), RETURN-05 (#15), RETURN-06 (#36, CH-1) | Implemented in the API; the pages deferred |
 | UR-8 | SR-7, NFR-2 | UI-01 (#42), UI-02 (#43) | Deferred |
 
 ## System requirements
@@ -35,8 +35,8 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 | SR-10 | INVENTORY-01 (#7) | integration `StockChangeDatabaseTest`, `ReturnStepsDatabaseTest.restockAndOrderAtOnceBothCount` | Implemented |
 | SR-11 | ORDER-03 (#10) | `OrderStepsTest`, `OrderStepHandlerTest`, `OrderServiceTest.placedOrderIsPaid`, `rejectedOrderIsNotCharged`, `failedPaidStepLeavesNothingBehind`; integration `JdbcOrderRepositoryTest.stepsAreSaved` | Implemented |
 | SR-12 | ORDER-03 (#10) | `OrderHandlerTest.customerSeesOnlyTheirOwnOrders`, `onlyCustomersHaveAnOrderList`; integration `JdbcOrderRepositoryTest.placedOrderIsSaved` | Implemented |
-| SR-13 | RETURN-01 (#11) | `ReturnWindowTest`, `ReturnEligibilityTest`, `OneRequestPerLineTest`, `ReturnHandlerTest`; integration `JdbcReturnRepositoryTest` | Implemented |
-| SR-14 | RETURN-01 (#11) | `OrderHandlerTest.deliveredOrderGivesItsLastReturnDay` | Implemented in the API |
+| SR-13 | RETURN-01 (#11), RETURN-06 (#36, CH-1) | `ReturnWindowTest`, `LaptopWindowTest`, `ReturnEligibilityTest`, `OneRequestPerLineTest`, `ReturnHandlerTest`; integration `JdbcReturnRepositoryTest` | Implemented |
+| SR-14 | RETURN-01 (#11), RETURN-06 (#36, CH-1) | `OrderHandlerTest.eachLineGivesItsLastReturnDay` (replaced `deliveredOrderGivesItsLastReturnDay` in CH-1); integration `JdbcOrderRepositoryTest.linesAreReadWithTheirCategory` | Implemented in the API |
 | SR-15 | RETURN-03 (#13) | `ReturnDecisionTest`, `ReturnDecisionHandlerTest`; integration `ReturnStepsDatabaseTest.onlyOneDecisionIsSaved` | Implemented |
 | SR-16 | RETURN-04 (#14) | `RecordItemTest`, `RecordItemHandlerTest`; integration `ReturnStepsDatabaseTest` | Implemented |
 | SR-17 | RETURN-05 (#15) | `ReturnStepsTest`, `ReturnHistoryTest`, `ReturnListsTest`; integration `JdbcReturnRepositoryTest.stepsAreSavedInTheHistory`, `wrongStepChangesNothing` | Implemented |
@@ -54,6 +54,7 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 | AT-4 | SC-3, a return requested after the window | SR-13, DT-1 (R3, R6) | `returnWindowEndsAfterDay14` |
 | AT-5 | SC-2, an order with a short product | SR-4 to SR-6 | `shortProductRefusesTheWholeOrder` |
 | AT-6 | SC-1, two customers order the last item | SR-1, SR-6, SR-8 | `lastItemIsSoldOnce` |
+| AT-7 | CH-1, an order with a laptop and a cable | SR-13, SR-14, DT-1 (R3, R6) | `laptopCanBeReturnedUntilDay30` |
 
 ## Non-functional requirements
 
@@ -79,9 +80,9 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 
 | ID | For | Card | How it is checked |
 |---|---|---|---|
-| FS-1 | SR-13 | RETURN-01 (#11) | `ReturnHandlerTest` (every answer in the form) |
+| FS-1 | SR-13 | RETURN-01 (#11), RETURN-06 (#36, CH-1) | `ReturnHandlerTest` (every answer in the form), `LaptopWindowTest` (the laptop's last day) |
 | FS-2 | SR-16 | RETURN-04 (#14) | `RecordItemTest`, `RecordItemHandlerTest` |
-| DT-1 | SR-13 | RETURN-01 (#11) | `ReturnEligibility` is the table in code; `ReturnWindowTest` (R3, R6), `ReturnEligibilityTest` (R1, R2), `OneRequestPerLineTest` (R4, R5) |
+| DT-1 | SR-13 | RETURN-01 (#11), RETURN-06 (#36, CH-1) | `ReturnEligibility` is the table in code, with `ReturnPolicy` for the last day; `ReturnWindowTest` and `LaptopWindowTest` (R3, R6), `ReturnEligibilityTest` (R1, R2), `OneRequestPerLineTest` (R4, R5) |
 | BR-1 | SR-16, SR-17 | none: a rule for staff | not tested; the approval date is saved (SR-17), but staff can't list approved returns until CR-19 |
 | BR-2 | SR-9 | none: a rule for staff | not tested |
 | BR-3 | SR-15 | none: a rule for staff | not tested; the client's answer is in the [client log](client-log.md#question-during-return-03-when-do-staff-reject-a-return) |
@@ -94,3 +95,4 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 | 1 | 2026-12-29 | First version, for the first baseline (REQUIREMENTS-04). After the SRS review: the user requirements' lists, the cards and status of OR-1 to OR-6, BR-4 |
 | 2 | 2026-12-29 | TEST-01: the acceptance scenarios, and the results of the NFR checks |
 | 3 | 2026-12-30 | TEST-01: NFR-1 is measured and met, so NFR-1, UR-1 and UR-2 no longer wait for it |
+| 4 | 2026-12-30 | RETURN-06, change [CH-1](change-log.md): RETURN-06 and its tests for UR-5, UR-7, SR-13, SR-14, FS-1 and DT-1; the replaced SR-14 test; AT-7 |

@@ -24,8 +24,13 @@ final class FakeReturnRepository implements ReturnRepository {
     private boolean historyFails;
 
     void addLine(long orderLineId, long customerId, OrderStatus orderStatus, Instant deliveredAt) {
-        lines.put(orderLineId,
-                new ReturnableLine(orderLineId, customerId, orderStatus, Optional.ofNullable(deliveredAt)));
+        addLine(orderLineId, customerId, orderStatus, deliveredAt, "Accessories");
+    }
+
+    /** RETURN-06: a line whose product is in this category. */
+    void addLine(long orderLineId, long customerId, OrderStatus orderStatus, Instant deliveredAt, String category) {
+        lines.put(orderLineId, new ReturnableLine(orderLineId, customerId, orderStatus,
+                Optional.ofNullable(deliveredAt), category));
     }
 
     /** RETURN-05: a line of a delivered order, with the product that the lists show. */
