@@ -134,16 +134,19 @@ class OrderHandlerTest {
     }
 
     @Test
-    @DisplayName("ORDER-01: not enough stock gets 409 naming the product, and nothing changes")
-    void notEnoughStockGets409() throws Exception {
+    @DisplayName("UI-01, CR-12: not enough stock gets 409 naming every short product with how many are left, and nothing changes")
+    void notEnoughStockGets409NamingEveryShortProduct() throws Exception {
         String token = sessions.start(customer);
 
         HttpResponse<String> response = postOrder(token,
-                "{\"lines\":[{\"productId\":1,\"quantity\":2},{\"productId\":3,\"quantity\":1}]}");
+                "{\"lines\":[{\"productId\":1,\"quantity\":6},{\"productId\":3,\"quantity\":1}]}");
 
         assertEquals(409, response.statusCode());
         JsonObject body = JsonParser.parseString(response.body()).getAsJsonObject();
-        assertEquals(PRODUCT_C, body.get("productId").getAsLong());
+        assertEquals(JsonParser.parseString("[{\"productId\":1,\"name\":\"Product 1\",\"availableStock\":5},"
+                + "{\"productId\":3,\"name\":\"Product 3\",\"availableStock\":0}]"), body.get("shortProducts"));
+        assertEquals("Not enough stock", body.has("error") ? body.get("error").getAsString() : null);
+        assertFalse(body.has("productId"), "the short products are listed, not only the first one's id");
         assertNothingChanged();
     }
 

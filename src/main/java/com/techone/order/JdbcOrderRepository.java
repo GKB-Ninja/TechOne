@@ -125,6 +125,12 @@ public final class JdbcOrderRepository implements OrderRepository {
     private record JdbcOrderTransaction(Connection connection) implements OrderTransaction {
 
         @Override
+        public ShortProduct shortProduct(long productId) {
+            // CR-12 skeleton: not read from the database yet.
+            return new ShortProduct(productId, null, 0);
+        }
+
+        @Override
         public Optional<BigDecimal> reserve(long productId, int quantity) {
             try (PreparedStatement statement = connection.prepareStatement(RESERVE)) {
                 statement.setInt(1, quantity);

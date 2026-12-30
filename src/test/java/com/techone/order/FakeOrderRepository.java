@@ -18,6 +18,7 @@ final class FakeOrderRepository implements OrderRepository {
     private final Map<Long, Integer> stock = new HashMap<>();
     private final Map<Long, BigDecimal> prices = new HashMap<>();
     private final Map<Long, String> categories = new HashMap<>();
+    private final Map<Long, String> names = new HashMap<>();
     private final List<PlacedOrder> saved = new ArrayList<>();
     private final List<Long> reserved = new ArrayList<>();
     private final Map<Long, Instant> deliveryTimes = new HashMap<>();
@@ -27,8 +28,9 @@ final class FakeOrderRepository implements OrderRepository {
         addProduct(productId, price, availableStock, "Accessories");
     }
 
-    /** RETURN-06: a product in this category. */
+    /** RETURN-06: a product in this category. Its name is "Product" and its id (UI-01). */
     void addProduct(long productId, String price, int availableStock, String category) {
+        names.put(productId, "Product " + productId);
         prices.put(productId, new BigDecimal(price));
         stock.put(productId, availableStock);
         categories.put(productId, category);
@@ -91,6 +93,12 @@ final class FakeOrderRepository implements OrderRepository {
         List<PlacedOrder> workingOrders = new ArrayList<>(saved);
         Map<Long, Instant> workingDeliveries = new HashMap<>(deliveryTimes);
         T result = work.apply(new OrderTransaction() {
+            @Override
+            public ShortProduct shortProduct(long productId) {
+                Integer available = workingStock.get(productId);
+                return new ShortProduct(productId, names.get(productId), available == null ? 0 : available);
+            }
+
             @Override
             public Optional<BigDecimal> reserve(long productId, int quantity) {
                 reserved.add(productId);

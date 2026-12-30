@@ -15,6 +15,12 @@ public interface OrderTransaction {
      */
     Optional<BigDecimal> reserve(long productId, int quantity);
 
+    /**
+     * UI-01, CR-12: the product's name and how many are left, for the answer to a refused order.
+     * A product that doesn't exist has no name and no stock.
+     */
+    ShortProduct shortProduct(long productId);
+
     /** Saves a new order with status Created and returns its id. */
     long save(long customerId, List<OrderLine> lines);
 
