@@ -1,6 +1,6 @@
 # Project proposal: TechOne
 
-Card: SCOPE-01 (#26). Version 11, 2026-12-30.
+Card: SCOPE-01 (#26). Version 12, 2026-12-30.
 
 Assignment asks each team to submit a concise proposal for scope approval. When the instructor replies, we record it in [scope.md](scope.md#instructor-decisions-that-affect-the-scope) and keep a copy of the messages in `docs/evidence/instructor/`. To keep this file short, the details live in the linked documents.
 
@@ -84,7 +84,7 @@ The five highest risks from the [risk register](risks.md):
 | Tests | JUnit 5 |
 | Database | PostgreSQL 17, schema changes with Flyway |
 | Web server | Java built-in HTTP server, no framework |
-| Browser pages | Plain HTML, CSS and JavaScript served by the app, no framework (UI-01 built, UI-02 to come) |
+| Browser pages | Plain HTML, CSS and JavaScript served by the app, no framework (UI-01, UI-02) |
 | Packaging and local run | Docker and Docker Compose |
 | Continuous integration | GitHub Actions: build, test and line coverage on every pull request and on `main`; a Docker image tagged with the commit hash in GitHub Container Registry; each `main` build deployed to a test environment and checked with `/health` |
 | Version control and board | Git, GitHub, and a GitHub Projects Kanban board |
@@ -158,3 +158,4 @@ The topic's change challenge: a different return eligibility rule for one produc
 | 9 | 2026-12-29 | REQUIREMENTS-04: the deferred list matches `scope.md` again, with CR-18 to CR-20 from the review of the SRS (review of PR #62) |
 | 10 | 2026-12-30 | UI-01: CR-12 leaves the deferred list, because it is built as change CH-2, as in `scope.md` |
 | 11 | 2026-12-30 | UI-01: the browser pages leave the deferred list (change CH-3), as in `scope.md` |
+| 12 | 2026-12-30 | UI-02: both browser pages are built |

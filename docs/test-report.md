@@ -1,6 +1,6 @@
 # Test report
 
-Card: TEST-01 (#38). Version 5, 2026-12-30.
+Card: TEST-01 (#38). Version 6, 2026-12-30.
 
 The checks of the whole workflow: the acceptance scenarios, the integration tests and the non-functional requirements (NFRs), with their results (assignment sections 3 and 7). The unit tests of each rule are in the [traceability matrix](traceability.md) and the [TDD log](tdd-log.md).
 
@@ -9,13 +9,13 @@ The checks of the whole workflow: the acceptance scenarios, the integration test
 | [Acceptance scenarios](#acceptance-scenarios) | **All 7 pass.** They run automatically on every pull request and on `main` (AT-1 to AT-6 in the [`main` run](https://github.com/GKB-Ninja/TechOne/actions/runs/52614371316) at aa7c882: 626 tests, none failed or skipped; AT-7, added by RETURN-06, in its [regression run](https://github.com/GKB-Ninja/TechOne/actions/runs/52650738645) at 1423f19: 633 tests, none failed or skipped) |
 | [Integration tests](#integration-tests) | 7 test classes against PostgreSQL 17, run in the same CI job |
 | [NFR-1](#nfr-1-response-time-on-the-busiest-day) response time | **Met:** every request was answered within 2 seconds, and none got a 5xx error |
-| [NFR-2](#nfr-2-a-new-staff-member-finishes-a-first-return) first return by new staff | **Not checked yet:** it needs the staff pages, which come with UI-02 |
+| [NFR-2](#nfr-2-a-new-staff-member-finishes-a-first-return) first return by new staff | **Not measured yet:** the staff page exists since UI-02 |
 | [NFR-3](#nfr-3-no-oversell-under-concurrent-orders) no oversell | **Met:** 0 failed runs out of 100 |
 | [NFR-4](#nfr-4-credentials-and-staff-only-actions) credentials and staff-only actions | **Met:** all three measures |
 
 ## Acceptance scenarios
 
-`MainWorkflowTest` starts the whole app (`App.start`, the same wiring as in production) with a real PostgreSQL 17 database, and uses only the HTTP API, as the customer and the staff do. The browser pages are deferred, so the acceptance tests are at API level ([scope.md](scope.md#if-we-run-out-of-time)). A clock that the test moves stands in for the 14 and 30 days.
+`MainWorkflowTest` starts the whole app (`App.start`, the same wiring as in production) with a real PostgreSQL 17 database, and uses only the HTTP API, as the customer and the staff do. The browser pages only call that API and hold no rules (architecture note [D2](design/architecture-note.md#decisions)), so the acceptance tests stay at API level. `PagesTest` checks that the running app serves the customer page and the staff page with every script and style sheet they name, and that the staff page has a part for each staff task. What the pages do with the API's answers was checked by hand in a browser (PR #69, PR #70). A clock that the test moves stands in for the 14 and 30 days.
 
 AT-1 to AT-3 follow the main workflow to each of its ends: restocked, rejected and closed. AT-4 to AT-6 are the detailed [scenarios](scenarios.md) SC-3, SC-2 and SC-1. AT-7 checks change [CH-1](change-log.md): a laptop's 30 days next to a cable's 14 days in one order.
 
@@ -68,9 +68,14 @@ The thresholds and conditions are in the [SRS](srs.md#non-functional-requirement
 
 ### NFR-2 A new staff member finishes a first return
 
-**Can't be checked in this version.** The time starts when a new member of staff opens the staff sign-in page, and there are no staff pages yet: UI-02 (#43) was deferred on 2026-12-27 and is back since change CH-3. Timing someone who sends API requests would measure how well they know an API tool, not whether the pages explain themselves. The owner accepted this in the [SRS review](srs-review.md#the-owners-answers-to-the-questions) (Q5).
+**Not measured yet.** The staff page exists since UI-02 (change CH-3), so it can be measured now.
 
-**What this means:** the API steps work (AT-1), but we have no evidence that new staff can handle a return without training. Until UI-02 exists, someone who knows the API, or has the [README](../README.md#decide-a-return) next to them, has to do it. The five-minute goal stays and is checked with at least 2 participants once the pages exist.
+- **Participants:** at least 2 people who haven't used the staff page and didn't build it. They do it before they review UI-02.
+- **Start:** the app runs locally from the [README](../README.md#run-the-app-with-docker), with one Requested return of a 24-inch monitor. The participant gets the address of the staff page and the staff account.
+- **Task, in one sentence:** "Approve the return of the 24-inch monitor and put it back in stock." Nobody explains the page.
+- **Measured:** the time from opening the staff page until it says that the return is restocked, and whether the person asked for help.
+
+**What this means:** the steps work through the API (AT-1) and on the staff page, but until this is measured we have no evidence that new staff can handle a return without training.
 
 ### NFR-3 No oversell under concurrent orders
 
@@ -137,3 +142,4 @@ With a test database, `mvn verify` runs the acceptance and integration tests wit
 | 3 | 2026-12-30 | RETURN-06, change CH-1: AT-7, AT-1's last return day on the line, and the integration tests that read the category |
 | 4 | 2026-12-30 | UI-01, change CH-2: AT-5 also checks that the refusal names the mouse and its stock; `JdbcOrderRepositoryTest` has 7 tests |
 | 5 | 2026-12-30 | UI-01, change CH-3: NFR-2 waits for the staff pages (UI-02), which are back in this version |
+| 6 | 2026-12-30 | UI-02, change CH-3: `PagesTest`, how NFR-2 is measured on the staff page, and why the acceptance tests stay at API level |

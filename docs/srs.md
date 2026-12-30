@@ -1,6 +1,6 @@
 # Software requirements specification (SRS)
 
-Cards: REQUIREMENTS-02 (#5), REQUIREMENTS-04 (#34). Version 8, 2026-12-30. Status: baseline 1 (`requirements-baseline-1`): reviewed in role by the client role-player on 2026-12-29, with the review's fixes ([review record](srs-review.md)). Since version 2, only statuses and tests changed, change CH-1 in version 6, change CH-2 in version 7 and change CH-3 in version 8, from the [change log](change-log.md) ([version history](#version-history)).
+Cards: REQUIREMENTS-02 (#5), REQUIREMENTS-04 (#34). Version 9, 2026-12-30. Status: baseline 1 (`requirements-baseline-1`): reviewed in role by the client role-player on 2026-12-29, with the review's fixes ([review record](srs-review.md)). Since version 2, only statuses and tests changed, change CH-1 in version 6, change CH-2 in version 7 and change CH-3 in versions 8 and 9, from the [change log](change-log.md) ([version history](#version-history)).
 
 ## Introduction
 
@@ -56,7 +56,7 @@ The client agreed these priorities on 2026-12-27 ([client log](client-log.md#que
 
 ## Scope
 
-TechOne covers products and stock, customer and staff accounts, orders from placing to delivery, and returns from the request to the staff decision and restocking. Payment and delivery are simulated inside the app. The customer pages exist (UI-01), and the staff pages come with UI-02 (change CH-3). The problem, the intended outcome, the system boundary, the MVP's core capabilities, the deferred features and the feasibility are in [scope.md](scope.md).
+TechOne covers products and stock, customer and staff accounts, orders from placing to delivery, and returns from the request to the staff decision and restocking. Payment and delivery are simulated inside the app. Customers and staff use it through browser pages (UI-01 and UI-02, change CH-3). The problem, the intended outcome, the system boundary, the MVP's core capabilities, the deferred features and the feasibility are in [scope.md](scope.md).
 
 ## Stakeholders
 
@@ -92,13 +92,13 @@ The store owner is the client: they don't use TechOne, but wrong stock or a wron
 | ID | Statement | Classification | Source | Rationale | Priority | Depends on | Status | Version | Verification |
 |---|---|---|---|---|---|---|---|---|---|
 | UR-1 | Anyone shall be able to see the products with their category, price and stock, and see which ones are out of stock, without signing in. | user, functional | S1-2, F-2, A-07, CR-4 | Customers decide before they make an account; the owner wants no barrier to looking. | Must | none | Implemented (CATALOG-01) | 1 | SR-1, NFR-1 |
-| UR-2 | A customer shall be able to order one or more products in one order, and never get more than the store has. | user, functional, domain (stock can't be sold twice) | S1-3, S2-1, S2-2, S2-3, F-3, F-14, F-17, CR-1, CR-5, CR-13 | Goal 1. The store once sold its last 27-inch monitor twice and lost the customer (S2-2). | Must | UR-1 | Implemented (ORDER-01, ORDER-02; SR-7 in the API by UI-01, CH-2) | 1 | SR-3 to SR-8, SR-10, NFR-1, NFR-3, SC-1, SC-2 |
+| UR-2 | A customer shall be able to order one or more products in one order, and never get more than the store has. | user, functional, domain (stock can't be sold twice) | S1-3, S2-1, S2-2, S2-3, F-3, F-14, F-17, CR-1, CR-5, CR-13 | Goal 1. The store once sold its last 27-inch monitor twice and lost the customer (S2-2). | Must | UR-1 | Implemented (ORDER-01, ORDER-02; SR-7 by UI-01, CH-2) | 1 | SR-3 to SR-8, SR-10, NFR-1, NFR-3, SC-1, SC-2 |
 | UR-3 | Staff shall be able to correct a product's stock when goods arrive or are sold at the counter, without breaking orders placed at the same time. | user, functional | S2-4 (corrected 2026-12-20), F-18 | Counter sales and deliveries happen outside TechOne; if the stock isn't corrected, goal 1 fails. | Must | UR-2 | Implemented (INVENTORY-01) | 1 | SR-2, SR-9, SR-10 |
 | UR-4 | A customer shall be able to follow each order until it is delivered, and see only their own orders. | user, functional | S1-4, S1-5, S2-1, F-5, F-16, A-04, A-06 | Goal 4, and returns can't start before delivery (F-16). | Must for the steps (returns need them), Should for the list | UR-2 | Implemented (ORDER-03) | 1 | SR-11, SR-12 |
 | UR-5 | A customer shall be able to ask to return an item from their own delivered order within 14 days, or 30 days for a laptop, with the same rules for everyone. | user, functional, domain (Turkey's Distance Contracts Regulation gives buyers 14 days to withdraw from an online purchase; the store gives laptops more) | S1-5 to S1-8, S2-5, S2-7, S2-9, F-6, F-7, F-22, F-24, A-01, A-02, A-05, A-09, A-12, CR-2, CR-6, CR-15, CH-1 | Goal 2. The owner wants no exceptions: "If I make one exception, everyone wants one" (S2-7). CH-1: a laptop is the most expensive item and can't be tried before an online purchase, so it gets 30 days; the rule is still the same for every customer. | Must | UR-4 | Implemented (RETURN-01, RETURN-06) | 2 | SR-13, decision table DT-1, SC-3 |
 | UR-6 | Only staff shall decide a return and put a returned item back in stock. A damaged item shall never go back on sale, and a return shall never add stock twice. | user, functional | S1-9, S1-10, S2-5, S2-6, S2-10, F-9, F-10, F-11, F-19, F-21, A-03, A-08, A-11, CR-3, CR-8, CR-9 | Goal 3. | Must | UR-5 | Implemented (RETURN-03, RETURN-04) | 1 | SR-2, SR-15, SR-16, SR-17, NFR-2, NFR-4, form FS-2 |
-| UR-7 | A customer shall be able to see where each of their returns is, and until when each item can still be returned, without calling the store. | user, functional | S2-8, F-23, CR-14, CR-16, CR-17, CH-1 | Goal 4. "Most calls are 'can I still return this?'" (S2-8). | Should | UR-5, UR-6 | Implemented in the API (RETURN-01, RETURN-05, RETURN-06); the pages are deferred with UI-01 | 2 | SR-14, SR-17, SR-18 |
-| UR-8 | Staff shall be able to run the store from simple pages, and customers shall be able to shop and return from them, without an API tool. | user, functional | Scope (SCOPE-01); F-13 (the rules come before the pages) | The owner and staff don't use API tools. | Could | UR-1 to UR-7 | Customer pages implemented (UI-01); staff pages agreed (UI-02). Deferred on 2026-12-27 by the scope's fallback, back on 2026-12-30 (CH-3) | 1 | SR-7, NFR-2, UI-01 and UI-02 criteria |
+| UR-7 | A customer shall be able to see where each of their returns is, and until when each item can still be returned, without calling the store. | user, functional | S2-8, F-23, CR-14, CR-16, CR-17, CH-1 | Goal 4. "Most calls are 'can I still return this?'" (S2-8). | Should | UR-5, UR-6 | Implemented (RETURN-01, RETURN-05, RETURN-06; on the customer page by UI-01) | 2 | SR-14, SR-17, SR-18 |
+| UR-8 | Staff shall be able to run the store from simple pages, and customers shall be able to shop and return from them, without an API tool. | user, functional | Scope (SCOPE-01); F-13 (the rules come before the pages) | The owner and staff don't use API tools. | Could | UR-1 to UR-7 | Implemented (customer page UI-01, staff page UI-02; NFR-2 isn't measured yet). Deferred on 2026-12-27 by the scope's fallback, back on 2026-12-30 (CH-3) | 1 | SR-7, NFR-2, UI-01 and UI-02 criteria |
 
 ## System requirements
 
@@ -249,7 +249,7 @@ These are the owner's rules for people. They are written here so they aren't los
 
 ## Interfaces
 
-TechOne is used through its HTTP/JSON API; the answers and error codes of each request are in the system requirements, FS-1 and FS-2, and the [README](../README.md) shows how to call each one. Behind it are PostgreSQL 17 (all data, schema changes through Flyway), the simulated payment service, the delivery message that staff send for the simulated delivery service, the clock, and `/health` for Docker and the CI smoke test. The customer pages are served by the app and only call the API (UR-8, UI-01); the staff pages come with UI-02. The full table, with what is exchanged and in which form: [scope.md](scope.md#interfaces).
+TechOne is used through its HTTP/JSON API; the answers and error codes of each request are in the system requirements, FS-1 and FS-2, and the [README](../README.md) shows how to call each one. Behind it are PostgreSQL 17 (all data, schema changes through Flyway), the simulated payment service, the delivery message that staff send for the simulated delivery service, the clock, and `/health` for Docker and the CI smoke test. The customer page (`/`, UI-01) and the staff page (`/staff.html`, UI-02) are served by the app and only call the API (UR-8). The full table, with what is exchanged and in which form: [scope.md](scope.md#interfaces).
 
 ## Models
 
@@ -273,8 +273,8 @@ Each NFR names what is measured, the threshold and the conditions. TEST-01 (#38)
 - Measure: time from opening the staff sign-in page to seeing the return as Restocked; whether the person asked for help.
 - Conditions (team proposal): participants are at least 2 people who haven't used TechOne's staff pages and didn't build them (for example classmates), each given a staff account and one Requested return. The task is given in one sentence ("approve the return of the 24-inch monitor and put it back in stock"); nobody explains the pages. Desktop browser, the app running locally from the README.
 - Threshold: every participant finishes within 5 minutes without help.
-- Priority: Should. Depends on: SR-15, SR-16, UI-02. Status: Agreed: it can be measured once the staff pages (UI-02) exist; they were deferred on 2026-12-27 and are back since CH-3. TEST-01 records this as a limitation, with the reason ([test report](test-report.md#nfr-2-a-new-staff-member-finishes-a-first-return)). Version: 1.
-- Verification: usability check, with each participant's time recorded, once UI-02 exists.
+- Priority: Should. Depends on: SR-15, SR-16, UI-02. Status: Agreed: it can be measured since UI-02 built the staff page, but it isn't measured yet ([test report](test-report.md#nfr-2-a-new-staff-member-finishes-a-first-return)). Version: 1.
+- Verification: usability check, with each participant's time recorded ([how](test-report.md#nfr-2-a-new-staff-member-finishes-a-first-return)).
 
 **NFR-3 No oversell under concurrent orders.** Over 100 repeated runs of two orders for the last unit of a product sent at the same time, exactly one order shall be created each time, the other shall get the insufficient-stock answer, and the available stock shall end at 0. No run may end with stock below 0 or with two orders.
 - Classification: system, non-functional (reliability, data integrity), domain (inventory). Refines UR-2. Source: S2-2, S2-3, F-14, F-17, CR-13.
@@ -412,7 +412,7 @@ A candidate isn't a requirement until it is decided here (assignment section 3).
 
 - The order chain: SR-3 → SR-4 → SR-5 → SR-6 → SR-7, with SR-8 and SR-10 keeping stock correct when things happen at once.
 - Returns need delivery: SR-11 (ORDER-03) → SR-13 (RETURN-01) → SR-17 (RETURN-05) → SR-15 (RETURN-03) → SR-16 (RETURN-04), the order of the critical path in the [dependency map](dependency-map.md). The status rules (SR-17) come first, so the decisions and the restock use them.
-- The pages (UR-8): the customer pages (UI-01) show SR-7, SR-14 and SR-18 from the API; the staff pages come with UI-02, and NFR-2 needs them. Both were deferred on 2026-12-27 and came back with CH-3.
+- The pages (UR-8): the customer page (UI-01) shows SR-7, SR-14 and SR-18 from the API. The staff page (UI-02) uses SR-9, SR-11 and SR-15 to SR-17, and NFR-2 needs it. Both were deferred on 2026-12-27 and came back with CH-3.
 - NFR-1 needs the test environment (SETUP-05, done); NFR-3 needs ORDER-02's integration test, and TEST-01 needs both.
 - RETURN-06, the change challenge, changed UR-5, UR-7, SR-13, SR-14, FS-1, DT-1 and K-4 for laptops after the baseline was tagged (CH-1): UR-5 had one rule for everyone, and SR-14 gave one last return day per order, which no longer works when an order has products from two categories. It needed RETURN-01 and REQUIREMENTS-04.
 
@@ -470,3 +470,4 @@ What CH-2 changed. The reason, the decision and the tests are in the [change log
 | 6 | 2026-12-30 | RETURN-06, change [CH-1](change-log.md): a laptop can be returned until the end of day 30, everything else until day 14, and the last return day belongs to each order line. UR-5, UR-7, SR-13, SR-14, FS-1, DT-1 and K-4 are version 2; the introduction and the glossary's "Return window" and "Last return day" follow. Version 1 of each is [kept above](#ch-1-version-1-and-version-2). After the review of PR #66: DT-1's example says "after the line's last day" instead of "day 15", and K-3 no longer names CR-12 as RETURN-06's backup |
 | 7 | 2026-12-30 | UI-01, change [CH-2](change-log.md): a refused order names every short product with how many are left (CR-12). SR-7 and K-3 are version 2; SR-6, UR-2 and CR-12 name the change. Version 1 is [kept above](#ch-2-version-1-and-version-2). After the review of PR #68: a product on two lines is listed once, with the stock it had before the order |
 | 8 | 2026-12-30 | UI-01, change [CH-3](change-log.md): the customer pages exist, so UR-8 is partly implemented and SR-7, SR-14 and SR-18 are shown on a page; NFR-2 is agreed and waits for the staff pages (UI-02). No requirement's text changed, so each keeps its version |
+| 9 | 2026-12-30 | UI-02, change [CH-3](change-log.md): the staff page exists, so UR-8 is implemented and NFR-2 can be measured. UR-7 is implemented on the customer page too; its status still said the pages were deferred. No requirement's text changed, so each keeps its version |

@@ -1,6 +1,6 @@
 # Scope
 
-Card: SCOPE-01 (#26). Version 16, 2026-12-30.
+Card: SCOPE-01 (#26). Version 17, 2026-12-30.
 
 This file says what TechOne does, what it leaves out, and whether it fits in the project's six weeks. Related documents: the [proposal](proposal.md), the [risk register](risks.md) and the [architecture note](design/architecture-note.md). The scope only changes through the board (see [Changing the scope](#changing-the-scope)).
 
@@ -48,7 +48,7 @@ Outside TechOne:
 
 | Interface | Connects to | What is exchanged | Form in the MVP | Cards |
 |---|---|---|---|---|
-| Browser pages | customers and staff | pages that call the JSON API | minimal pages served by the app, with no business rules in them; the customer pages are built (UI-01), the staff pages come with UI-02 | UI-01, UI-02 |
+| Browser pages | customers and staff | pages that call the JSON API | minimal pages served by the app, with no business rules in them; the customer page is `/` (UI-01), the staff page `/staff.html` (UI-02) | UI-01, UI-02 |
 | HTTP/JSON API | the browser pages and our acceptance tests | requests, JSON answers, HTTP status codes for errors | each Feature card adds the endpoints it needs | all Feature cards |
 | `PaymentGateway` | payment service, simulated | payment for an order | payment always succeeds (Q4) | ORDER-03 |
 | Delivery message | delivery service, simulated | that an order was delivered | staff send it for the simulated service, which has no account; the order becomes Delivered and the delivery time is saved (Q6) | ORDER-03 |
@@ -80,7 +80,7 @@ Six capabilities is the top of the 4–6 range in assignment section 2.
 Supporting work that the capabilities need, not counted as capabilities of its own:
 
 - accounts and roles: USER-01
-- browser pages: UI-01 for customers, UI-02 for staff. They call the same JSON API, so the rules stay in the services (architecture note D2) and the acceptance tests stay at API level (TEST-01). Deferred on 2026-12-27 by the fallback below, and back on 2026-12-30 (CH-3): the owner wants them, and there is time. A page that isn't ready in time is deferred again ([risks.md](risks.md), R-07).
+- browser pages: UI-01 for customers, UI-02 for staff. They call the same JSON API, so the rules stay in the services (architecture note D2) and the acceptance tests stay at API level (TEST-01). Deferred on 2026-12-27 by the fallback below, and back on 2026-12-30 (CH-3): the owner wants them, and there is time. Both are built.
 
 The requirement change is part of the plan: RETURN-06 gives one product category its own return rule. This is the topic's change challenge. The owner chose laptops, with 30 days (CH-1 in the [change log](change-log.md)). On 2026-12-09 the instructor said no other change challenge will be given (see [Instructor decisions](#instructor-decisions-that-affect-the-scope)).
 
@@ -180,3 +180,4 @@ When the instructor replies, or makes another decision that affects the scope:
 | 14 | 2026-12-30 | RETURN-06 | Capability 4 and the v1 assumptions: day 30 for a laptop, the owner's change CH-1. The change challenge is no longer only planned. |
 | 15 | 2026-12-30 | UI-01 | Deferred features: CR-12 (naming each short product and its stock) is no longer deferred. The owner asked for it again, and it is built as change CH-2. |
 | 16 | 2026-12-30 | UI-01 | The browser pages leave the deferred features (change CH-3): the customer pages are built, the staff pages come with UI-02. The fallback's history stays below. |
+| 17 | 2026-12-30 | UI-02 | The staff page is built (change CH-3), so both browser pages are part of this version. No scope change. |
