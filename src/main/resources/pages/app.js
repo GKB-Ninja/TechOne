@@ -9,15 +9,39 @@ let products = [];
 
 const $ = (id) => document.getElementById(id);
 
-/** Calls the API and returns the status and the JSON body, or null for a body that isn't JSON. */
+/**
+ * Calls the API and returns the status and the JSON body, or null for a body that isn't JSON. When
+ * a signed-in request gets 401, the session has ended (for example after a restart of the app), so
+ * the page signs out and says so.
+ */
 async function api(method, path, body) {
   const headers = {};
-  if (token) headers["Authorization"] = "Bearer " + token;
+  const sentToken = token;
+  if (sentToken) headers["Authorization"] = "Bearer " + sentToken;
   if (body !== undefined) headers["Content-Type"] = "application/json";
   const response = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   let json = null;
   try { json = await response.json(); } catch (e) { json = null; }
+  if (response.status === 401 && sentToken && path !== "/sign-in") {
+    forgetSession();
+    await showAccount();
+    show("refused", "Your session has ended. Please sign in again.");
+  }
   return { status: response.status, body: json };
+}
+
+/**
+ * Runs one action at a time: the button is disabled until the API has answered, so a double click
+ * can't send the same order or return request twice.
+ */
+async function once(button, action) {
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    await action();
+  } finally {
+    button.disabled = button.isConnected && button.id === "place-order" ? !token : false;
+  }
 }
 
 function element(tag, text, className) {
@@ -41,6 +65,7 @@ function show(kind, text, items) {
 }
 
 function refused(answer, what) {
+  if (answer.status === 401 && !token) return; // the page has already said that the session ended
   const reason = answer.body && answer.body.error ? answer.body.error : "The store answered " + answer.status;
   show("refused", what + ": " + reason);
 }
@@ -54,6 +79,9 @@ async function loadProducts() {
   const answer = await api("GET", "/products");
   if (answer.status !== 200) { refused(answer, "The products couldn't be loaded"); return; }
   products = answer.body;
+  // The quantities the customer has typed stay, so after a refusal they can order fewer.
+  const typed = new Map([...document.querySelectorAll("#products input[type=number]")]
+    .map((input) => [input.dataset.productId, input.value]));
   const rows = $("products").tBodies[0];
   rows.replaceChildren();
   products.forEach((p) => {
@@ -64,7 +92,7 @@ async function loadProducts() {
     const quantity = element("input");
     quantity.type = "number";
     quantity.min = "0";
-    quantity.value = "0";
+    quantity.value = typed.get(String(p.id)) || "0";
     quantity.dataset.productId = p.id;
     quantity.setAttribute("aria-label", "Quantity of " + p.name);
     cell.append(quantity);
@@ -115,7 +143,7 @@ async function loadOrders() {
         // The API decides whether the return is allowed and says why not.
         const button = element("button", "Request return");
         button.type = "button";
-        button.addEventListener("click", () => requestReturn(line.id));
+        button.addEventListener("click", () => once(button, () => requestReturn(line.id)));
         action.append(button);
       }
       row.append(action);
@@ -179,10 +207,14 @@ async function signIn(event) {
   await showAccount();
 }
 
-function signOut() {
+function forgetSession() {
   token = null;
   email = null;
   sessionStorage.clear();
+}
+
+function signOut() {
+  forgetSession();
   $("message").hidden = true;
   showAccount();
 }
@@ -203,5 +235,5 @@ async function showAccount() {
 
 $("sign-in").addEventListener("submit", signIn);
 $("sign-out").addEventListener("click", signOut);
-$("place-order").addEventListener("click", placeOrder);
+$("place-order").addEventListener("click", () => once($("place-order"), placeOrder));
 loadProducts().then(showAccount);

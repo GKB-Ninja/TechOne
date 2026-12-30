@@ -13,7 +13,8 @@ button:disabled { cursor: default; }
 .out { color: #999; }
 .order, .return { border: 1px solid #ddd; border-radius: 4px; padding: 0.5rem 0.8rem; margin: 0.6rem 0; }
 .order h3, .return h3 { margin: 0.2rem 0 0.4rem; font-size: 1rem; }
-#message { padding: 0.6rem 0.8rem; border-radius: 4px; margin: 1rem 0; }
+/* The message stays at the top of the window while the customer scrolls, so the API's answer is always seen. */
+#message { position: sticky; top: 0; z-index: 1; padding: 0.6rem 0.8rem; border-radius: 4px; margin: 1rem 0; }
 #message.ok { background: #e7f5e9; border: 1px solid #8cc49a; }
 #message.refused { background: #fdecea; border: 1px solid #e0a19b; }
 #message ul { margin: 0.4rem 0 0; }
