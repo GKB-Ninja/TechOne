@@ -1,6 +1,6 @@
 # DESIGN-01 Architecture note
 
-Card: DESIGN-01. Status: v15, for team review.
+Card: DESIGN-01. Status: v16, for team review.
 
 ## Diagrams and requirements
 
@@ -89,6 +89,7 @@ Trade-off: every service that needs the time takes a `Clock` in its constructor.
 
 **D4. One 14-day return rule in v1.**
 Different rules per category come with the change challenge (RETURN-06). Then a `ReturnPolicy` linked to `Category` is added, and pages 2, 4 and 5 are updated.
+In the code (RETURN-06, change CH-1): `ReturnPolicy` gives the last day by the category's name, day 30 for Laptops and day 14 for the rest. It is in the code, not a database column, so changing a window takes a code change with tests and goes through the change log. The line is read with its category, and `GET /orders` gives `lastReturnDay` on each line, because an order can mix categories. Pages 2, 4 and 5 show it.
 Trade-off: a small refactor later instead of an unused structure now.
 
 **D5. Unique constraint on the order line in the return table.**
@@ -155,7 +156,7 @@ Each answer must come from the client or the instructor. The simulated client co
 
 | ID | Question | v1 assumption |
 |---|---|---|
-| Q1 | Is day 14 still allowed, and how are days counted? | Yes. The delivery day is day 0 and day 14 is the last day |
+| Q1 | Is day 14 still allowed, and how are days counted? | Yes. The delivery day is day 0 and day 14 is the last day. Since change CH-1 (2026-12-30), day 30 for a laptop, counted the same way |
 | Q2 | After a rejection, can the customer request again for the same item? | No |
 | Q3 | Can every staff account approve and restock? | Yes |
 | Q4 | If payment fails, is the order cancelled and the stock released? | Payment always succeeds |
@@ -183,3 +184,4 @@ Each answer must come from the client or the instructor. The simulated client co
 | v13 | 2026-12-29 | REQUIREMENTS-04: requirement IDs on the diagrams instead of card IDs; the request-return sequence diagram in DT-1's order with FS-1's answers; `Product.description`, `User.name` and the planned colours taken out; USER-01's names in the overview; the reject step needs a reason (SR-15). After the SRS review: `Order.placedAt` and `ReturnRequest`'s decision fields taken out and the reason on `ReturnStatusChange`; the place-order sequence commits after `charge`; staff mark orders shipped and send the delivery message in the use case diagram |
 | v14 | 2026-12-29 | RETURN-04: how a returned item goes back in stock once, in D1 and D11, with its test; `recordItem` against the class diagram |
 | v15 | 2026-12-29 | TEST-01: the clock in `App.start` in D3; the test that checks the staff-only wrapping in D7; integration and acceptance tests in the tools table |
+| v16 | 2026-12-30 | RETURN-06, change CH-1: `ReturnPolicy` in D4 and on page 2, the line's category on page 4, the laptop's window on page 5; Q1's note |

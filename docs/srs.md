@@ -1,10 +1,10 @@
 # Software requirements specification (SRS)
 
-Cards: REQUIREMENTS-02 (#5), REQUIREMENTS-04 (#34). Version 5, 2026-12-30. Status: baseline 1 (`requirements-baseline-1`): reviewed in role by the client role-player on 2026-12-29, with the review's fixes ([review record](srs-review.md)). Since version 2, only statuses and tests changed ([version history](#version-history)).
+Cards: REQUIREMENTS-02 (#5), REQUIREMENTS-04 (#34). Version 6, 2026-12-30. Status: baseline 1 (`requirements-baseline-1`): reviewed in role by the client role-player on 2026-12-29, with the review's fixes ([review record](srs-review.md)). Since version 2, only statuses and tests changed, and in version 6 change CH-1 from the [change log](change-log.md) ([version history](#version-history)).
 
 ## Introduction
 
-This is the software requirements specification of TechOne, an online store for a small technology retailer. Customers order laptops, displays and accessories and can return an item within 14 days; staff keep the stock right and decide the returns. Every Feature card and test traces back to an ID here.
+This is the software requirements specification of TechOne, an online store for a small technology retailer. Customers order laptops, displays and accessories and can return an item within 14 days, or 30 days for a laptop (change CH-1); staff keep the stock right and decide the returns. Every Feature card and test traces back to an ID here.
 
 The requirements are built from the two client sessions and the questions during ORDER-01 and RETURN-03 in the [client log](client-log.md), the [scenarios](scenarios.md), the [scope](scope.md) and the candidates CR-1 to CR-17 (REQUIREMENTS-02). The structure follows Chapter 4 (Sommerville), adapted to the project, as the assignment asks in section 4; ISO/IEC/IEEE 29148 was a reference for the principles, not a checklist.
 
@@ -50,7 +50,7 @@ The client agreed these priorities on 2026-12-27 ([client log](client-log.md#que
 
 **Team proposals.** Where a value comes from the team, not from the client (measurement conditions, error codes), its source says "team proposal". The client accepted the team proposals in this version on 2026-12-27.
 
-**Status.** `Implemented` (merged, with tests), `Agreed` (accepted, not built yet), `Deferred` (accepted, but not in this version: see [Deferred features](scope.md#deferred-features)), `Open` (waiting for an answer). **Version** is the requirement's own version, 1 for all in this first baseline.
+**Status.** `Implemented` (merged, with tests), `Agreed` (accepted, not built yet), `Deferred` (accepted, but not in this version: see [Deferred features](scope.md#deferred-features)), `Open` (waiting for an answer). **Version** is the requirement's own version: 1 for all in the first baseline, and one higher for each change in the change log. CH-1 made UR-5, UR-7, SR-13, SR-14, FS-1, DT-1 and K-4 version 2 ([what changed](#ch-1-version-1-and-version-2)).
 
 **Mandatory language.** "shall" is a requirement, "should" in a statement is a wish, "may" is allowed but not required. Times are store time, Turkey (UTC+3, A-09).
 
@@ -75,8 +75,8 @@ The store owner is the client: they don't use TechOne, but wrong stock or a wron
 | **Order line** | One product and its quantity within an order, with the price it had when ordered. A return always covers one whole order line (A-05). |
 | **Delivered** | The last order status. The time it is saved starts the return window (A-06). |
 | **Store time** | The time in Turkey, UTC+3 (A-09). Days are counted in store time, although times are stored in UTC. |
-| **Return window** | The time in which a return can be requested: from the delivery until midnight store time at the end of day 14, where the delivery day is day 0 (A-01, SR-13). |
-| **Last return day** | Day 14 of the return window, the last calendar day a request is accepted (SR-14). |
+| **Return window** | The time in which a return can be requested for an order line: from the delivery until midnight store time at the end of day 14, or day 30 when the line's product is a laptop, where the delivery day is day 0 (A-01, SR-13, CH-1). |
+| **Last return day** | The last calendar day a request is accepted for an order line: day 14, or day 30 for a laptop (SR-14, CH-1). Each line has its own, because an order can mix categories. |
 | **Return request** | A customer's request to return one order line. Each order line can have only one, whatever happened to it (A-02, A-12). |
 | **Return status** | Requested → Approved or Rejected; Approved → Restocked or Closed (SR-17). Each change is saved with its time and the user who made it. |
 | **Decision** | A member of staff approving or rejecting a Requested return. A rejection needs a reason, which the customer sees (SR-15, BR-3). |
@@ -95,9 +95,9 @@ The store owner is the client: they don't use TechOne, but wrong stock or a wron
 | UR-2 | A customer shall be able to order one or more products in one order, and never get more than the store has. | user, functional, domain (stock can't be sold twice) | S1-3, S2-1, S2-2, S2-3, F-3, F-14, F-17, CR-1, CR-5, CR-13 | Goal 1. The store once sold its last 27-inch monitor twice and lost the customer (S2-2). | Must | UR-1 | Implemented (ORDER-01, ORDER-02) | 1 | SR-3 to SR-8, SR-10, NFR-1, NFR-3, SC-1, SC-2 |
 | UR-3 | Staff shall be able to correct a product's stock when goods arrive or are sold at the counter, without breaking orders placed at the same time. | user, functional | S2-4 (corrected 2026-12-20), F-18 | Counter sales and deliveries happen outside TechOne; if the stock isn't corrected, goal 1 fails. | Must | UR-2 | Implemented (INVENTORY-01) | 1 | SR-2, SR-9, SR-10 |
 | UR-4 | A customer shall be able to follow each order until it is delivered, and see only their own orders. | user, functional | S1-4, S1-5, S2-1, F-5, F-16, A-04, A-06 | Goal 4, and returns can't start before delivery (F-16). | Must for the steps (returns need them), Should for the list | UR-2 | Implemented (ORDER-03) | 1 | SR-11, SR-12 |
-| UR-5 | A customer shall be able to ask to return an item from their own delivered order within 14 days, with the same rule for everyone. | user, functional, domain (Turkey's Distance Contracts Regulation gives buyers 14 days to withdraw from an online purchase) | S1-5 to S1-8, S2-5, S2-7, S2-9, F-6, F-7, F-22, F-24, A-01, A-02, A-05, A-09, A-12, CR-2, CR-6, CR-15 | Goal 2. The owner wants no exceptions: "If I make one exception, everyone wants one" (S2-7). | Must | UR-4 | Implemented (RETURN-01) | 1 | SR-13, decision table DT-1, SC-3 |
+| UR-5 | A customer shall be able to ask to return an item from their own delivered order within 14 days, or 30 days for a laptop, with the same rules for everyone. | user, functional, domain (Turkey's Distance Contracts Regulation gives buyers 14 days to withdraw from an online purchase; the store gives laptops more) | S1-5 to S1-8, S2-5, S2-7, S2-9, F-6, F-7, F-22, F-24, A-01, A-02, A-05, A-09, A-12, CR-2, CR-6, CR-15, CH-1 | Goal 2. The owner wants no exceptions: "If I make one exception, everyone wants one" (S2-7). CH-1: a laptop is the most expensive item and can't be tried before an online purchase, so it gets 30 days; the rule is still the same for every customer. | Must | UR-4 | Implemented (RETURN-01, RETURN-06) | 2 | SR-13, decision table DT-1, SC-3 |
 | UR-6 | Only staff shall decide a return and put a returned item back in stock. A damaged item shall never go back on sale, and a return shall never add stock twice. | user, functional | S1-9, S1-10, S2-5, S2-6, S2-10, F-9, F-10, F-11, F-19, F-21, A-03, A-08, A-11, CR-3, CR-8, CR-9 | Goal 3. | Must | UR-5 | Implemented (RETURN-03, RETURN-04) | 1 | SR-2, SR-15, SR-16, SR-17, NFR-2, NFR-4, form FS-2 |
-| UR-7 | A customer shall be able to see where each of their returns is, and until when an item can still be returned, without calling the store. | user, functional | S2-8, F-23, CR-14, CR-16, CR-17 | Goal 4. "Most calls are 'can I still return this?'" (S2-8). | Should | UR-5, UR-6 | Implemented in the API (RETURN-01, RETURN-05); the pages are deferred with UI-01 | 1 | SR-14, SR-17, SR-18 |
+| UR-7 | A customer shall be able to see where each of their returns is, and until when each item can still be returned, without calling the store. | user, functional | S2-8, F-23, CR-14, CR-16, CR-17, CH-1 | Goal 4. "Most calls are 'can I still return this?'" (S2-8). | Should | UR-5, UR-6 | Implemented in the API (RETURN-01, RETURN-05, RETURN-06); the pages are deferred with UI-01 | 2 | SR-14, SR-17, SR-18 |
 | UR-8 | Staff shall be able to run the store from simple pages, and customers shall be able to shop and return from them, without an API tool. | user, functional | Scope (SCOPE-01); F-13 (the rules come before the pages) | The owner and staff don't use API tools. | Could | UR-1 to UR-7 | Deferred (UI-01, UI-02, deferred on 2026-12-27 by the scope's fallback) | 1 | SR-7, NFR-2, UI-01 and UI-02 criteria |
 
 ## System requirements
@@ -195,19 +195,19 @@ Each system requirement refines one or more user requirements. Exceptions, bound
 
 ### Returns
 
-**SR-13 Return request.** A signed-in customer shall be able to request a return of one whole line of their own delivered order, from the delivery until midnight at the end of day 14 (the delivery day is day 0), store time. A request shall be accepted only if that line has never had a return request, whatever happened to it. An accepted request is saved with status Requested. No user, customer or staff, shall be able to accept a request outside these rules. The full rule is form FS-1 and decision table DT-1.
-- Classification: system, functional, domain (Turkey's Distance Contracts Regulation, 14 days to withdraw from an online purchase). Refines UR-5. Source: S1-5 to S1-8, S2-5, S2-7, S2-9, F-6, F-7, F-22, F-24, A-01, A-02, A-05, A-09, A-12, CR-2, CR-6, CR-15; architecture note D5.
+**SR-13 Return request.** A signed-in customer shall be able to request a return of one whole line of their own delivered order, from the delivery until midnight at the end of day 14, or day 30 when the line's product is in the category Laptops (the delivery day is day 0), store time. A request shall be accepted only if that line has never had a return request, whatever happened to it. An accepted request is saved with status Requested. No user, customer or staff, shall be able to accept a request outside these rules. The full rule is form FS-1 and decision table DT-1.
+- Classification: system, functional, domain (Turkey's Distance Contracts Regulation, 14 days to withdraw from an online purchase; the store gives laptops more). Refines UR-5. Source: S1-5 to S1-8, S2-5, S2-7, S2-9, F-6, F-7, F-22, F-24, A-01, A-02, A-05, A-09, A-12, CR-2, CR-6, CR-15, CH-1; architecture note D4, D5.
 - Rationale: goal 2; one request per item, "or every closed return opens again" (S2-9).
-- Priority: Must. Depends on: SR-11. Status: Implemented (RETURN-01, #11). Version: 1.
-- Boundaries: delivered on 1 March: 15 March 23:59 is accepted, 16 March 00:00 is rejected. Part of a line can't be returned (A-05, deferred). The item's condition isn't asked or checked at the request (S2-10).
-- Verification: test with a fixed clock, `ReturnWindowTest`, `ReturnEligibilityTest`, `OneRequestPerLineTest`, `ReturnHandlerTest`; the rule is `ReturnEligibility`; scenario SC-3.
+- Priority: Must. Depends on: SR-11. Status: Implemented (RETURN-01, #11; the laptop window RETURN-06, #36). Version: 2 (CH-1).
+- Boundaries: delivered on 1 March: 15 March 23:59 is accepted, 16 March 00:00 is rejected; for a laptop, 31 March 23:59 is accepted, 1 April 00:00 is rejected. Part of a line can't be returned (A-05, deferred). The item's condition isn't asked or checked at the request (S2-10).
+- Verification: test with a fixed clock, `ReturnWindowTest`, `LaptopWindowTest`, `ReturnEligibilityTest`, `OneRequestPerLineTest`, `ReturnHandlerTest`; the rule is `ReturnEligibility`, and the number of days per category is `ReturnPolicy`; scenario SC-3; acceptance tests AT-4 and AT-7.
 
-**SR-14 Last return day.** For each delivered order, the system shall give the last day a return can be requested, and after that day, the day the window ended.
-- Classification: system, functional. Refines UR-7. Source: S2-7, S2-8, F-23, CR-14.
+**SR-14 Last return day.** For each line of a delivered order, the system shall give the last day a return can be requested for it, and after that day, the day the window ended.
+- Classification: system, functional. Refines UR-7. Source: S2-7, S2-8, F-23, CR-14, CH-1.
 - Rationale: "Most calls are 'can I still return this?'" (S2-8), and the customer should understand a refusal (S2-7).
-- Priority: Should. Depends on: SR-11, SR-13. Status: Implemented (RETURN-01 computes it with the window rule, so the rule stays in one place, and `GET /orders` gives it as `lastReturnDay`). Showing it on a page is deferred with UI-01. Version: 1.
-- Boundaries: delivered on 1 March, the day is 15 March, before and after it.
-- Verification: test, `OrderHandlerTest.deliveredOrderGivesItsLastReturnDay`; scenario SC-3.
+- Priority: Should. Depends on: SR-11, SR-13. Status: Implemented (RETURN-01 computes it with the window rule, so the rule stays in one place; since RETURN-06, `GET /orders` gives it as `lastReturnDay` on each line, no longer on the order). Showing it on a page is deferred with UI-01. Version: 2 (CH-1).
+- Boundaries: delivered on 1 March, the day is 15 March for a display or an accessory and 31 March for a laptop, before and after it; an order with both gives each line its own day.
+- Verification: test, `OrderHandlerTest.eachLineGivesItsLastReturnDay` (replaced `deliveredOrderGivesItsLastReturnDay` in CH-1), integration `JdbcOrderRepositoryTest.linesAreReadWithTheirCategory`; scenario SC-3; acceptance tests AT-1 and AT-7.
 
 **SR-15 Staff decide.** Only staff shall approve or reject a return, and only while it is Requested. A rejection shall have a reason, which the customer sees; a rejection without a reason shall be refused. Deciding a return in another status shall be rejected, and nothing shall change. Every decision shall save who made it and when.
 - Classification: system, functional. Refines UR-6. Source: S1-7, S1-9, S2-5, S2-6, F-7, F-9, F-21, A-03, CR-3, CR-7.
@@ -310,6 +310,8 @@ How the team builds and checks TechOne. These are not product behaviour. Each is
 
 ### FS-1 Request a return (SR-13)
 
+Version 2 (CH-1): the window depends on the category of the line's product.
+
 | Field | Value |
 |---|---|
 | Function | Request a return of one order line |
@@ -318,9 +320,9 @@ How the team builds and checks TechOne. These are not product behaviour. Each is
 | Source | The customer, through the API or the customer pages (UI-01) |
 | Outputs | The new return request with status Requested and the time it was made; or a refusal with its reason |
 | Destination | The customer; the list of returns waiting for a decision (SR-17) |
-| Requires | The order and its delivery time (SR-11); the return requests for that line; the current time from the controlled clock (architecture note D3) |
+| Requires | The order and its delivery time (SR-11); the category of the line's product; the return requests for that line; the current time from the controlled clock (architecture note D3) |
 | Pre-condition | The customer is signed in. |
-| Action | Check, in this order: the line belongs to an order of this customer; the order is Delivered; the current store time is before midnight at the end of day 14 after delivery; the line has no return request in any status. If all hold, save a request with status Requested. If one fails, save nothing and answer with the first reason that failed (DT-1). |
+| Action | Check, in this order: the line belongs to an order of this customer; the order is Delivered; the current store time is before midnight at the end of the line's last day after delivery: day 14, or day 30 for a laptop; the line has no return request in any status. If all hold, save a request with status Requested. If one fails, save nothing and answer with the first reason that failed (DT-1). |
 | Post-condition | Accepted: exactly one return request exists for the line, status Requested, with its time and the customer as the user who made it (SR-17). Refused: nothing has changed. |
 | Side effects | None on stock or on the order. |
 | Errors (status codes are a team proposal) | Not signed in: 401. Staff account: 403. Not their order, or no such line: 404 (it doesn't say whether the line exists). Not delivered yet: 409 "The order isn't delivered yet". Window over: 409 "The return window ended on <date>". Already requested: 409 "This item already has a return request". |
@@ -346,18 +348,20 @@ How the team builds and checks TechOne. These are not product behaviour. Each is
 
 ### DT-1 Return eligibility (SR-13, FS-1)
 
-Conditions are checked from top to bottom; "–" means the condition doesn't matter because an earlier one already decided. "Day" counts from the delivery day (day 0), store time; day 14 ends at midnight.
+Version 2 (CH-1): the last day depends on the category of the line's product.
+
+Conditions are checked from top to bottom; "–" means the condition doesn't matter because an earlier one already decided. "Day" counts from the delivery day (day 0), store time. The line's last day is day 14, or day 30 when its product is a laptop, and it ends at midnight.
 
 | Condition | R1 | R2 | R3 | R4 | R5 | R6 |
 |---|---|---|---|---|---|---|
 | The line belongs to the customer's own order | No | Yes | Yes | Yes | Yes | Yes |
 | The order is Delivered | – | No | Yes | Yes | Yes | Yes |
-| The request is on day 0 to 14 | – | – | No | Yes | Yes | Yes |
+| The request is on day 0 to the line's last day | – | – | No | Yes | Yes | Yes |
 | The line already has a return request | – | – | – | Requested or Approved | Rejected, Restocked or Closed | None |
-| **Outcome** | Refused, 404 | Refused, not delivered | Refused, window ended on day 14's date | Refused, already requested | Refused, already requested | **Accepted, Requested** |
-| Source | ORDER-03, RETURN-01 | A-06, F-5 | A-01, A-09, F-22, CR-15 | CR-2 | A-02, A-12, F-24 | CR-2, CR-6 |
+| **Outcome** | Refused, 404 | Refused, not delivered | Refused, window ended on the last day's date | Refused, already requested | Refused, already requested | **Accepted, Requested** |
+| Source | ORDER-03, RETURN-01 | A-06, F-5 | A-01, A-09, F-22, CR-15, CH-1 | CR-2 | A-02, A-12, F-24 | CR-2, CR-6 |
 
-Examples for R3 and R6 with a delivery on 1 March: 15 March at 23:59 is R6, 16 March at 00:00 is R3. A request on day 15 is refused even for staff: there is no override (S2-7).
+Examples for R3 and R6 with a delivery on 1 March: 15 March at 23:59 is R6, 16 March at 00:00 is R3; for a laptop, 31 March at 23:59 is R6 and 1 April at 00:00 is R3. A request on day 15 is refused even for staff: there is no override (S2-7).
 
 ## Assumptions
 
@@ -397,7 +401,7 @@ A candidate isn't a requirement until it is decided here (assignment section 3).
 | K-1 | The owner wanted an optional return reason (S2-5) and to refuse a return when the customer says they broke the item (S2-6). Without a reason field the refusal is impossible. | Follow-up question S2-10: no reason field; the item's condition is judged once, when the parcel is opened. The reason field is deferred. | Store owner (simulated), 2026-12-19 | SR-13, SR-16 |
 | K-2 | INVENTORY-01 sets stock to a new total, but the owner subtracts what was sold (S2-4, corrected 2026-12-20). A new total typed by staff can overwrite an order placed at the same moment and oversell. | Staff add or subtract an amount, in one conditional UPDATE that never takes stock below 0. This follows the owner's own way of working and removes the oversell. No "set a new total" in this version. | Kerem, REQUIREMENTS-02, from the owner's answer in S2-4; the client agreed on 2026-12-27. Gökhan, who has INVENTORY-01, confirmed it on 2026-12-28 (review of PR #56). | SR-9, SR-10; INVENTORY-01 |
 | K-3 | The owner wants a refused order to name each short product and how many are left (CR-12), but ORDER-01 (Done) names only the first one, by id. | Deferred to a later version: the customer pages are deferred, and the rules come first (S1-12). If RETURN-06 doesn't fit before the delivery, CR-12 is the backup for the change to an implemented rule, made after the baseline. | Client (Beytullah in role), 2026-12-27 | SR-7 |
-| K-4 | The owner wants strict return limits; customers want generous ones (stakeholder conflict, [client.md](client.md)). | The owner sets the rules: 14 days with no exceptions (S2-7). To be fair to customers, they see the last return day on every delivered order (CR-14) and the reason for any refusal. | Store owner (simulated), S2-7, S2-8 | SR-13, SR-14, SR-18 |
+| K-4 | The owner wants strict return limits; customers want generous ones (stakeholder conflict, [client.md](client.md)). | The owner sets the rules: 14 days with no exceptions (S2-7); since CH-1 (version 2), 30 days for a laptop, still with no exceptions. To be fair to customers, they see the last return day on every line of a delivered order (CR-14) and the reason for any refusal. | Store owner (simulated), S2-7, S2-8 | SR-13, SR-14, SR-18 |
 | K-5 | After S2-10, it isn't clear when staff would reject a Requested return at all: the other refusal cases are blocked by the system (F-21), yet RETURN-03 and F-7 expect rejections with a reason. | Keep the rejection with a required reason (SR-15), because the owner wants every refusal to have one. When staff use it was new assumption A-13. The owner answered it on 2026-12-29: only when the customer says the request was a mistake (BR-3). | Kerem, REQUIREMENTS-02; the client (Gökhan Koray in role), 2026-12-29 | SR-15, BR-3 |
 | K-6 | F-24's staff rule (wait 14 days after approval before closing as never received) has no place yet. | Written down as a rule for staff (BR-1), not enforced by the system, as the owner asked. The approval date is saved (SR-17) and shown in the customer's list; staff can't list approved returns in this version (CR-19, deferred), so they keep track of them outside TechOne. | Kerem, REQUIREMENTS-02, from S2-9 | SR-16, BR-1 |
 
@@ -409,7 +413,7 @@ A candidate isn't a requirement until it is decided here (assignment section 3).
 - Returns need delivery: SR-11 (ORDER-03) → SR-13 (RETURN-01) → SR-17 (RETURN-05) → SR-15 (RETURN-03) → SR-16 (RETURN-04), the order of the critical path in the [dependency map](dependency-map.md). The status rules (SR-17) come first, so the decisions and the restock use them.
 - The pages (UR-8, UI-01, UI-02) are deferred, so in this version customers and staff use the JSON API; SR-14 and SR-18 are given by the API. NFR-2 needs the staff pages and can't be measured in this version.
 - NFR-1 needs the test environment (SETUP-05, done); NFR-3 needs ORDER-02's integration test, and TEST-01 needs both.
-- RETURN-06, the change challenge, changes UR-5, SR-13, SR-14 and DT-1 for one category after the baseline is tagged: UR-5 has one rule for everyone, and SR-14 gives one last return day per order, which no longer works when an order has products from two categories. It needs RETURN-01 and REQUIREMENTS-04. If it doesn't fit before the delivery, CR-12 (SR-7) is the backup for a change to an implemented rule.
+- RETURN-06, the change challenge, changed UR-5, UR-7, SR-13, SR-14, FS-1, DT-1 and K-4 for laptops after the baseline was tagged (CH-1): UR-5 had one rule for everyone, and SR-14 gave one last return day per order, which no longer works when an order has products from two categories. It needed RETURN-01 and REQUIREMENTS-04.
 
 ## Cards updated by this baseline
 
@@ -422,11 +426,27 @@ The working agreement asks that a card's criteria change with a comment saying w
 | ORDER-02 (#9) | "The test passes reliably over repeated runs" gets its value: 100 runs in one test run, 0 failures | SR-8, NFR-3 | CR-13, R2-4 |
 | RETURN-05 (#15) | What the customer sees on a return: dates of every change, the rejection reason, what to do after approval, the reason it was closed; not who decided | SR-17, SR-18 | CR-16, CR-17 |
 
+After the baseline, CH-1 revised RETURN-01's last criterion: the API gives each line of a delivered order its own last return day, no longer one per order. RETURN-01 is Done, so its list isn't edited; a comment on the card links CH-1, and the original and revised criteria are in the [change log](change-log.md#ch-1-in-detail).
+
 ## Change history
 
 **Before the baseline**, the requirements changed with the cards, as the working agreement says. Those changes are in the version history below and in the card comments.
 
-**From the baseline on** (`requirements-baseline-1`), every change is a row in the [change log](change-log.md), with its request ID, requester, reason, affected requirements, impact, decision and status, and the requirement's own version goes up by one. The [traceability matrix](traceability.md) and this file change in the same pull request. The first planned change is the change challenge, a different return rule for one category (RETURN-06); if it doesn't fit before the delivery, CR-12 is the backup ([Dependencies](#dependencies)).
+**From the baseline on** (`requirements-baseline-1`), every change is a row in the [change log](change-log.md), with its request ID, requester, reason, affected requirements, impact, decision and status, and the requirement's own version goes up by one. The [traceability matrix](traceability.md) and this file change in the same pull request. The first change, CH-1, is the change challenge: 30 days for laptops (RETURN-06).
+
+### CH-1: version 1 and version 2
+
+What CH-1 changed in each requirement. The reason, the decision and the tests are in the [change log](change-log.md#ch-1-in-detail).
+
+| Requirement | Version 1 (baseline) | Version 2 (CH-1) |
+|---|---|---|
+| UR-5 | return an item within 14 days, with the same rule for everyone | within 14 days, or 30 days for a laptop, with the same rules for everyone |
+| UR-7 | until when an item can still be returned | until when each item can still be returned |
+| SR-13 | until midnight at the end of day 14 | until midnight at the end of day 14, or day 30 when the line's product is a laptop |
+| SR-14 | for each delivered order, the last day a return can be requested | for each line of a delivered order, its last day |
+| FS-1 | the current store time is before midnight at the end of day 14 | before midnight at the end of the line's last day: day 14, or day 30 for a laptop; requires the product's category |
+| DT-1 | the request is on day 0 to 14; refused with day 14's date | on day 0 to the line's last day; refused with the last day's date |
+| K-4 | 14 days with no exceptions; the last return day on every delivered order | 30 days for a laptop as well, still with no exceptions; the last return day on every line |
 
 ### Version history
 
@@ -437,3 +457,4 @@ The working agreement asks that a card's criteria change with a comment saying w
 | 3 | 2026-12-29 | RETURN-04: UR-6 and SR-16 marked Implemented; the new tests added to SR-10, SR-15, SR-16 and NFR-4. No requirement changed, so each is still version 1 and the change log has no row for it |
 | 4 | 2026-12-29 | TEST-01: links to the [test report](test-report.md) with the results of the NFR checks; `AccessProtectionTest` added to NFR-4. No requirement changed, so each is still version 1 and the change log has no row for it |
 | 5 | 2026-12-30 | TEST-01: NFR-1 is measured and met, so its status is Implemented. No requirement changed, so each is still version 1 |
+| 6 | 2026-12-30 | RETURN-06, change [CH-1](change-log.md): a laptop can be returned until the end of day 30, everything else until day 14, and the last return day belongs to each order line. UR-5, UR-7, SR-13, SR-14, FS-1, DT-1 and K-4 are version 2; the introduction and the glossary's "Return window" and "Last return day" follow. Version 1 of each is [kept above](#ch-1-version-1-and-version-2) |

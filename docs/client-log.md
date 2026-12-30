@@ -12,7 +12,7 @@ REQUIREMENTS-02 depends on all of them, so it isn't repeated in each row.
 
 | ID | Question | Value we use | Cards that depend on it | If the answer is different | Status |
 |---|---|---|---|---|---|
-| A-01 | Is day 14 still allowed, and how are days counted? | Yes. The delivery day is day 0 and day 14 is the last day: for a delivery on 1 March, 15 March is accepted and 16 March is rejected. | RETURN-01, RETURN-06 | RETURN-01's date examples and sequence diagram 2 change. | Confirmed, S1-6 |
+| A-01 | Is day 14 still allowed, and how are days counted? | Yes. The delivery day is day 0 and day 14 is the last day: for a delivery on 1 March, 15 March is accepted and 16 March is rejected. | RETURN-01, RETURN-06 | RETURN-01's date examples and sequence diagram 2 change. | Confirmed, S1-6. For laptops, changed by CH-1 to day 30, counted the same way ([change request](#change-request-during-return-06-a-longer-return-window-for-laptops)); the answer stays for every other category |
 | A-02 | After a rejection, can the customer request a return again for the same item? | No | RETURN-01 | The one-return-per-order-line constraint (architecture note D5) and the class, sequence and state diagrams change. | Confirmed, S1-7 |
 | A-03 | Can every staff account approve and restock? | Yes | RETURN-03, RETURN-04, UI-02; USER-01 (Done) | A third role is needed. USER-01 only has customer and staff. | Confirmed, S1-9 |
 | A-04 | If payment fails, is the order cancelled and the stock released? | It doesn't happen: the simulated payment always succeeds. | ORDER-03 | Order cancellation with stock release is a deferred feature, so this is a scope change. | Confirmed for the first version, S1-4 |
