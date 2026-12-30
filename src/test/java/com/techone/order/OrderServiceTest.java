@@ -161,6 +161,30 @@ class OrderServiceTest {
     }
 
     @Test
+    @DisplayName("UI-01, CR-12: a product on two lines is named once, with the stock it had before the order (4 + 4 of 5 leaves 5)")
+    void productOnTwoLinesIsNamedOnceWithItsStockBeforeTheOrder() {
+        InsufficientStockException refused = assertThrows(InsufficientStockException.class,
+                () -> orders.placeOrder(customer, List.of(
+                        new RequestedLine(PRODUCT_A, 4),
+                        new RequestedLine(PRODUCT_A, 4))));
+
+        assertEquals(List.of(new ShortProduct(PRODUCT_A, "Product 1", 5)), refused.shortProducts());
+        assertNothingChanged();
+    }
+
+    @Test
+    @DisplayName("UI-01, CR-12: a product short on both of its lines is named once (6 + 7 of 5)")
+    void productShortOnTwoLinesIsNamedOnce() {
+        InsufficientStockException refused = assertThrows(InsufficientStockException.class,
+                () -> orders.placeOrder(customer, List.of(
+                        new RequestedLine(PRODUCT_A, 6),
+                        new RequestedLine(PRODUCT_A, 7))));
+
+        assertEquals(List.of(new ShortProduct(PRODUCT_A, "Product 1", 5)), refused.shortProducts());
+        assertNothingChanged();
+    }
+
+    @Test
     @DisplayName("UI-01, CR-12: a product that doesn't exist is named by its id, with no name and no stock")
     void unknownProductIsListedWithoutNameOrStock() {
         InsufficientStockException refused = assertThrows(InsufficientStockException.class,
