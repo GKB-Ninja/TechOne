@@ -96,7 +96,9 @@ The owner confirmed the rules the SRS rests on (Q1 to Q7) and found seven issues
 | Technique | Written questions about the draft requirements baseline (then `requirements.md`, now [srs.md](srs.md)) |
 | Why it was asked | The baseline needs the client's agreement on the priorities, on two conflicts left open by session 2, and on the measurement conditions the team proposed. |
 
-The same message also asked the team about the plan (pages, card order, reviews, notes). Those answers are team decisions, recorded in [scope.md](scope.md) and the weekly notes, not here.
+Every client answer from this round is in the table below. The questions were part of one message to the whole team, and Beytullah answered it in one reply. In the review of PR #56 Beytullah confirmed that R2-1 to R2-4 are the answers given as the client ([review](https://github.com/GKB-Ninja/TechOne/pull/56#pullrequestreview-6523784622)).
+
+The same message also asked the team about its own plan: the browser pages, error codes, card order, reviews and notes. Those are team decisions, not client answers, so they are in the [Week 6 notes](weekly-notes.md#week-6-2026-12-29) and, for the pages, in [scope.md](scope.md#if-we-run-out-of-time).
 
 | # | Question | Answer |
 |---|---|---|
