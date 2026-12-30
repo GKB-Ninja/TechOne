@@ -91,6 +91,40 @@ class JdbcOrderRepositoryTest {
     }
 
     @Test
+    @DisplayName("UI-01, CR-12: a refused order names every short product with its name and stock from the database")
+    void shortProductsAreReadWithTheirNameAndStock() throws Exception {
+        User customer = database.newUser(Role.CUSTOMER);
+        long plenty = database.newProduct(5);
+        long few = database.newProduct(1);
+        long none = database.newProduct(0);
+
+        InsufficientStockException refused = assertThrows(InsufficientStockException.class,
+                () -> orders.placeOrder(customer, List.of(new RequestedLine(plenty, 2),
+                        new RequestedLine(few, 2), new RequestedLine(none, 1))));
+
+        assertEquals(List.of(new ShortProduct(few, nameOf(few), 1), new ShortProduct(none, nameOf(none), 0)),
+                refused.shortProducts());
+        assertEquals(5, stockOf(plenty));
+    }
+
+    @Test
+    @DisplayName("UI-01, CR-12: a product on two lines is named once, with the stock it had before the order, from the database")
+    void productOnTwoLinesIsReadOnceWithItsStockBeforeTheOrder() throws Exception {
+        User customer = database.newUser(Role.CUSTOMER);
+        long monitor = database.newProduct(5);
+
+        InsufficientStockException refused = assertThrows(InsufficientStockException.class,
+                () -> orders.placeOrder(customer, List.of(new RequestedLine(monitor, 4), new RequestedLine(monitor, 4))));
+
+        assertEquals(List.of(new ShortProduct(monitor, nameOf(monitor), 5)), refused.shortProducts());
+        assertEquals(5, stockOf(monitor));
+    }
+
+    private static String nameOf(long product) throws Exception {
+        return database.queryString("SELECT name FROM product WHERE id = ?", product);
+    }
+
+    @Test
     @DisplayName("ORDER-02: shipping and delivering save the steps and the delivery time; a skipped step changes nothing")
     void stepsAreSaved() throws Exception {
         User customer = database.newUser(Role.CUSTOMER);

@@ -100,6 +100,20 @@ public final class TestDatabase {
         return queryLong(sql, values);
     }
 
+    /** UI-01: runs a query whose first row's first column is text, and returns it. */
+    public String queryString(String sql, Object... values) throws SQLException {
+        try (Connection connection = connect();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            for (int i = 0; i < values.length; i++) {
+                statement.setObject(i + 1, values[i]);
+            }
+            try (ResultSet rows = statement.executeQuery()) {
+                rows.next();
+                return rows.getString(1);
+            }
+        }
+    }
+
     /** Runs a query whose first row's first column is a number, and returns it. */
     public long queryLong(String sql, Object... values) throws SQLException {
         try (Connection connection = connect();

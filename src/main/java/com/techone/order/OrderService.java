@@ -5,7 +5,12 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 /** ORDER-01: places a customer's order, taking the stock it needs. */
 public final class OrderService {
@@ -37,13 +42,31 @@ public final class OrderService {
         requireValid(lines);
         return orders.inTransaction(transaction -> {
             List<OrderLine> placed = new ArrayList<>();
+            Map<Long, Integer> taken = new HashMap<>();
+            Set<Long> shortIds = new LinkedHashSet<>();
             List<RequestedLine> byProduct = lines.stream()
                     .sorted(Comparator.comparingLong(RequestedLine::productId))
                     .toList();
+            // CR-12: every line is tried, so the refusal names every short product, not only the first.
             for (RequestedLine line : byProduct) {
-                BigDecimal price = transaction.reserve(line.productId(), line.quantity())
-                        .orElseThrow(() -> new InsufficientStockException(line.productId()));
-                placed.add(new OrderLine(line.productId(), line.quantity(), price));
+                Optional<BigDecimal> price = transaction.reserve(line.productId(), line.quantity());
+                if (price.isPresent()) {
+                    placed.add(new OrderLine(line.productId(), line.quantity(), price.get()));
+                    taken.merge(line.productId(), line.quantity(), Integer::sum);
+                } else {
+                    shortIds.add(line.productId());
+                }
+            }
+            if (!shortIds.isEmpty()) {
+                // A product on two lines is named once, with the stock it had before this order took
+                // any of it. Thrown inside the transaction, so the stock taken is given back.
+                List<ShortProduct> shortProducts = new ArrayList<>();
+                for (long productId : shortIds) {
+                    ShortProduct now = transaction.shortProduct(productId);
+                    shortProducts.add(new ShortProduct(productId, now.name(),
+                            now.availableStock() + taken.getOrDefault(productId, 0)));
+                }
+                throw new InsufficientStockException(shortProducts);
             }
             long id = transaction.save(customer.id(), placed);
             // Always changes it: this transaction has just saved the order as Created.

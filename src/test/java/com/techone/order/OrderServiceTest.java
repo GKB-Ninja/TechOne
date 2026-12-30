@@ -127,7 +127,7 @@ class OrderServiceTest {
         InsufficientStockException refused = assertThrows(InsufficientStockException.class,
                 () -> orders.placeOrder(customer, List.of(new RequestedLine(PRODUCT_A, 6))));
 
-        assertEquals(PRODUCT_A, refused.productId());
+        assertEquals(List.of(PRODUCT_A), idsOf(refused));
         assertNothingChanged();
     }
 
@@ -137,19 +137,64 @@ class OrderServiceTest {
         InsufficientStockException refused = assertThrows(InsufficientStockException.class,
                 () -> orders.placeOrder(customer, List.of(new RequestedLine(PRODUCT_C, 1))));
 
-        assertEquals(PRODUCT_C, refused.productId());
+        assertEquals(List.of(PRODUCT_C), idsOf(refused));
+        assertNothingChanged();
+    }
+
+    private static List<Long> idsOf(InsufficientStockException refused) {
+        return refused.shortProducts().stream().map(ShortProduct::productId).toList();
+    }
+
+    @Test
+    @DisplayName("UI-01, CR-12: an order with two short products is rejected whole and names both, with how many are left")
+    void everyShortProductIsNamedWithItsStock() {
+        InsufficientStockException refused = assertThrows(InsufficientStockException.class,
+                () -> orders.placeOrder(customer, List.of(
+                        new RequestedLine(PRODUCT_A, 6),
+                        new RequestedLine(PRODUCT_B, 1),
+                        new RequestedLine(PRODUCT_C, 1))));
+
+        assertEquals(List.of(
+                new ShortProduct(PRODUCT_A, "Product 1", 5),
+                new ShortProduct(PRODUCT_C, "Product 3", 0)), refused.shortProducts());
         assertNothingChanged();
     }
 
     @Test
-    @DisplayName("ORDER-01: if one product is short, the whole order is rejected, the answer names it, and no stock changes")
-    void shortProductRejectsTheWholeOrder() {
+    @DisplayName("UI-01, CR-12: a product on two lines is named once, with the stock it had before the order (4 + 4 of 5 leaves 5)")
+    void productOnTwoLinesIsNamedOnceWithItsStockBeforeTheOrder() {
         InsufficientStockException refused = assertThrows(InsufficientStockException.class,
                 () -> orders.placeOrder(customer, List.of(
-                        new RequestedLine(PRODUCT_A, 2),
-                        new RequestedLine(PRODUCT_C, 1))));
+                        new RequestedLine(PRODUCT_A, 4),
+                        new RequestedLine(PRODUCT_A, 4))));
 
-        assertEquals(PRODUCT_C, refused.productId());
+        assertEquals(List.of(new ShortProduct(PRODUCT_A, "Product 1", 5)), refused.shortProducts());
+        assertNothingChanged();
+    }
+
+    @Test
+    @DisplayName("UI-01, CR-12: a product short on both of its lines is named once (6 + 7 of 5)")
+    void productShortOnTwoLinesIsNamedOnce() {
+        InsufficientStockException refused = assertThrows(InsufficientStockException.class,
+                () -> orders.placeOrder(customer, List.of(
+                        new RequestedLine(PRODUCT_A, 6),
+                        new RequestedLine(PRODUCT_A, 7))));
+
+        assertEquals(List.of(new ShortProduct(PRODUCT_A, "Product 1", 5)), refused.shortProducts());
+        assertNothingChanged();
+    }
+
+    @Test
+    @DisplayName("UI-01, CR-12: a product that doesn't exist is named by its id, with no name and no stock")
+    void unknownProductIsListedWithoutNameOrStock() {
+        InsufficientStockException refused = assertThrows(InsufficientStockException.class,
+                () -> orders.placeOrder(customer, List.of(
+                        new RequestedLine(PRODUCT_A, 6),
+                        new RequestedLine(999, 1))));
+
+        assertEquals(List.of(
+                new ShortProduct(PRODUCT_A, "Product 1", 5),
+                new ShortProduct(999, null, 0)), refused.shortProducts());
         assertNothingChanged();
     }
 

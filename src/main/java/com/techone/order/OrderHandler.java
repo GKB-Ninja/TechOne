@@ -28,9 +28,10 @@ import java.util.logging.Logger;
  * <p>The answer is 201 with the new order, or 200 with the list. Without a valid token it is 401,
  * and for staff it is 403: only customers order (CR-4; the client decided on 2026-12-16 that staff
  * accounts cannot order).
- * Not enough stock gets 409 with the product's id, and a quantity below 1, an empty order or a
- * body that isn't the expected JSON gets 400. A refused request changes nothing. Other methods
- * than GET and POST get 405, and when the database can't be reached the answer is 503.
+ * Not enough stock gets 409 naming every short product with its name and how many are left
+ * (CR-12), and a quantity below 1, an empty order or a body that isn't the expected JSON gets
+ * 400. A refused request changes nothing. Other methods than GET and POST get 405, and when the
+ * database can't be reached the answer is 503.
  */
 public final class OrderHandler implements HttpHandler {
 
@@ -107,7 +108,7 @@ public final class OrderHandler implements HttpHandler {
             PlacedOrder order = orders.placeOrder(customer, request.get().lines());
             JsonResponse.send(exchange, 201, GSON.toJson(order));
         } catch (InsufficientStockException e) {
-            JsonResponse.send(exchange, 409, GSON.toJson(new StockAnswer(e.getMessage(), e.productId())));
+            JsonResponse.send(exchange, 409, GSON.toJson(new StockAnswer(e.getMessage(), e.shortProducts())));
         } catch (InvalidOrderException e) {
             JsonResponse.error(exchange, 400, e.getMessage());
         } catch (RuntimeException e) {
@@ -161,6 +162,7 @@ public final class OrderHandler implements HttpHandler {
         }
     }
 
-    private record StockAnswer(String error, long productId) {
+    /** CR-12: the refusal names every short product with how many are left (SR-7). */
+    private record StockAnswer(String error, List<ShortProduct> shortProducts) {
     }
 }

@@ -32,6 +32,25 @@ REQUIREMENTS-02 depends on all of them, so it isn't repeated in each row.
 
 Newest on top.
 
+### Questions during UI-01: CR-12 and the browser pages
+
+| | |
+|---|---|
+| Date | 2026-12-30 |
+| Where | Written, on card UI-01 (#42), after the requirements baseline was tagged |
+| Client | Beytullah Arslan in role as the store's owner (simulated client) |
+| Team members | Gökhan (asks, [questions](https://github.com/GKB-Ninja/TechOne/issues/42#issuecomment-8207515398)), Kerem (writes the record) |
+| Why it was asked | Two changes after the baseline (`requirements-baseline-1`) need the owner's decision before any code: CR-12, which the owner asked for in session 2 and let wait on 2026-12-27 (R2-3), and the browser pages, which the team deferred on 2026-12-27 and wants back because there is time now. They are CH-2 and CH-3 in the [change log](change-log.md). |
+
+| Question | Answer |
+|---|---|
+| CR-12: a refused order names every short product and how many are left. Do you want it in this version, and why? | "Accepted. On 27 December I said it could wait, because the rules came first. The rules work now. My customers don't know product numbers, so a number tells them nothing. If they see the name and how many are left, they can order fewer or choose something else instead of calling me. If two products are short, name both, so they don't get refused twice. A refused order still changes nothing." |
+| The customer and staff pages come back. Do you agree, and what must they show first? | "Accepted. I accepted a version without pages because time was short, not because I didn't want them. My customers and my staff can't use the store without pages. They can be plain. The rules still come first: if a page isn't ready in time, leave it for later and don't hold up the delivery." First: "for customers, the products with price and stock, and ordering, with a clear reason when an order is refused. After that, their orders with the last return day of each item, and their returns. For staff, the returns waiting for a decision, then recording the item when it arrives, marking orders as shipped and delivered, and changing stock." |
+
+The owner added: "Nothing else." ([card comment](https://github.com/GKB-Ninja/TechOne/issues/42#issuecomment-8208407782))
+
+The answers are CH-2 (CR-12) and CH-3 (the pages) in the [change log](change-log.md), both accepted on 2026-12-30.
+
 ### Change request during RETURN-06: a longer return window for laptops
 
 | | |

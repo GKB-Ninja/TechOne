@@ -1,6 +1,6 @@
 # Software requirements specification (SRS)
 
-Cards: REQUIREMENTS-02 (#5), REQUIREMENTS-04 (#34). Version 6, 2026-12-30. Status: baseline 1 (`requirements-baseline-1`): reviewed in role by the client role-player on 2026-12-29, with the review's fixes ([review record](srs-review.md)). Since version 2, only statuses and tests changed, and in version 6 change CH-1 from the [change log](change-log.md) ([version history](#version-history)).
+Cards: REQUIREMENTS-02 (#5), REQUIREMENTS-04 (#34). Version 7, 2026-12-30. Status: baseline 1 (`requirements-baseline-1`): reviewed in role by the client role-player on 2026-12-29, with the review's fixes ([review record](srs-review.md)). Since version 2, only statuses and tests changed, change CH-1 in version 6 and change CH-2 in version 7, from the [change log](change-log.md) ([version history](#version-history)).
 
 ## Introduction
 
@@ -50,7 +50,7 @@ The client agreed these priorities on 2026-12-27 ([client log](client-log.md#que
 
 **Team proposals.** Where a value comes from the team, not from the client (measurement conditions, error codes), its source says "team proposal". The client accepted the team proposals in this version on 2026-12-27.
 
-**Status.** `Implemented` (merged, with tests), `Agreed` (accepted, not built yet), `Deferred` (accepted, but not in this version: see [Deferred features](scope.md#deferred-features)), `Open` (waiting for an answer). **Version** is the requirement's own version: 1 for all in the first baseline, and one higher for each change in the change log. CH-1 made UR-5, UR-7, SR-13, SR-14, FS-1, DT-1 and K-4 version 2 ([what changed](#ch-1-version-1-and-version-2)).
+**Status.** `Implemented` (merged, with tests), `Agreed` (accepted, not built yet), `Deferred` (accepted, but not in this version: see [Deferred features](scope.md#deferred-features)), `Open` (waiting for an answer). **Version** is the requirement's own version: 1 for all in the first baseline, and one higher for each change in the change log. CH-1 made UR-5, UR-7, SR-13, SR-14, FS-1, DT-1 and K-4 version 2 ([what changed](#ch-1-version-1-and-version-2)), and CH-2 made SR-7 and K-3 version 2 ([what changed](#ch-2-version-1-and-version-2)).
 
 **Mandatory language.** "shall" is a requirement, "should" in a statement is a wish, "may" is allowed but not required. Times are store time, Turkey (UTC+3, A-09).
 
@@ -92,7 +92,7 @@ The store owner is the client: they don't use TechOne, but wrong stock or a wron
 | ID | Statement | Classification | Source | Rationale | Priority | Depends on | Status | Version | Verification |
 |---|---|---|---|---|---|---|---|---|---|
 | UR-1 | Anyone shall be able to see the products with their category, price and stock, and see which ones are out of stock, without signing in. | user, functional | S1-2, F-2, A-07, CR-4 | Customers decide before they make an account; the owner wants no barrier to looking. | Must | none | Implemented (CATALOG-01) | 1 | SR-1, NFR-1 |
-| UR-2 | A customer shall be able to order one or more products in one order, and never get more than the store has. | user, functional, domain (stock can't be sold twice) | S1-3, S2-1, S2-2, S2-3, F-3, F-14, F-17, CR-1, CR-5, CR-13 | Goal 1. The store once sold its last 27-inch monitor twice and lost the customer (S2-2). | Must | UR-1 | Implemented (ORDER-01, ORDER-02) | 1 | SR-3 to SR-8, SR-10, NFR-1, NFR-3, SC-1, SC-2 |
+| UR-2 | A customer shall be able to order one or more products in one order, and never get more than the store has. | user, functional, domain (stock can't be sold twice) | S1-3, S2-1, S2-2, S2-3, F-3, F-14, F-17, CR-1, CR-5, CR-13 | Goal 1. The store once sold its last 27-inch monitor twice and lost the customer (S2-2). | Must | UR-1 | Implemented (ORDER-01, ORDER-02; SR-7 in the API by UI-01, CH-2) | 1 | SR-3 to SR-8, SR-10, NFR-1, NFR-3, SC-1, SC-2 |
 | UR-3 | Staff shall be able to correct a product's stock when goods arrive or are sold at the counter, without breaking orders placed at the same time. | user, functional | S2-4 (corrected 2026-12-20), F-18 | Counter sales and deliveries happen outside TechOne; if the stock isn't corrected, goal 1 fails. | Must | UR-2 | Implemented (INVENTORY-01) | 1 | SR-2, SR-9, SR-10 |
 | UR-4 | A customer shall be able to follow each order until it is delivered, and see only their own orders. | user, functional | S1-4, S1-5, S2-1, F-5, F-16, A-04, A-06 | Goal 4, and returns can't start before delivery (F-16). | Must for the steps (returns need them), Should for the list | UR-2 | Implemented (ORDER-03) | 1 | SR-11, SR-12 |
 | UR-5 | A customer shall be able to ask to return an item from their own delivered order within 14 days, or 30 days for a laptop, with the same rules for everyone. | user, functional, domain (Turkey's Distance Contracts Regulation gives buyers 14 days to withdraw from an online purchase; the store gives laptops more) | S1-5 to S1-8, S2-5, S2-7, S2-9, F-6, F-7, F-22, F-24, A-01, A-02, A-05, A-09, A-12, CR-2, CR-6, CR-15, CH-1 | Goal 2. The owner wants no exceptions: "If I make one exception, everyone wants one" (S2-7). CH-1: a laptop is the most expensive item and can't be tried before an online purchase, so it gets 30 days; the rule is still the same for every customer. | Must | UR-4 | Implemented (RETURN-01, RETURN-06) | 2 | SR-13, decision table DT-1, SC-3 |
@@ -147,14 +147,15 @@ Each system requirement refines one or more user requirements. Exceptions, bound
 - Rationale: "I don't want half orders" (S2-3).
 - Priority: Must. Depends on: SR-5. Status: Implemented (ORDER-01). Version: 1.
 - Boundaries: stock 5, ordering 6 is rejected and stock stays 5. Stock 0, any quantity is rejected. Two lines (2 of A with stock 5, 1 of B with stock 0): no order, the stocks stay 5 and 0.
-- Verification: test, `OrderServiceTest.ordering6Of5IsRejected`, `productWithNoStockIsRejected`, `shortProductRejectsTheWholeOrder`, `OrderHandlerTest.notEnoughStockGets409`; scenario SC-2.
+- Verification: test, `OrderServiceTest.ordering6Of5IsRejected`, `productWithNoStockIsRejected`, `everyShortProductIsNamedWithItsStock`, `OrderHandlerTest.notEnoughStockGets409NamingEveryShortProduct` (the last two replaced `shortProductRejectsTheWholeOrder` and `notEnoughStockGets409` in CH-2); scenario SC-2.
 
 **SR-7 The customer is told what is short.** When an order is rejected for lack of stock, the answer shall list every short product with its name and its available stock, and the customer pages shall show them.
-- Classification: system, functional. Refines UR-2, UR-8. Source: S2-1, S2-3, F-15, CR-12.
+- Classification: system, functional. Refines UR-2, UR-8. Source: S2-1, S2-3, F-15, CR-12, CH-2.
 - Rationale: the customer doesn't know product ids, and wants to know how many are left so they can order again without waiting (S2-3).
-- Priority: Could. Depends on: SR-6. Status: Deferred (decision K-3 below). Version: 1.
-- Exceptions: in this version the answer names only the first short product, by id (ORDER-01).
-- Verification: when it is built, a test where an order with two short products names both, with their stock; scenario SC-2.
+- Priority: Could. Depends on: SR-6. Status: Implemented in the API (UI-01, CH-2: the 409 answer of `POST /orders` lists `shortProducts`); the customer pages show it with UI-01's pages. Version: 2 (CH-2).
+- Exceptions: a product that doesn't exist is listed by its id, with no name and stock 0 (team decision in CH-2); the order is still refused whole (SR-6).
+- Boundaries: a product on two lines is listed once, with the stock it had before the order: stock 5, lines of 4 and 4, the answer lists it once with 5 (review of PR #68).
+- Verification: test, `OrderServiceTest.everyShortProductIsNamedWithItsStock`, `unknownProductIsListedWithoutNameOrStock`, `productOnTwoLinesIsNamedOnceWithItsStockBeforeTheOrder`, `productShortOnTwoLinesIsNamedOnce`, `OrderHandlerTest.notEnoughStockGets409NamingEveryShortProduct`; integration `JdbcOrderRepositoryTest.shortProductsAreReadWithTheirNameAndStock`, `productOnTwoLinesIsReadOnceWithItsStockBeforeTheOrder`; scenario SC-2; acceptance test AT-5.
 
 **SR-8 Two orders at once.** When orders need the last units of a product at the same time, the order processed first shall be accepted and the other rejected as in SR-6. Available stock shall never go below 0 and a unit shall never be sold twice. Lines shall be reserved in product id order, so two orders for the same products can't block each other.
 - Classification: system, functional, domain (inventory). Refines UR-2. Source: S2-3, F-17, CR-13; review of PR #51.
@@ -384,7 +385,7 @@ A candidate isn't a requirement until it is decided here (assignment section 3).
 | CR-9 | Accepted | SR-16 |
 | CR-10 | Accepted with measurement conditions | NFR-1 |
 | CR-11 | Accepted with participants and a task | NFR-2 |
-| CR-12 | Accepted, deferred to a later version (K-3) | SR-7 |
+| CR-12 | Accepted, deferred (K-3), then built after the baseline (CH-2, UI-01) | SR-7 |
 | CR-13 | Accepted | SR-8, NFR-3 |
 | CR-14 | Accepted as Should | SR-14 |
 | CR-15 | Accepted, merged into the return rule | SR-13 |
@@ -400,7 +401,7 @@ A candidate isn't a requirement until it is decided here (assignment section 3).
 |---|---|---|---|---|
 | K-1 | The owner wanted an optional return reason (S2-5) and to refuse a return when the customer says they broke the item (S2-6). Without a reason field the refusal is impossible. | Follow-up question S2-10: no reason field; the item's condition is judged once, when the parcel is opened. The reason field is deferred. | Store owner (simulated), 2026-12-19 | SR-13, SR-16 |
 | K-2 | INVENTORY-01 sets stock to a new total, but the owner subtracts what was sold (S2-4, corrected 2026-12-20). A new total typed by staff can overwrite an order placed at the same moment and oversell. | Staff add or subtract an amount, in one conditional UPDATE that never takes stock below 0. This follows the owner's own way of working and removes the oversell. No "set a new total" in this version. | Kerem, REQUIREMENTS-02, from the owner's answer in S2-4; the client agreed on 2026-12-27. Gökhan, who has INVENTORY-01, confirmed it on 2026-12-28 (review of PR #56). | SR-9, SR-10; INVENTORY-01 |
-| K-3 | The owner wants a refused order to name each short product and how many are left (CR-12), but ORDER-01 (Done) names only the first one, by id. | Deferred to a later version: the customer pages are deferred, and the rules come first (S1-12). CR-12 was the backup for the change to an implemented rule, in case RETURN-06 didn't fit before the delivery; RETURN-06 made that change (CH-1), so CR-12 stays deferred. | Client (Beytullah in role), 2026-12-27 | SR-7 |
+| K-3 | The owner wants a refused order to name each short product and how many are left (CR-12), but ORDER-01 (Done) names only the first one, by id. | Deferred to a later version: the customer pages are deferred, and the rules come first (S1-12). CR-12 was the backup for the change to an implemented rule, in case RETURN-06 didn't fit before the delivery. Version 2 (CH-2): the owner asked for it again once the rules were built (2026-12-30), so the answer now names every short product with how many are left. | Client (Beytullah in role), 2026-12-27 | SR-7 |
 | K-4 | The owner wants strict return limits; customers want generous ones (stakeholder conflict, [client.md](client.md)). | The owner sets the rules: 14 days with no exceptions (S2-7); since CH-1 (version 2), 30 days for a laptop, still with no exceptions. To be fair to customers, they see the last return day on every line of a delivered order (CR-14) and the reason for any refusal. | Store owner (simulated), S2-7, S2-8 | SR-13, SR-14, SR-18 |
 | K-5 | After S2-10, it isn't clear when staff would reject a Requested return at all: the other refusal cases are blocked by the system (F-21), yet RETURN-03 and F-7 expect rejections with a reason. | Keep the rejection with a required reason (SR-15), because the owner wants every refusal to have one. When staff use it was new assumption A-13. The owner answered it on 2026-12-29: only when the customer says the request was a mistake (BR-3). | Kerem, REQUIREMENTS-02; the client (Gökhan Koray in role), 2026-12-29 | SR-15, BR-3 |
 | K-6 | F-24's staff rule (wait 14 days after approval before closing as never received) has no place yet. | Written down as a rule for staff (BR-1), not enforced by the system, as the owner asked. The approval date is saved (SR-17) and shown in the customer's list; staff can't list approved returns in this version (CR-19, deferred), so they keep track of them outside TechOne. | Kerem, REQUIREMENTS-02, from S2-9 | SR-16, BR-1 |
@@ -448,6 +449,15 @@ What CH-1 changed in each requirement. The reason, the decision and the tests ar
 | DT-1 | the request is on day 0 to 14; refused with day 14's date | on day 0 to the line's last day; refused with the last day's date |
 | K-4 | 14 days with no exceptions; the last return day on every delivered order | 30 days for a laptop as well, still with no exceptions; the last return day on every line |
 
+### CH-2: version 1 and version 2
+
+What CH-2 changed. The reason, the decision and the tests are in the [change log](change-log.md#ch-2-in-detail).
+
+| Requirement | Version 1 (baseline) | Version 2 (CH-2) |
+|---|---|---|
+| SR-7 | Deferred; in this version the answer names only the first short product, by id | Implemented in the API: the answer lists every short product once, with its id, name and the stock it had before the order; a product that doesn't exist has no name and stock 0 |
+| K-3 | CR-12 deferred; ORDER-01 names only the first short product | the owner asked for CR-12 again, and it is built (UI-01) |
+
 ### Version history
 
 | Version | Date | Change |
@@ -458,3 +468,4 @@ What CH-1 changed in each requirement. The reason, the decision and the tests ar
 | 4 | 2026-12-29 | TEST-01: links to the [test report](test-report.md) with the results of the NFR checks; `AccessProtectionTest` added to NFR-4. No requirement changed, so each is still version 1 and the change log has no row for it |
 | 5 | 2026-12-30 | TEST-01: NFR-1 is measured and met, so its status is Implemented. No requirement changed, so each is still version 1 |
 | 6 | 2026-12-30 | RETURN-06, change [CH-1](change-log.md): a laptop can be returned until the end of day 30, everything else until day 14, and the last return day belongs to each order line. UR-5, UR-7, SR-13, SR-14, FS-1, DT-1 and K-4 are version 2; the introduction and the glossary's "Return window" and "Last return day" follow. Version 1 of each is [kept above](#ch-1-version-1-and-version-2). After the review of PR #66: DT-1's example says "after the line's last day" instead of "day 15", and K-3 no longer names CR-12 as RETURN-06's backup |
+| 7 | 2026-12-30 | UI-01, change [CH-2](change-log.md): a refused order names every short product with how many are left (CR-12). SR-7 and K-3 are version 2; SR-6, UR-2 and CR-12 name the change. Version 1 is [kept above](#ch-2-version-1-and-version-2). After the review of PR #68: a product on two lines is listed once, with the stock it had before the order |

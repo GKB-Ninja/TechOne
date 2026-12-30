@@ -494,7 +494,7 @@
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <mxCell id="sd1-2" value="Sequence diagram 1: place order, with the insufficient stock path (SR-3 to SR-6, SR-8, SR-11, NFR-3)" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;" vertex="1" parent="1">
+        <mxCell id="sd1-2" value="Sequence diagram 1: place order, with the insufficient stock path (SR-3 to SR-8, SR-11, NFR-3)" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="40" y="8" width="1000" height="30" as="geometry"/>
         </mxCell>
         <mxCell id="sd1-3" value="Customer" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=44;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
@@ -617,13 +617,13 @@
             <mxPoint x="130" y="784" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="sd1-30" value="InsufficientStockException" style="html=1;verticalAlign=bottom;endArrow=open;endSize=8;dashed=1;edgeStyle=none;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+        <mxCell id="sd1-30" value="InsufficientStockException(shortProducts)" style="html=1;verticalAlign=bottom;endArrow=open;endSize=8;dashed=1;edgeStyle=none;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="625" y="910" as="sourcePoint"/>
             <mxPoint x="385" y="910" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="sd1-31" value="409 Conflict" style="html=1;verticalAlign=bottom;endArrow=open;endSize=8;dashed=1;edgeStyle=none;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+        <mxCell id="sd1-31" value="409 Conflict: each short product, name, stock" style="html=1;verticalAlign=bottom;endArrow=open;endSize=8;dashed=1;edgeStyle=none;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="375" y="944" as="sourcePoint"/>
             <mxPoint x="130" y="944" as="targetPoint"/>
@@ -681,13 +681,13 @@
         <mxCell id="sd1-39" value="rollback" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;whiteSpace=nowrap;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
           <mxGeometry x="685" y="867" width="54" height="18" as="geometry"/>
         </mxCell>
-        <mxCell id="sd1-40" value="for each line" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;whiteSpace=nowrap;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
+        <mxCell id="sd1-40" value="for each line; a short one is noted with its name and stock (CR-12)" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;whiteSpace=nowrap;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
           <mxGeometry x="644" y="307" width="82" height="18" as="geometry"/>
         </mxCell>
         <mxCell id="sd1-41" value="all lines reserved" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;whiteSpace=nowrap;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
           <mxGeometry x="144" y="445" width="110" height="18" as="geometry"/>
         </mxCell>
-        <mxCell id="sd1-42" value="insufficient stock" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;whiteSpace=nowrap;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
+        <mxCell id="sd1-42" value="one or more lines short" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;whiteSpace=nowrap;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
           <mxGeometry x="144" y="826" width="110" height="18" as="geometry"/>
         </mxCell>
       </root>

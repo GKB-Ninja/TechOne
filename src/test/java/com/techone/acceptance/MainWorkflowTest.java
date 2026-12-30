@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.techone.AtOnce;
 import com.techone.acceptance.RunningApp.Answer;
 import com.techone.user.Role;
@@ -192,7 +193,10 @@ class MainWorkflowTest {
 
         Answer refused = order(customer, line(keyboard, 2), line(mouse, 1));
         assertEquals(409, refused.status());
-        assertEquals(mouse, refused.json().getAsJsonObject().get("productId").getAsLong());
+        // CR-12: the refusal names the mouse and how many are left, not only its id.
+        assertEquals(JsonParser.parseString("[{\"productId\":" + mouse + ",\"name\":\""
+                + inCatalogue(mouse).get("name").getAsString() + "\",\"availableStock\":0}]"),
+                refused.json().getAsJsonObject().get("shortProducts"));
         assertEquals(8, stockOf(keyboard));
         assertEquals(0, app.get("/orders", customer).list().size());
 
