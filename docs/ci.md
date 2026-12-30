@@ -22,6 +22,7 @@ Every time someone opens a pull request (PR), pushes new commits to a PR, or som
 | Test reports of older evidence runs | [docs/evidence/ci-reports/](evidence/ci-reports/) (saved before their 30 days ran out) |
 | Line-ending rule | `.gitattributes` |
 | Test deploys | the **Deploy to test** job of each `main` run, and the repository's **Environments** → `test` (see [Test environment](#test-environment)) |
+| Rollback rehearsal | `.github/workflows/rollback.yml`, started by hand: GitHub → **Actions** tab → workflow **Rollback rehearsal** (see [Releases](releases.md#rollback-rehearsal)) |
 | Response time (NFR-1) | the **Deploy to test** job of a run started by hand with its box ticked (see [Response time check](#response-time-check-nfr-1)); the result is in the [test report](test-report.md#nfr-1-response-time-on-the-busiest-day) |
 
 ## When it runs
@@ -112,7 +113,7 @@ Every good build of `main` is deployed to the test environment by the **Deploy t
 
 **Where to see the result:** the run's **Summary** page shows "Test deploy" with the image and the `/health` answer. The repository's **Environments** → `test` lists every deploy with its run.
 
-**What it doesn't do:** the environment doesn't stay up after the job, and it starts from an empty database. So it doesn't check upgrading the data of an older release. The rollback rehearsal is part of RELEASE-01.
+**What it doesn't do:** the environment doesn't stay up after the job, and it starts from an empty database. So it doesn't check upgrading the data of an older release. The [rollback rehearsal](releases.md#rollback-rehearsal) does: it changes releases on one database.
 
 ### Response time check (NFR-1)
 
@@ -244,12 +245,6 @@ If a run is about a defect or a controlled exercise, put its defect-log ID & lin
 | 2026-12-30 | [PR #69 run](https://github.com/GKB-Ninja/TechOne/actions/runs/52679774169) | 235eb19 | Failed | Genuine (TDD Red) | UI-01: the `PageHandler` skeleton served no page (3 tests) | Fixed by the Green commit 1e4d2d1 ([run](https://github.com/GKB-Ninja/TechOne/actions/runs/52680195496)); see the [TDD log](tdd-log.md) |
 | 2026-12-30 | [PR #70 run](https://github.com/GKB-Ninja/TechOne/actions/runs/52759057568) | 28d6d02 | Failed | Genuine (TDD Red) | UI-02: there was no staff page, so `/staff.html` got 404 (2 tests) | Fixed by the Green commit 51868cf ([run](https://github.com/GKB-Ninja/TechOne/actions/runs/52761033287)); see the [TDD log](tdd-log.md) |
 
-## Not in this pipeline yet
+## What each card added
 
-SETUP-02 added build and test, SETUP-04 added the coverage report, the Docker image and the line-ending check, SETUP-05 added the test deploy, ORDER-02 added the test database, and TEST-01 added the acceptance tests and the response time check. The assignment (sections 7 and 8) also expects the items below. Each item has its own card (per KANBAN-03):
-
-| What | Card |
-|---|---|
-| release tags linked to completed work and CI runs, and a rollback rehearsal | RELEASE-01 |
-
-When they are added, they go into `.github/workflows/ci.yml` as later steps or jobs that only run after **Build and test** succeeds.
+SETUP-02 added build and test, SETUP-04 added the coverage report, the Docker image and the line-ending check, SETUP-05 added the test deploy, ORDER-02 added the test database, and TEST-01 added the acceptance tests and the response time check. RELEASE-01 added the [rollback rehearsal](releases.md#rollback-rehearsal), in a workflow of its own because it is started by hand and tests releases that CI has already built.

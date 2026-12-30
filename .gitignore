@@ -15,4 +15,5 @@ Thumbs.db
 
 # Local configuration and secrets (never commit these; commit a *.example file instead)
 .env
+*.dump
 *.local.properties
