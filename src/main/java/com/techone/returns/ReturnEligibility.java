@@ -15,7 +15,7 @@ import java.util.function.BooleanSupplier;
  */
 public final class ReturnEligibility {
 
-    /** Store time (A-09): Turkey. The delivery day and day 14 are dates in this zone. */
+    /** Store time (A-09): Turkey. The delivery day and the line's last day are dates in this zone. */
     static final ZoneId STORE = ZoneId.of("Europe/Istanbul");
 
     private ReturnEligibility() {

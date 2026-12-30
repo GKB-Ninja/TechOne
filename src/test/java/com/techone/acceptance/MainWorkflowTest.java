@@ -21,10 +21,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * TEST-01: the acceptance scenarios AT-1 to AT-6 in {@code docs/test-report.md}. They follow the main
- * workflow (order, delivery, return, decision, restock) through the HTTP API of the running app and
- * its PostgreSQL database. Everything is checked as the customer and the staff see it, in the API's
- * answers. The products are Accessories, which can be returned until the end of day 14.
+ * TEST-01: the acceptance scenarios AT-1 to AT-7 in {@code docs/test-report.md}; AT-7 came with
+ * RETURN-06. They follow the main workflow (order, delivery, return, decision, restock) through the
+ * HTTP API of the running app and its PostgreSQL database. Everything is checked as the customer
+ * and the staff see it, in the API's answers. The products are Accessories, which can be returned
+ * until the end of day 14, except in AT-7, whose laptop can be returned until the end of day 30
+ * (CH-1).
  */
 class MainWorkflowTest {
 

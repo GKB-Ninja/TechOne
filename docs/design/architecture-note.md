@@ -82,7 +82,7 @@ Rules can be tested with TDD without starting a server. A new endpoint cannot sk
 Trade-off: more classes.
 
 **D3. Time comes from an injected Clock.**
-Day 14 and day 15 can be tested with a fixed clock.
+Day 14 and day 15, and a laptop's day 30 and day 31 (CH-1), can be tested with a fixed clock.
 In the code (RETURN-01): `ReturnService` takes a `Clock`, and the window is counted in store time, `Europe/Istanbul` (A-09), because ORDER-03 saves the delivery time in UTC.
 In the test (TEST-01): `App.start` takes the clock too, so the acceptance tests start the whole app and move its time from the delivery to day 15.
 Trade-off: every service that needs the time takes a `Clock` in its constructor.
@@ -184,4 +184,4 @@ Each answer must come from the client or the instructor. The simulated client co
 | v13 | 2026-12-29 | REQUIREMENTS-04: requirement IDs on the diagrams instead of card IDs; the request-return sequence diagram in DT-1's order with FS-1's answers; `Product.description`, `User.name` and the planned colours taken out; USER-01's names in the overview; the reject step needs a reason (SR-15). After the SRS review: `Order.placedAt` and `ReturnRequest`'s decision fields taken out and the reason on `ReturnStatusChange`; the place-order sequence commits after `charge`; staff mark orders shipped and send the delivery message in the use case diagram |
 | v14 | 2026-12-29 | RETURN-04: how a returned item goes back in stock once, in D1 and D11, with its test; `recordItem` against the class diagram |
 | v15 | 2026-12-29 | TEST-01: the clock in `App.start` in D3; the test that checks the staff-only wrapping in D7; integration and acceptance tests in the tools table |
-| v16 | 2026-12-30 | RETURN-06, change CH-1: `ReturnPolicy` in D4 and on page 2, the line's category on page 4, the laptop's window on page 5; Q1's note |
+| v16 | 2026-12-30 | RETURN-06, change CH-1: a laptop's days in D3; `ReturnPolicy` in D4 and on page 2, the line's category on page 4, the laptop's window on page 5; Q1's note |
