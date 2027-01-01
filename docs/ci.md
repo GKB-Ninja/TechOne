@@ -75,7 +75,7 @@ JaCoCo (`jacoco-maven-plugin` in `pom.xml`) records which lines the tests run. `
 
 The exclusion is only this one, and only for the reason above. It is never widened to raise the number (the assignment, section 7, asks us not to manipulate exclusions). Until ORDER-02 the `Jdbc*` classes were excluded too, because CI had no database. ORDER-02 counted them again: that took the number from 98.8 % to 72.7 %, so ORDER-02 also added an integration test class for each of them (`JdbcProductRepositoryTest`, `JdbcUserRepositoryTest`, `JdbcOrderRepositoryTest`, `JdbcReturnRepositoryTest`). These test behaviour that was already there, so they are not TDD cycles; their CI run is the evidence.
 
-**Target:** at least 80 % line coverage of the counted classes (assignment section 7). The number is reported on every run; it doesn't fail the build. If it drops below 80 %, the PR's review should ask for tests before approving. The percentage alone proves little: what matters more is that the critical rules have tests. On the SETUP-04 branch it was 97.2 % (171 of 176 lines, `mvn verify` run locally). With the `Jdbc*` classes counted it was 96.6 % (735 of 761 lines) on the ORDER-02 branch. Only CI's number counts: a `mvn verify` without a test database skips the integration tests, so on your own computer the number is lower (67.1 % on the ORDER-02 branch).
+**Target:** at least 80 % line coverage of the counted classes (assignment section 7). The number is reported on every run; it doesn't fail the build. If it drops below 80 %, the PR's review should ask for tests before approving. The percentage alone proves little: what matters more is that the critical rules have tests. On the SETUP-04 branch it was 97.2 % (171 of 176 lines, `mvn verify` run locally). With the `Jdbc*` classes counted it was 96.6 % (735 of 761 lines) on the ORDER-02 branch, and for `v1.0.0` it is 96.8 % (948 of 979 lines, [run #240](https://github.com/GKB-Ninja/TechOne/actions/runs/52801482121)). Only CI's number counts: a `mvn verify` without a test database skips the integration tests, so on your own computer the number is lower (67.1 % on the ORDER-02 branch).
 
 ## Docker image
 
@@ -89,7 +89,7 @@ The tag is the full commit hash of the `main` commit it was built from, the same
 
 - **No image without green tests:** the **Build image** job has `needs: build-and-test`. If the build, a test or the line-ending check fails, the job doesn't start and no image is built or pushed.
 - **Only from `main`:** PR runs build the image but don't push it, so the registry only holds images of merged, reviewed code.
-- **Pull it:** `docker pull ghcr.io/gkb-ninja/techone:<commit hash>`. If GHCR creates the package as private, this only works without logging in once the repository owner has made it public (package settings → **Change visibility**; a public package can't be made private again). Until then, log in first with `docker login ghcr.io`, using your GitHub username and a personal access token with `read:packages`. The hash is on the run's **Summary** page under "Docker image". To start it, it still needs a database and the settings in `.env`, as in the README.
+- **Pull it:** `docker pull ghcr.io/gkb-ninja/techone:<commit hash>`. The package is public, so this works without logging in. The hash is on the run's **Summary** page under "Docker image". To start it, it still needs a database and the settings in `.env`, as in the README.
 
 CI logs in to GHCR with the run's own `GITHUB_TOKEN` (permission `packages: write`), so no password is stored anywhere.
 

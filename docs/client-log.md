@@ -251,7 +251,7 @@ Left out on purpose, as in session 1: a different return rule for one product ca
 - **Set or subtract stock** (decided by REQUIREMENTS-02, K-2: staff add or subtract an amount, SR-9): for counter sales the owner subtracts what was sold (S2-4, corrected), but INVENTORY-01 sets an absolute value. A set can overwrite an order's reservation and oversell (staff read 2, an order takes 1, staff type 1). For INVENTORY-01 and REQUIREMENTS-02.
 - **When staff reject a Requested return** (REQUIREMENTS-02 keeps the rejection with a reason and asks the client, A-13; answered on 2026-12-29 during RETURN-03): after S2-10 it is unclear when staff would reject one at all, although F-7 and RETURN-03 expect rejections with a reason. Ask in the next session.
 - **Where the staff rule from F-24 is written down** (REQUIREMENTS-02: rule BR-1 for staff, not enforced by the system) (wait at least 14 days after approval before closing as never received): REQUIREMENTS-02 decides.
-- **CR-12 names each short product** (REQUIREMENTS-02, K-3: SR-7, deferred to a later version, R2-3), but `OrderService` stops at the first short line today. A note for REQUIREMENTS-02.
+- **CR-12 names each short product** (REQUIREMENTS-02, K-3: SR-7, deferred to a later version, R2-3; built in UI-01 on 2026-12-30 after the owner asked for it again, change CH-2), but `OrderService` stops at the first short line today. A note for REQUIREMENTS-02.
 
 ### Saved for session 2
 

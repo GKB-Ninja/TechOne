@@ -1,6 +1,6 @@
 # Scope
 
-Card: SCOPE-01 (#26). Version 17, 2026-12-30.
+Card: SCOPE-01 (#26). Version 18, 2027-01-01.
 
 This file says what TechOne does, what it leaves out, and whether it fits in the project's six weeks. Related documents: the [proposal](proposal.md), the [risk register](risks.md) and the [architecture note](design/architecture-note.md). The scope only changes through the board (see [Changing the scope](#changing-the-scope)).
 
@@ -8,7 +8,7 @@ Source: assignment section 13, topic "Online Technology Store" (the guide number
 
 ## Problem
 
-The client is a small technology retailer. It is simulated: no real company is behind it (assignment section 2). Team members take turns playing its owner (Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2, the question during RETURN-03 and the review of the SRS in REQUIREMENTS-04, Beytullah Arslan in the question round during REQUIREMENTS-02). The client, its goals and the stakeholders are described in [client.md](client.md) (REQUIREMENTS-01 #4).
+The client is a small technology retailer. It is simulated: no real company is behind it (assignment section 2). Team members take turns playing its owner. [client.md](client.md) (REQUIREMENTS-01 #4) says who played the owner in each session, and describes the client, its goals and the stakeholders.
 
 The retailer wants to sell a small range of technology products online. Three things go wrong if this is done carelessly:
 
@@ -121,9 +121,9 @@ First checked on 2026-12-13. The rows are updated when a card changes them, exce
 | Area | What we found | Result |
 |---|---|---|
 | Technology | Java 21, Maven, JUnit 5, PostgreSQL 17, Flyway and Docker Compose already build, test and run (SETUP-02, SETUP-03; CI is green on `main`). The no-oversell rule uses one conditional UPDATE (architecture note D1); its test needs a real database in CI, which ORDER-02 added (a PostgreSQL 17 service in the CI job). The browser pages are plain HTML, CSS and JavaScript served by the app, so they need no new build tool. | Feasible. The CI database is risk R-03. |
-| Team skills | Three members. The pipeline, the Docker setup and the health endpoint are built and reviewed, and the first two TDD cycles are merged (CATALOG-01, PR #41). CI also reports coverage, pushes an image to a registry (SETUP-04), deploys it to a test environment (SETUP-05) and runs integration tests against a real database (ORDER-02). Not yet done in this project: a rollback. | Feasible, with the gaps as risks R-04 and R-05. |
+| Team skills | Three members. The pipeline, the Docker setup and the health endpoint are built and reviewed, and the first two TDD cycles are merged (CATALOG-01, PR #41). CI also reports coverage, pushes an image to a registry (SETUP-04), deploys it to a test environment (SETUP-05) and runs integration tests against a real database (ORDER-02). The rollback was rehearsed on 2026-12-30 (RELEASE-01). | Feasible. The gaps were risks R-04, closed on 2026-12-30, and R-05. |
 | Data | Only synthetic seed data in `R__seed_data.sql`: products from CATALOG-01, accounts from USER-01, with no password or hash in the file (the app hashes `SEED_PASSWORD` from `.env` on start, architecture note D8). No personal data is needed. | Feasible. |
-| Infrastructure | The GitHub repository, board and Actions are free and in use. Images are stored in GitHub Container Registry, also free (SETUP-04). The test environment is a GitHub Actions runner, also free: each `main` build is deployed there with Docker Compose and checked with `/health` (SETUP-05). It is neither local nor university-hosted: GitHub starts a fresh machine for the job and removes it when the job ends. It needs no server or cloud account, so nothing costs money. | Feasible. The rollback rehearsal is risk R-04. |
+| Infrastructure | The GitHub repository, board and Actions are free and in use. Images are stored in GitHub Container Registry, also free (SETUP-04). The test environment is a GitHub Actions runner, also free: each `main` build is deployed there with Docker Compose and checked with `/health` (SETUP-05). It is neither local nor university-hosted: GitHub starts a fresh machine for the job and removes it when the job ends. It needs no server or cloud account, so nothing costs money. | Feasible. The rollback was rehearsed there on 2026-12-30 (risk R-04, closed). |
 | Time | 8 cards reached Done in the first 19 days (2026-11-24 to 2026-12-13). 23 cards are open, including UI-01 and UI-02, and 19 days are left: about 1.2 cards a day, nearly three times the rate so far. The 10-card critical path in the [dependency map](dependency-map.md) only fits if each of its cards goes from In Progress to Done in about 2 days, with no waiting between them. | At risk. See [If we run out of time](#if-we-run-out-of-time) and risk R-01. |
 | Access to external systems | None is needed: payment and delivery are simulated. The client role-player is a team member, so client sessions are easy to arrange. | Feasible. |
 
@@ -145,6 +145,7 @@ Agreed at the weekly check on 2026-12-15:
 | 2026-12-09 | No different change challenge will be given to the class mid-project | in person, on campus | none | RETURN-06, the topic's category return rule, is our requirement change. |
 | seen by 2026-12-12 | The final delivery is due on 2027-01-01 | MS Teams assignment | MS Teams | The time check above. |
 | seen by 2026-12-16 | Scope approved (our reading: he liked our approval request and asked for no changes) | like (👍) on our MS Teams message, no written reply | [MS Teams, message of 2026-12-13](evidence/instructor/2026-12-16-scope-approval.md) | No change |
+| by 2026-12-31 | No final presentation, for any team, although assignment section 10 lists one | in person, in class, more than once | none | REPORT-02 (#33) has no criterion for the demonstration in section 11. |
 
 When the instructor replies, or makes another decision that affects the scope:
 
@@ -181,3 +182,4 @@ When the instructor replies, or makes another decision that affects the scope:
 | 15 | 2026-12-30 | UI-01 | Deferred features: CR-12 (naming each short product and its stock) is no longer deferred. The owner asked for it again, and it is built as change CH-2. |
 | 16 | 2026-12-30 | UI-01 | The browser pages leave the deferred features (change CH-3): the customer pages are built, the staff pages come with UI-02. The fallback's history stays below. |
 | 17 | 2026-12-30 | UI-02 | The staff page is built (change CH-3), so both browser pages are part of this version. No scope change. |
+| 18 | 2027-01-01 | REPORT-02 | Feasibility: the rollback has been rehearsed, so R-04 is closed. Who played the owner is now only in `client.md`, because the list here was behind. No scope change. |

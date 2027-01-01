@@ -2,7 +2,7 @@
 
 An arrow means the card on the left has to be Done before the card on the right can go to Ready.
 
-Last updated by RELEASE-01 (2026-12-30): UI-02 is Done and RELEASE-01 is finished, so only REPORT-02 is left; no arrow changed. Before that by UI-02 (2026-12-30): UI-01 is Done, and `scope.md` and the SRS include both pages (change CH-3); no arrow changed. Before that by NOTES-2026-12-29 (2026-12-30): UI-01 and UI-02 are back, and RELEASE-01 waits for UI-02 again ([Week 6 notes](weekly-notes.md#week-6-2026-12-29), "After the check"). Before that by REQUIREMENTS-02 (2026-12-27): UI-01 and UI-02 deferred, so RELEASE-01 no longer waits for UI-02 ([scope.md](scope.md#if-we-run-out-of-time)). Before that by SCOPE-01 (2026-12-13): REPORT-01 removed, UI-01 and UI-02 added.
+Last updated by REPORT-02, the last card: every card is Done; no arrow changed. Before that by RELEASE-01 (2026-12-30): UI-02 is Done; no arrow changed. Before that by UI-02 (2026-12-30): UI-01 is Done, and `scope.md` and the SRS include both pages (change CH-3); no arrow changed. Before that by NOTES-2026-12-29 (2026-12-30): UI-01 and UI-02 are back, and RELEASE-01 waits for UI-02 again ([Week 6 notes](weekly-notes.md#week-6-2026-12-29), "After the check"). Before that by REQUIREMENTS-02 (2026-12-27): UI-01 and UI-02 deferred, so RELEASE-01 no longer waits for UI-02 ([scope.md](scope.md#if-we-run-out-of-time)). Before that by SCOPE-01 (2026-12-13): REPORT-01 removed, UI-01 and UI-02 added.
 
 SETUP-01, KANBAN-01, KANBAN-02 and KANBAN-03 have no dependencies either way, so they aren't in the chart.
 
@@ -53,7 +53,7 @@ flowchart LR
   RET06 --> REL01
 
   %% report
-  REL01 --> REP02[REPORT-02 Final report and demo]
+  REL01 --> REP02[REPORT-02 Final report]
   TEST02 --> REP02
 ```
 
@@ -106,6 +106,6 @@ Two other paths are just as long, so a delay on them delays the release too:
 - REQUIREMENTS-01 → REQUIREMENTS-03 → REQUIREMENTS-02 → RETURN-01, which then joins the path above
 - RETURN-04 → UI-02 → RELEASE-01, beside TEST-01
 
-Left on 2026-12-30, after RELEASE-01: REPORT-02.
+Nothing is left: REPORT-02 was the last card.
 
 The numbers in card IDs only show the order we created them in. They don't mean the cards have to be done in that order. This map does.

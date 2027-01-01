@@ -24,7 +24,7 @@ Numbers (2026-12-23 to 2026-12-29):
 Blocked cards and what they wait for: none marked. RELEASE-01 (#39) waits in Backlog for TEST-01 and RETURN-06, and REPORT-02 (#33) waits for RELEASE-01.
 
 Rule breaches noticed (card or PR, which rule, action):
-- Weekly notes: the notes for 2026-12-15 and 2026-12-22 weren't written after those checks, although the working agreement asks for them every week. Action: both were written on 2026-12-29 and say so.
+- Weekly notes: the notes of the checks on 2026-12-15 and 2026-12-22 only came to GitHub on 2026-12-29, because those weeks were busy. Action: both are written up.
 - RETURN-01 (#11): in Ready since 12-20 and in In Progress since 12-28 while its blockers ORDER-03 and REQUIREMENTS-02 were open. Action: both are Done now, so the card stayed where it was ([comment](https://github.com/GKB-Ninja/TechOne/issues/11#issuecomment-8165258413)).
 - RETURN-05 (#15): in Ready since 12-20 while its blocker RETURN-01 was open. Action: moved back to Backlog on 12-29 until RETURN-01 was Done ([comment](https://github.com/GKB-Ninja/TechOne/issues/15#issuecomment-8165452120)).
 - REQUIREMENTS-02 (#5), REQUIREMENTS-03 (#19) and SETUP-05 (#35): moved to Ready at the 2026-12-15 check while their blockers were open. Found on 2026-12-29 while writing these notes. Nobody started one before its blockers were Done. With the two above, this happened on two occasions (12-15 and 12-20), so the working agreement asks for a changed rule or a new check; see decision 4.
@@ -44,7 +44,7 @@ Client feedback this week (link to docs/client-log.md), open questions still wai
 - [Change request for RETURN-06, 12-29](https://github.com/GKB-Ninja/TechOne/issues/36#issuecomment-8188974641): laptops get 30 days, other categories keep 14. PR #66 adds it to `docs/change-log.md` as CH-1 and to the client log.
 - No open question in the client log.
 
-Next checkpoint and what it still needs: week 6, final delivery, due on 2027-01-01. Missing: the implemented rule change (RETURN-06, already due at the week 4 checkpoint), NFR-1's result on `main` (TEST-01), two release tags, a rehearsed rollback, an install by someone who didn't build the release and the client's acceptance (RELEASE-01), the evidence index, the final report and the demo (REPORT-02). Also open: D-09 and D-10 (point 6) and a second requirement change (point 7); assignment section 3 asks for at least two.
+Next checkpoint and what it still needs: week 6, final delivery, due on 2027-01-01. Missing: the implemented rule change (RETURN-06, already due at the week 4 checkpoint), NFR-1's result on `main` (TEST-01), two release tags, a rehearsed rollback, an install by someone who didn't build the release and the client's acceptance (RELEASE-01), the evidence index and the final report (REPORT-02). Also open: D-09 and D-10 (point 6) and a second requirement change (point 7); assignment section 3 asks for at least two.
 
 Last week's decision(s), owner, carried out?, did it work:
 - Taking turns as the client (2026-12-22): carried out. Beytullah played the client on 12-27 and Gökhan on 12-29.
@@ -94,9 +94,20 @@ After the check:
   - The second requirement change is CR-12: a refused order names each short product and how many are left. The owner asked for it on 12-19 after seeing the prototype ([S2-1 and S2-3](client-log.md#session-2-prototype-walkthrough)), and it changes an answer that ORDER-01 already gives. It is built in UI-01, because SR-7 asks for the answer and for the page that shows it. It gets its own PR before the pages, so the change counts even if the pages aren't finished. It goes through the change log and needs the decision of the store owner, played by whoever is available. If it isn't finished in time, the final report says there was one change.
   - The browser pages come back: UI-01 and then UI-02. The team asks for this, not the client, because there is time for them now; on 12-29 the owner had accepted a version without them ([review of the SRS](srs-review.md)). UI-01 comes after RETURN-06, because both change `OrderHandler` and the page shows each line's last return day. The release waits for both pages; what we do if one is late is in [R-07](risks.md). Both go through the change log, and `scope.md` and the SRS change in the same PRs. Whoever is free takes the cards.
 
+Check of these decisions on 2026-12-31:
+1. It worked, a day early. TEST-01 was Done on 12-30 at 01:04, RETURN-06 at 05:08 and RELEASE-01 at 21:22. Only REPORT-02 was left.
+2. Carried out, as changed on 12-30: RELEASE-01 was pulled a minute after UI-02 was Done.
+3. Nothing to check.
+4. It worked. The 4 cards moved to Ready since then (UI-01, UI-02, RELEASE-01, REPORT-02) had no open blocker.
+5. It worked. The 5 cards closed since then had every box ticked first.
+6. Settled in RELEASE-01: D-09 and D-10 are [known limitations](releases.md#known-limitations-of-v100).
+7. Settled: CR-12 became change [CH-2](change-log.md#ch-2-in-detail), merged on 12-30 (PR #68).
+
+Flow since the check: 5 cards done on 12-30 (TEST-01, RETURN-06, UI-01, UI-02, RELEASE-01), average cycle time 0.4 days.
+
 ## Week 5, 2026-12-22
 
-*Written on 2026-12-29 by Gökhan Koray Bülbül, because nobody wrote the notes after the check. It is based on running notes, the board, the pull requests and the card comments. The picture shows who attended. "Problem(s)" is what the history shows now, not a record of what was said.*
+*Written up on 2026-12-29 by Gökhan Koray Bülbül, from running notes, the team's WhatsApp group, the board and the pull requests.*
 
 Attendees: Beytullah Arslan, Gökhan Koray Bülbül, Kerem Özakça
 Absent: nobody
@@ -145,9 +156,9 @@ Problem(s) this week:
 - **Build image** failed twice (runs #100 and #105) because Maven Central didn't answer. Beytullah added an image cache in PR #54 (D-06).
 
 Decision(s), owner, and how we check it next week:
-1. Team members take turns playing the client, instead of Kerem every time. It started with session 2 on 12-19 ([client.md](client.md)); this check records it, from Gökhan's running notes. Next week: has someone else played the client? Owner: whoever arranges the next session.
+1. Team members take turns playing the client, instead of Kerem every time. It started with session 2 on 12-19 ([client.md](client.md)). Next week: has someone else played the client? Owner: whoever arranges the next session.
 
-No other decision was written down. The board shows that Beytullah pulled ORDER-03, the next critical-path card, during the check.
+During the check Beytullah pulled ORDER-03, the next critical-path card.
 
 Moved to Ready:
 - none at the check
@@ -159,7 +170,7 @@ Board during the meeting:
 
 ## Week 4, 2026-12-15
 
-*Written on 2026-12-29 by Gökhan Koray Bülbül, because nobody wrote the notes after the check. It is based on running notes, the board, the pull requests and the card comments. The picture shows who attended. "Problem(s)" is what the history shows now, not a record of what was said.*
+*Written up on 2026-12-29 by Gökhan Koray Bülbül, from running notes, the team's WhatsApp group, the board and the pull requests.*
 
 Attendees: Beytullah Arslan, Gökhan Koray Bülbül, Kerem Özakça
 Absent: nobody

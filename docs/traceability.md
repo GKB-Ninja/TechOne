@@ -1,6 +1,6 @@
 # Traceability matrix
 
-Card: REQUIREMENTS-04 (#34). Version 7, 2026-12-30.
+Card: REQUIREMENTS-04 (#34). Version 8, 2027-01-01.
 
 Each requirement in the [SRS](srs.md), with the card that implements it, the tests that check it and its status. It is updated in the same pull request as the SRS and the code (OR-5): a card adds its tests here when it is merged, and after the baseline a change in the [change log](change-log.md) updates its rows.
 
@@ -63,7 +63,7 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 | NFR-1 | TEST-01 (#38) | `ResponseTimeCheck` in the test environment, under the conditions in the SRS | [met](test-report.md#nfr-1-response-time-on-the-busiest-day), 100 % within 2 seconds, no 5xx error | Implemented |
 | NFR-2 | TEST-01 (#38), UI-02 (#43) | a usability check on the staff page, with at least 2 people | [met](test-report.md#nfr-2-a-new-staff-member-finishes-a-first-return), 2 of 2 within 5 minutes | Implemented (CH-3) |
 | NFR-3 | ORDER-02 (#9) | integration `LastUnitTest`: 100 runs on every pull request and on `main` | [met](test-report.md#nfr-3-no-oversell-under-concurrent-orders), 0 failed | Implemented |
-| NFR-4 | USER-01 (#17), TEST-01 (#38) and every staff-only card | `AccessProtectionTest` for the whole app; `PasswordHasherTest`, `StaffOnlyTest`, `OrderStepHandlerTest.onlyStaffMoveAnOrder`, `onlyStaffRecordADelivery`, `ReturnListsTest.onlyStaffSeeTheWaitingList`, `StockHandlerTest.onlyStaffChangeStock`, `ReturnDecisionHandlerTest.onlyStaffDecide`, `RecordItemHandlerTest.onlyStaffRecordTheItem`; review of seed data and configuration (R-08) | [met](test-report.md#nfr-4-credentials-and-staff-only-actions) | Implemented for the cards so far |
+| NFR-4 | USER-01 (#17), TEST-01 (#38) and every staff-only card | `AccessProtectionTest` for the whole app; `PasswordHasherTest`, `StaffOnlyTest`, `OrderStepHandlerTest.onlyStaffMoveAnOrder`, `onlyStaffRecordADelivery`, `ReturnListsTest.onlyStaffSeeTheWaitingList`, `StockHandlerTest.onlyStaffChangeStock`, `ReturnDecisionHandlerTest.onlyStaffDecide`, `RecordItemHandlerTest.onlyStaffRecordTheItem`; review of seed data and configuration (R-08) | [met](test-report.md#nfr-4-credentials-and-staff-only-actions) | Implemented |
 
 ## Organisational requirements
 
@@ -99,3 +99,4 @@ Each requirement in the [SRS](srs.md), with the card that implements it, the tes
 | 5 | 2026-12-30 | UI-01, change [CH-2](change-log.md): SR-7's card and tests, the replaced SR-6 tests, AT-5 also checks SR-7 |
 | 6 | 2026-12-30 | UI-01, change [CH-3](change-log.md): the customer pages for UR-7 and UR-8, `PageHandlerTest`; NFR-2 is agreed and waits for UI-02 (its row and UR-6 after the review of PR #69) |
 | 7 | 2026-12-30 | UI-02, change [CH-3](change-log.md): the staff page and `PagesTest` for UR-8; NFR-2 is measured and met. SR-14 and SR-18 are on the customer page since UI-01, as the SRS already said |
+| 8 | 2027-01-01 | REPORT-02: NFR-4 is Implemented, because every staff-only card is Done |
