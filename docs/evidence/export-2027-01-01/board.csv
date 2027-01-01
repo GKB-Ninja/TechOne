@@ -1,0 +1,32 @@
+card,title,column,assignees,labels,start date,done date,cycle time (days),open boxes,ticked boxes,pull requests,created,closed,url
+1,"SETUP-01 Repo, branch protection and board access",Done,beytullaharslannn GKB-Ninja,devops,2026-11-26,2026-12-05,9,0,5,,2026-11-24 20:14:18,2026-12-03 16:07:52,https://github.com/GKB-Ninja/TechOne/issues/1
+2,SETUP-02 CI pipeline: build + test on every PR,Done,GKB-Ninja,devops,2026-11-28,2026-11-29,1,0,6,23,2026-11-24 20:15:22,2026-11-29 15:21:26,https://github.com/GKB-Ninja/TechOne/issues/2
+3,SETUP-03 Run the app and database with Docker Compose,Done,beytullaharslannn,devops,2026-11-29,2026-12-01,2,0,5,25 45,2026-11-24 20:15:58,2026-12-01 19:44:42,https://github.com/GKB-Ninja/TechOne/issues/3
+4,"REQUIREMENTS-01 Client profile, stakeholders and first interview",Done,GKB-Ninja,requirements,2026-12-15,2026-12-17,2,0,4,49,2026-11-24 20:23:46,2026-12-17 20:53:13,https://github.com/GKB-Ninja/TechOne/issues/4
+5,REQUIREMENTS-02 First requirements baseline,Done,keremmozakca,requirements,2026-12-20,2026-12-29,9,0,7,56,2026-11-24 20:26:30,2026-12-29 00:37:19,https://github.com/GKB-Ninja/TechOne/issues/5
+6,CATALOG-01 Customer views product catalogue,Done,beytullaharslannn,catalog,2026-12-02,2026-12-12,10,0,4,41,2026-11-24 20:32:09,2026-12-12 23:35:35,https://github.com/GKB-Ninja/TechOne/issues/6
+7,INVENTORY-01 Staff updates product stock,Done,GKB-Ninja,catalog,2026-12-20,2026-12-29,9,0,6,60,2026-11-24 20:33:13,2026-12-29 13:54:17,https://github.com/GKB-Ninja/TechOne/issues/7
+8,ORDER-01 Customer places an order within available stock,Done,keremmozakca,orders,2026-12-17,2026-12-17,0,0,8,51,2026-11-24 20:34:52,2026-12-17 23:25:16,https://github.com/GKB-Ninja/TechOne/issues/8
+9,ORDER-02 Two customers order the last item at the same time,Done,keremmozakca,orders,2026-12-29,2026-12-29,0,0,5,59,2026-11-24 20:35:30,2026-12-29 03:25:12,https://github.com/GKB-Ninja/TechOne/issues/9
+10,"ORDER-03 Simulated payment, delivery and order history",Done,beytullaharslannn,orders,2026-12-22,2026-12-28,6,0,5,55,2026-11-24 20:35:59,2026-12-28 23:40:42,https://github.com/GKB-Ninja/TechOne/issues/10
+11,RETURN-01 Customer requests a return,Done,keremmozakca,returns,2026-12-28,2026-12-29,1,0,10,57,2026-11-24 20:37:08,2026-12-29 01:57:50,https://github.com/GKB-Ninja/TechOne/issues/11
+13,RETURN-03 Only staff can approve or reject returns,Done,beytullaharslannn,returns,2026-12-29,2026-12-29,0,0,5,61,2026-11-24 20:39:18,2026-12-29 15:03:38,https://github.com/GKB-Ninja/TechOne/issues/13
+14,RETURN-04 Approved return restores item to stock,Done,GKB-Ninja,returns,2026-12-29,2026-12-29,0,0,6,63,2026-11-24 20:40:14,2026-12-29 17:30:38,https://github.com/GKB-Ninja/TechOne/issues/14
+15,RETURN-05 Return status lifecycle and tracking,Done,beytullaharslannn,returns,2026-12-29,2026-12-29,0,0,6,58,2026-11-24 20:40:31,2026-12-29 02:41:25,https://github.com/GKB-Ninja/TechOne/issues/15
+16,"KANBAN-01 Board rules, Definition of Done and flow tracking",Done,beytullaharslannn,process,2026-11-24,2026-12-08,14,0,5,20,2026-11-24 21:04:04,2026-11-24 22:31:51,https://github.com/GKB-Ninja/TechOne/issues/16
+17,USER-01 Customer and staff accounts,Done,keremmozakca,users,2026-12-09,2026-12-15,6,0,4,46,2026-11-24 21:06:17,2026-12-15 01:07:02,https://github.com/GKB-Ninja/TechOne/issues/17
+18,DESIGN-01 UML diagrams and architecture,Done,beytullaharslannn,design,2026-12-02,2026-12-09,7,0,6,29,2026-11-24 21:07:06,2026-12-09 18:17:19,https://github.com/GKB-Ninja/TechOne/issues/18
+19,REQUIREMENTS-03 Scenarios and second elicitation round,Done,beytullaharslannn,requirements,2026-12-18,2026-12-20,2,0,4,53,2026-11-24 21:07:41,2026-12-20 17:59:56,https://github.com/GKB-Ninja/TechOne/issues/19
+21,"KANBAN-02 Add AI usage log, weekly notes and dependency map to the repo",Done,beytullaharslannn,process,2026-11-25,2026-11-27,2,0,4,22,2026-11-24 23:10:52,2026-11-27 20:52:21,https://github.com/GKB-Ninja/TechOne/issues/21
+26,"SCOPE-01 Scope, MVP, feasibility, risk register and proposal",Done,GKB-Ninja,requirements,2026-12-09,2026-12-13,4,0,9,44 50,2026-12-01 21:55:36,2026-12-13 21:26:35,https://github.com/GKB-Ninja/TechOne/issues/26
+27,SETUP-04 CI reports coverage and builds a versioned image,Done,beytullaharslannn,devops,2026-12-15,2026-12-16,1,0,8,47 48,2026-12-01 22:05:53,2026-12-16 20:41:35,https://github.com/GKB-Ninja/TechOne/issues/27
+30,KANBAN-03 Review and fix the board and repo docs against the project document,Done,GKB-Ninja,process expedite,2026-12-04,2026-12-08,4,0,6,31,2026-12-04 02:05:54,2026-12-08 22:55:24,https://github.com/GKB-Ninja/TechOne/issues/30
+33,REPORT-02 Final report and evidence index,In Progress,GKB-Ninja,process,2026-12-30,,,6,0,,2026-12-08 05:26:50,,https://github.com/GKB-Ninja/TechOne/issues/33
+34,"REQUIREMENTS-04 SRS, independent review and change log",Done,keremmozakca,requirements,2026-12-29,2026-12-29,0,0,5,62,2026-12-08 05:33:19,2026-12-29 17:19:04,https://github.com/GKB-Ninja/TechOne/issues/34
+35,SETUP-05 Deploy to the test environment,Done,beytullaharslannn,devops,2026-12-16,2026-12-18,2,0,5,52,2026-12-08 17:44:18,2026-12-18 00:34:06,https://github.com/GKB-Ninja/TechOne/issues/35
+36,RETURN-06 Category-specific return rules (requirement change),Done,keremmozakca,returns,2026-12-29,2026-12-30,1,0,6,66,2026-12-08 20:45:13,2026-12-30 05:08:39,https://github.com/GKB-Ninja/TechOne/issues/36
+37,TEST-02 Defect analysis and fault-injection check,Done,beytullaharslannn,testing,2026-12-20,2026-12-28,8,0,4,54,2026-12-08 20:49:38,2026-12-28 22:47:03,https://github.com/GKB-Ninja/TechOne/issues/37
+38,"TEST-01 Acceptance, integration and NFR checks",Done,GKB-Ninja,testing,2026-12-29,2026-12-30,1,0,4,64 65,2026-12-08 21:00:23,2026-12-30 01:04:12,https://github.com/GKB-Ninja/TechOne/issues/38
+39,"RELEASE-01 Release, rollback and independent setup",Done,beytullaharslannn,devops,2026-12-30,2026-12-30,0,0,6,71 72,2026-12-08 21:03:58,2026-12-30 21:22:06,https://github.com/GKB-Ninja/TechOne/issues/39
+42,UI-01 Customer pages,Done,keremmozakca,ui,2026-12-30,2026-12-30,0,0,9,68 69,2026-12-13 18:19:46,2026-12-30 08:55:26,https://github.com/GKB-Ninja/TechOne/issues/42
+43,UI-02 Staff pages,Done,GKB-Ninja,ui,2026-12-30,2026-12-30,0,0,7,70,2026-12-13 18:31:52,2026-12-30 18:37:37,https://github.com/GKB-Ninja/TechOne/issues/43

@@ -1,6 +1,6 @@
 # Project proposal: TechOne
 
-Card: SCOPE-01 (#26). Version 12, 2026-12-30.
+Card: SCOPE-01 (#26). Version 13, 2027-01-01.
 
 Assignment asks each team to submit a concise proposal for scope approval. When the instructor replies, we record it in [scope.md](scope.md#instructor-decisions-that-affect-the-scope) and keep a copy of the messages in `docs/evidence/instructor/`. To keep this file short, the details live in the linked documents.
 
@@ -22,7 +22,7 @@ Kanban has no fixed roles. Every member does requirements work, tests, implement
 
 ## Client
 
-A small technology retailer selling a small range of products, such as laptops, displays and accessories. The client is simulated: no real company is behind it. Team members take turns playing the retailer's owner (Kerem Özakça in session 1 and the question during ORDER-01, Gökhan Koray Bülbül in session 2, the question during RETURN-03 and the review of the SRS in REQUIREMENTS-04, Beytullah Arslan in the question round during REQUIREMENTS-02). On 2026-12-09 the instructor told us in person that a team member may play the client ([scope.md, Instructor decisions](scope.md#instructor-decisions-that-affect-the-scope)). REQUIREMENTS-01 (#4) records the full client profile in `docs/client.md`.
+A small technology retailer selling a small range of products, such as laptops, displays and accessories. The client is simulated: no real company is behind it. Team members take turns playing the retailer's owner; [client.md](client.md) says who did in each session. On 2026-12-09 the instructor told us in person that a team member may play the client ([scope.md, Instructor decisions](scope.md#instructor-decisions-that-affect-the-scope)). REQUIREMENTS-01 (#4) records the full client profile in `docs/client.md`.
 
 ## Problem and expected value
 
@@ -159,3 +159,4 @@ The topic's change challenge: a different return eligibility rule for one produc
 | 10 | 2026-12-30 | UI-01: CR-12 leaves the deferred list, because it is built as change CH-2, as in `scope.md` |
 | 11 | 2026-12-30 | UI-01: the browser pages leave the deferred list (change CH-3), as in `scope.md` |
 | 12 | 2026-12-30 | UI-02: both browser pages are built |
+| 13 | 2027-01-01 | REPORT-02: who played the owner is now only in `client.md`, because the list here was behind |

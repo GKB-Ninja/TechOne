@@ -1,7 +1,9 @@
 # TechOne
 Small online technology store: product catalogue, stock that can't be oversold, simulated orders, and return requests that only staff can approve and restock.
 
-What is in and out of scope, and why: [docs/scope.md](docs/scope.md).
+- **Use it:** [install a release](#install-a-release), then follow the [quick-start guide](docs/quick-start.md) for customers and staff.
+- **Read about it:** the [final report](docs/final-report.md), and the [evidence index](docs/evidence-index.md) with a link to everything else.
+- **Scope:** what is in and out, and why, is in [docs/scope.md](docs/scope.md).
 
 ## Tech stack
 
@@ -270,6 +272,9 @@ Every pull request is built and tested automatically. A pull request can only be
 
 ## Project documents
 
+- [Evidence index](docs/evidence-index.md): the release to grade, and one link to every kind of evidence
+- [Final report](docs/final-report.md): scope, decisions, deviations, requirement changes, test results, contributions, limitations and what we learned
+- [Quick-start guide](docs/quick-start.md): how customers and staff use the pages
 - [Proposal](docs/proposal.md): team, method, client, MVP, stack, candidate requirements, how we get feedback, for scope approval
 - [Scope](docs/scope.md): problem, system boundary, interfaces, MVP, deferred and out-of-scope features, feasibility, instructor decisions
 - [Client and stakeholders](docs/client.md): the simulated client, its goals, operating context, and who decides what

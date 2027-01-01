@@ -1,12 +1,12 @@
 # Test report
 
-Card: TEST-01 (#38). Version 6, 2026-12-30.
+Card: TEST-01 (#38). Version 7, 2027-01-01.
 
 The checks of the whole workflow: the acceptance scenarios, the integration tests and the non-functional requirements (NFRs), with their results (assignment sections 3 and 7). The unit tests of each rule are in the [traceability matrix](traceability.md) and the [TDD log](tdd-log.md).
 
 | Check | Result |
 |---|---|
-| [Acceptance scenarios](#acceptance-scenarios) | **All 7 pass.** They run automatically on every pull request and on `main` (AT-1 to AT-6 in the [`main` run](https://github.com/GKB-Ninja/TechOne/actions/runs/52614371316) at aa7c882: 626 tests, none failed or skipped; AT-7, added by RETURN-06, in its [regression run](https://github.com/GKB-Ninja/TechOne/actions/runs/52650738645) at 1423f19: 633 tests, none failed or skipped) |
+| [Acceptance scenarios](#acceptance-scenarios) | **All 7 pass.** They run automatically on every pull request and on `main` (AT-1 to AT-6 in the [`main` run](https://github.com/GKB-Ninja/TechOne/actions/runs/52614371316) at aa7c882: 626 tests, none failed or skipped; AT-7, added by RETURN-06, in its [regression run](https://github.com/GKB-Ninja/TechOne/actions/runs/52650738645) at 1423f19: 633 tests, none failed or skipped). All 7 also pass on the release commit of `v1.0.0`, in [run #240](https://github.com/GKB-Ninja/TechOne/actions/runs/52801482121): 652 tests, none failed or skipped |
 | [Integration tests](#integration-tests) | 7 test classes against PostgreSQL 17, run in the same CI job |
 | [NFR-1](#nfr-1-response-time-on-the-busiest-day) response time | **Met:** every request was answered within 2 seconds, and none got a 5xx error |
 | [NFR-2](#nfr-2-a-new-staff-member-finishes-a-first-return) first return by new staff | **Met:** both participants finished within 5 minutes, without help with the page |
@@ -117,7 +117,7 @@ How it was measured:
 | `POST /returns/<id>/record` | `RecordItemHandlerTest.onlyStaffRecordTheItem` |
 | `GET /returns/waiting` | `ReturnListsTest.onlyStaffSeeTheWaitingList` |
 
-**Passwords in the repository.** Searched on 2026-12-29 in the files at 7c08466 and in the history of all branches:
+**Passwords in the repository.** Searched on 2026-12-29 in the files at 7c08466 and in the history of all branches, and again on 2026-12-31 at 0f7a59f, with the same result (REPORT-02):
 
 ```
 git grep -nE 'pbkdf2-sha256\$[0-9]+\$[A-Za-z0-9+/=]{8,}'
@@ -155,3 +155,4 @@ With a test database, `mvn verify` runs the acceptance and integration tests wit
 | 4 | 2026-12-30 | UI-01, change CH-2: AT-5 also checks that the refusal names the mouse and its stock; `JdbcOrderRepositoryTest` has 7 tests |
 | 5 | 2026-12-30 | UI-01, change CH-3: NFR-2 waits for the staff pages (UI-02), which are back in this version |
 | 6 | 2026-12-30 | UI-02, change CH-3: `PagesTest`, NFR-2 measured on the staff page and met, and why the acceptance tests stay at API level |
+| 7 | 2027-01-01 | REPORT-02: the acceptance scenarios name their run on `v1.0.0`; the search for passwords was repeated |
