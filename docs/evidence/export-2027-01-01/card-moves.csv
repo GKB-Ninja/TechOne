@@ -1,0 +1,203 @@
+time,card,id,from,to,moved by
+2026-11-24 20:14:21,1,SETUP-01,,Backlog,beytullaharslannn
+2026-11-24 20:14:26,1,SETUP-01,Backlog,Ready,beytullaharslannn
+2026-11-24 20:14:27,1,SETUP-01,Ready,Backlog,beytullaharslannn
+2026-11-24 20:14:29,1,SETUP-01,Done,Backlog,beytullaharslannn
+2026-11-24 20:14:30,1,SETUP-01,Backlog,Done,beytullaharslannn
+2026-11-24 20:15:24,2,SETUP-02,,Backlog,beytullaharslannn
+2026-11-24 20:15:59,3,SETUP-03,,Backlog,beytullaharslannn
+2026-11-24 20:23:49,4,REQUIREMENTS-01,,Backlog,beytullaharslannn
+2026-11-24 20:26:32,5,REQUIREMENTS-02,,Backlog,beytullaharslannn
+2026-11-24 20:32:12,6,CATALOG-01,,Backlog,beytullaharslannn
+2026-11-24 20:33:15,7,INVENTORY-01,,Backlog,beytullaharslannn
+2026-11-24 20:34:55,8,ORDER-01,,Backlog,beytullaharslannn
+2026-11-24 20:35:33,9,ORDER-02,,Backlog,beytullaharslannn
+2026-11-24 20:36:03,10,ORDER-03,,Backlog,beytullaharslannn
+2026-11-24 20:37:12,11,RETURN-01,,Backlog,beytullaharslannn
+2026-11-24 20:39:20,13,RETURN-03,,Backlog,beytullaharslannn
+2026-11-24 20:39:37,1,SETUP-01,Backlog,Ready,beytullaharslannn
+2026-11-24 20:39:37,5,REQUIREMENTS-02,Backlog,Ready,beytullaharslannn
+2026-11-24 20:39:39,2,SETUP-02,Backlog,Ready,beytullaharslannn
+2026-11-24 20:39:39,3,SETUP-03,Backlog,Ready,beytullaharslannn
+2026-11-24 20:39:39,6,CATALOG-01,Backlog,Ready,beytullaharslannn
+2026-11-24 20:39:41,7,INVENTORY-01,Backlog,Ready,beytullaharslannn
+2026-11-24 20:39:42,5,REQUIREMENTS-02,Ready,Backlog,beytullaharslannn
+2026-11-24 20:39:42,7,INVENTORY-01,Ready,Backlog,beytullaharslannn
+2026-11-24 20:39:43,2,SETUP-02,Ready,Backlog,beytullaharslannn
+2026-11-24 20:39:43,6,CATALOG-01,Ready,Backlog,beytullaharslannn
+2026-11-24 20:39:45,1,SETUP-01,Ready,Backlog,beytullaharslannn
+2026-11-24 20:39:45,3,SETUP-03,Ready,Backlog,beytullaharslannn
+2026-11-24 20:40:17,14,RETURN-04,,Backlog,beytullaharslannn
+2026-11-24 20:40:34,15,RETURN-05,,Backlog,beytullaharslannn
+2026-11-24 21:04:08,16,KANBAN-01,,Backlog,beytullaharslannn
+2026-11-24 21:04:14,16,KANBAN-01,Backlog,Ready,beytullaharslannn
+2026-11-24 21:04:20,16,KANBAN-01,Ready,In Progress,beytullaharslannn
+2026-11-24 21:06:19,17,USER-01,,Backlog,beytullaharslannn
+2026-11-24 21:07:08,18,DESIGN-01,,Backlog,beytullaharslannn
+2026-11-24 21:07:44,19,REQUIREMENTS-03,,Backlog,beytullaharslannn
+2026-11-24 21:46:32,16,KANBAN-01,In Progress,Ready,github-project-automation
+2026-11-24 21:47:50,16,KANBAN-01,Ready,In Progress,beytullaharslannn
+2026-11-24 21:48:18,16,KANBAN-01,In Progress,Review,beytullaharslannn
+2026-11-24 21:58:06,16,KANBAN-01,Review,In Progress,github-project-automation
+2026-11-24 21:58:22,16,KANBAN-01,In Progress,Review,GKB-Ninja
+2026-11-24 22:06:30,16,KANBAN-01,Review,In Progress,github-project-automation
+2026-11-24 22:17:54,16,KANBAN-01,In Progress,Review,beytullaharslannn
+2026-11-24 22:31:54,16,KANBAN-01,Review,Done,github-project-automation
+2026-11-24 22:38:26,4,REQUIREMENTS-01,Backlog,Ready,GKB-Ninja
+2026-11-24 22:43:02,1,SETUP-01,Backlog,Ready,GKB-Ninja
+2026-11-24 23:10:55,21,KANBAN-02,,Backlog,GKB-Ninja
+2026-11-24 23:11:36,21,KANBAN-02,Backlog,Ready,beytullaharslannn
+2026-11-24 23:13:25,21,KANBAN-02,Ready,In Progress,beytullaharslannn
+2026-11-24 23:13:40,21,KANBAN-02,In Progress,Ready,beytullaharslannn
+2026-11-25 18:30:44,21,KANBAN-02,Ready,In Progress,beytullaharslannn
+2026-11-25 19:05:31,21,KANBAN-02,In Progress,Ready,github-project-automation
+2026-11-25 19:07:13,21,KANBAN-02,Ready,Review,beytullaharslannn
+2026-11-27 12:41:02,1,SETUP-01,Ready,In Progress,beytullaharslannn
+2026-11-27 12:45:04,2,SETUP-02,Backlog,Ready,beytullaharslannn
+2026-11-27 12:53:21,1,SETUP-01,In Progress,Ready,beytullaharslannn
+2026-11-27 12:55:36,1,SETUP-01,Ready,In Progress,beytullaharslannn
+2026-11-27 20:52:25,21,KANBAN-02,Review,Done,github-project-automation
+2026-11-27 21:28:35,2,SETUP-02,Ready,In Progress,GKB-Ninja
+2026-11-28 01:22:52,2,SETUP-02,In Progress,Review,GKB-Ninja
+2026-11-28 01:25:55,2,SETUP-02,Review,In Progress,GKB-Ninja
+2026-11-28 03:21:29,2,SETUP-02,In Progress,Review,GKB-Ninja
+2026-11-29 15:20:26,1,SETUP-01,In Progress,Review,beytullaharslannn
+2026-11-29 15:21:28,2,SETUP-02,Review,Done,github-project-automation
+2026-11-29 15:39:44,3,SETUP-03,Backlog,Ready,beytullaharslannn
+2026-11-29 15:52:27,3,SETUP-03,Ready,In Progress,beytullaharslannn
+2026-11-29 17:22:46,3,SETUP-03,In Progress,Review,beytullaharslannn
+2026-12-01 19:44:41,3,SETUP-03,Review,Done,GKB-Ninja
+2026-12-01 21:55:39,26,SCOPE-01,,Backlog,beytullaharslannn
+2026-12-01 21:55:55,26,SCOPE-01,Backlog,Ready,beytullaharslannn
+2026-12-01 21:56:58,17,USER-01,Backlog,Ready,beytullaharslannn
+2026-12-01 21:57:52,18,DESIGN-01,Backlog,Ready,beytullaharslannn
+2026-12-01 22:05:56,27,SETUP-04,,Backlog,beytullaharslannn
+2026-12-01 22:06:00,27,SETUP-04,Backlog,Ready,beytullaharslannn
+2026-12-02 17:53:27,6,CATALOG-01,Backlog,Ready,beytullaharslannn
+2026-12-02 17:53:27,18,DESIGN-01,Ready,In Progress,beytullaharslannn
+2026-12-02 19:00:33,18,DESIGN-01,In Progress,Review,beytullaharslannn
+2026-12-02 19:07:16,6,CATALOG-01,Ready,In Progress,beytullaharslannn
+2026-12-03 16:07:51,1,SETUP-01,Review,Done,beytullaharslannn
+2026-12-04 02:05:58,30,KANBAN-03,,Backlog,GKB-Ninja
+2026-12-04 02:06:17,30,KANBAN-03,Backlog,In Progress,GKB-Ninja
+2026-12-05 17:16:40,1,SETUP-01,Done,Review,GKB-Ninja
+2026-12-05 17:16:43,1,SETUP-01,Review,Done,GKB-Ninja
+2026-12-08 05:26:51,33,REPORT-02,,Backlog,GKB-Ninja
+2026-12-08 05:33:21,34,REQUIREMENTS-04,,Backlog,GKB-Ninja
+2026-12-08 17:44:20,35,SETUP-05,,Backlog,GKB-Ninja
+2026-12-08 20:45:14,36,RETURN-06,,Backlog,GKB-Ninja
+2026-12-08 20:49:41,37,TEST-02,,Backlog,GKB-Ninja
+2026-12-08 21:00:24,38,TEST-01,,Backlog,GKB-Ninja
+2026-12-08 21:03:59,39,RELEASE-01,,Backlog,GKB-Ninja
+2026-12-08 22:45:25,30,KANBAN-03,In Progress,Review,GKB-Ninja
+2026-12-08 22:55:26,30,KANBAN-03,Review,Done,github-project-automation
+2026-12-09 00:11:07,18,DESIGN-01,Review,In Progress,github-project-automation
+2026-12-09 00:14:17,18,DESIGN-01,In Progress,Review,beytullaharslannn
+2026-12-09 06:49:02,26,SCOPE-01,Ready,In Progress,GKB-Ninja
+2026-12-09 15:59:19,6,CATALOG-01,In Progress,Review,beytullaharslannn
+2026-12-09 18:17:21,18,DESIGN-01,Review,Done,github-project-automation
+2026-12-12 14:24:27,17,USER-01,Ready,In Progress,keremmozakca
+2026-12-12 23:35:36,6,CATALOG-01,Review,Done,github-project-automation
+2026-12-13 18:19:48,42,UI-01,,Backlog,GKB-Ninja
+2026-12-13 18:31:53,43,UI-02,,Backlog,GKB-Ninja
+2026-12-13 20:03:34,26,SCOPE-01,In Progress,Review,GKB-Ninja
+2026-12-13 21:26:38,26,SCOPE-01,Review,Done,github-project-automation
+2026-12-15 01:07:01,17,USER-01,In Progress,Done,keremmozakca
+2026-12-15 01:07:05,17,USER-01,Review,Done,github-project-automation
+2026-12-15 01:07:06,17,USER-01,Done,Review,keremmozakca
+2026-12-15 01:07:19,17,USER-01,Done,Review,keremmozakca
+2026-12-15 20:38:20,4,REQUIREMENTS-01,Ready,In Progress,GKB-Ninja
+2026-12-15 22:29:47,8,ORDER-01,Backlog,Ready,GKB-Ninja
+2026-12-15 22:29:50,7,INVENTORY-01,Backlog,Ready,GKB-Ninja
+2026-12-15 22:30:03,19,REQUIREMENTS-03,Backlog,Ready,GKB-Ninja
+2026-12-15 22:30:39,35,SETUP-05,Backlog,Ready,GKB-Ninja
+2026-12-15 22:32:30,27,SETUP-04,Ready,In Progress,beytullaharslannn
+2026-12-15 22:53:52,5,REQUIREMENTS-02,Backlog,Ready,GKB-Ninja
+2026-12-16 18:33:02,4,REQUIREMENTS-01,In Progress,Review,GKB-Ninja
+2026-12-16 18:45:08,17,USER-01,Review,Done,beytullaharslannn
+2026-12-16 18:48:28,27,SETUP-04,In Progress,Review,beytullaharslannn
+2026-12-16 20:41:35,27,SETUP-04,Review,Done,beytullaharslannn
+2026-12-16 20:45:57,35,SETUP-05,Ready,In Progress,beytullaharslannn
+2026-12-17 02:20:53,8,ORDER-01,Ready,In Progress,keremmozakca
+2026-12-17 03:32:50,8,ORDER-01,In Progress,Review,keremmozakca
+2026-12-17 20:53:15,4,REQUIREMENTS-01,Review,Done,github-project-automation
+2026-12-17 21:20:30,35,SETUP-05,In Progress,Review,beytullaharslannn
+2026-12-17 22:03:50,8,ORDER-01,Review,In Progress,keremmozakca
+2026-12-17 22:37:07,8,ORDER-01,In Progress,Review,keremmozakca
+2026-12-17 23:25:18,8,ORDER-01,Review,Done,github-project-automation
+2026-12-18 00:34:08,35,SETUP-05,Review,Done,github-project-automation
+2026-12-18 00:36:12,19,REQUIREMENTS-03,Ready,In Progress,beytullaharslannn
+2026-12-19 23:24:07,19,REQUIREMENTS-03,In Progress,Review,beytullaharslannn
+2026-12-20 17:59:59,19,REQUIREMENTS-03,Review,Done,github-project-automation
+2026-12-20 18:03:00,7,INVENTORY-01,Ready,In Progress,GKB-Ninja
+2026-12-20 18:03:51,5,REQUIREMENTS-02,Ready,In Progress,beytullaharslannn
+2026-12-20 18:04:34,5,REQUIREMENTS-02,In Progress,Ready,beytullaharslannn
+2026-12-20 18:05:08,10,ORDER-03,Backlog,Ready,beytullaharslannn
+2026-12-20 18:05:09,9,ORDER-02,Backlog,Ready,beytullaharslannn
+2026-12-20 18:05:15,37,TEST-02,Backlog,Ready,beytullaharslannn
+2026-12-20 18:05:37,37,TEST-02,Ready,Backlog,beytullaharslannn
+2026-12-20 18:05:39,9,ORDER-02,Ready,Backlog,beytullaharslannn
+2026-12-20 18:05:41,10,ORDER-03,Ready,Backlog,beytullaharslannn
+2026-12-20 19:05:11,5,REQUIREMENTS-02,Ready,In Progress,keremmozakca
+2026-12-20 19:10:55,37,TEST-02,Backlog,Ready,beytullaharslannn
+2026-12-20 19:10:56,9,ORDER-02,Backlog,Ready,beytullaharslannn
+2026-12-20 19:10:59,10,ORDER-03,Backlog,Ready,beytullaharslannn
+2026-12-20 19:11:22,11,RETURN-01,Backlog,Ready,beytullaharslannn
+2026-12-20 19:11:45,15,RETURN-05,Backlog,Ready,beytullaharslannn
+2026-12-20 19:19:28,37,TEST-02,Ready,In Progress,beytullaharslannn
+2026-12-21 18:50:36,37,TEST-02,In Progress,Review,beytullaharslannn
+2026-12-22 21:29:37,10,ORDER-03,Ready,In Progress,beytullaharslannn
+2026-12-28 00:07:25,5,REQUIREMENTS-02,In Progress,Review,keremmozakca
+2026-12-28 00:12:03,11,RETURN-01,Ready,In Progress,keremmozakca
+2026-12-28 22:47:08,37,TEST-02,Review,Done,github-project-automation
+2026-12-28 23:20:31,10,ORDER-03,In Progress,Review,beytullaharslannn
+2026-12-28 23:40:44,10,ORDER-03,Review,Done,github-project-automation
+2026-12-29 00:37:21,5,REQUIREMENTS-02,Review,Done,github-project-automation
+2026-12-29 00:49:37,15,RETURN-05,Ready,Backlog,GKB-Ninja
+2026-12-29 01:52:09,11,RETURN-01,In Progress,Review,keremmozakca
+2026-12-29 01:57:52,11,RETURN-01,Review,Done,github-project-automation
+2026-12-29 02:03:49,9,ORDER-02,Ready,In Progress,keremmozakca
+2026-12-29 02:03:58,15,RETURN-05,Backlog,Ready,beytullaharslannn
+2026-12-29 02:04:23,15,RETURN-05,Ready,In Progress,beytullaharslannn
+2026-12-29 02:31:02,15,RETURN-05,In Progress,Review,beytullaharslannn
+2026-12-29 02:41:37,15,RETURN-05,Review,Done,github-project-automation
+2026-12-29 02:44:01,13,RETURN-03,Backlog,Ready,beytullaharslannn
+2026-12-29 02:44:09,13,RETURN-03,Ready,In Progress,beytullaharslannn
+2026-12-29 03:15:02,9,ORDER-02,In Progress,Review,keremmozakca
+2026-12-29 03:25:13,9,ORDER-02,Review,Done,github-project-automation
+2026-12-29 03:29:27,34,REQUIREMENTS-04,Backlog,Ready,keremmozakca
+2026-12-29 03:29:59,34,REQUIREMENTS-04,Ready,In Progress,keremmozakca
+2026-12-29 03:50:40,7,INVENTORY-01,In Progress,Review,GKB-Ninja
+2026-12-29 13:54:18,7,INVENTORY-01,Review,Done,github-project-automation
+2026-12-29 14:06:02,13,RETURN-03,In Progress,Review,beytullaharslannn
+2026-12-29 15:03:39,13,RETURN-03,Review,Done,github-project-automation
+2026-12-29 15:06:09,14,RETURN-04,Backlog,Ready,GKB-Ninja
+2026-12-29 15:06:13,14,RETURN-04,Ready,In Progress,GKB-Ninja
+2026-12-29 15:30:50,34,REQUIREMENTS-04,In Progress,Review,keremmozakca
+2026-12-29 17:14:05,14,RETURN-04,In Progress,Review,GKB-Ninja
+2026-12-29 17:19:06,34,REQUIREMENTS-04,Review,Done,github-project-automation
+2026-12-29 17:30:40,14,RETURN-04,Review,Done,github-project-automation
+2026-12-29 17:39:06,36,RETURN-06,Backlog,Ready,keremmozakca
+2026-12-29 17:39:25,36,RETURN-06,Ready,In Progress,keremmozakca
+2026-12-29 17:40:45,38,TEST-01,Backlog,Ready,GKB-Ninja
+2026-12-29 17:41:02,38,TEST-01,Ready,In Progress,GKB-Ninja
+2026-12-29 20:01:58,38,TEST-01,In Progress,Review,GKB-Ninja
+2026-12-30 00:23:45,38,TEST-01,Review,In Progress,GKB-Ninja
+2026-12-30 00:52:36,38,TEST-01,In Progress,Review,GKB-Ninja
+2026-12-30 01:04:14,38,TEST-01,Review,Done,github-project-automation
+2026-12-30 04:19:23,36,RETURN-06,In Progress,Review,keremmozakca
+2026-12-30 05:08:41,36,RETURN-06,Review,Done,github-project-automation
+2026-12-30 06:21:13,42,UI-01,Backlog,Ready,keremmozakca
+2026-12-30 06:21:46,42,UI-01,Ready,In Progress,keremmozakca
+2026-12-30 07:58:21,42,UI-01,In Progress,Review,keremmozakca
+2026-12-30 08:55:27,42,UI-01,Review,Done,github-project-automation
+2026-12-30 15:06:54,43,UI-02,Backlog,Ready,GKB-Ninja
+2026-12-30 15:07:10,43,UI-02,Ready,In Progress,GKB-Ninja
+2026-12-30 18:07:24,43,UI-02,In Progress,Review,GKB-Ninja
+2026-12-30 18:37:40,43,UI-02,Review,Done,github-project-automation
+2026-12-30 18:38:13,39,RELEASE-01,Backlog,Ready,beytullaharslannn
+2026-12-30 18:38:29,39,RELEASE-01,Ready,In Progress,beytullaharslannn
+2026-12-30 19:48:25,39,RELEASE-01,In Progress,Review,beytullaharslannn
+2026-12-30 21:22:08,39,RELEASE-01,Review,Done,github-project-automation
+2026-12-30 21:23:43,33,REPORT-02,Backlog,Ready,GKB-Ninja
+2026-12-30 21:23:57,33,REPORT-02,Ready,In Progress,GKB-Ninja

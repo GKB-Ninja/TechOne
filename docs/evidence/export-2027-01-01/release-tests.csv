@@ -1,0 +1,42 @@
+test class (com.techone),level,runs,failures,errors,skipped,seconds
+BuildSetupTest,unit or handler,1,0,0,0,0.002
+HealthHandlerTest,unit or handler,3,0,0,0,0.539
+PageHandlerTest,unit or handler,11,0,0,0,0.238
+TestDatabaseTest,unit or handler,1,0,0,0,1.058
+acceptance.AccessProtectionTest,acceptance,9,0,0,0,1.425
+acceptance.MainWorkflowTest,acceptance,7,0,0,0,5.368
+acceptance.PagesTest,acceptance,3,0,0,0,0.568
+catalog.CatalogHandlerTest,unit or handler,3,0,0,0,0.015
+catalog.CatalogServiceTest,unit or handler,3,0,0,0,0.002
+catalog.InventoryServiceTest,unit or handler,8,0,0,0,0.007
+catalog.JdbcProductRepositoryTest,integration,2,0,0,0,0.049
+catalog.StockChangeDatabaseTest,integration,129,0,0,0,7.334
+catalog.StockHandlerTest,unit or handler,9,0,0,0,1.654
+nfr.ResponseTimeCheckTest,unit or handler,3,0,0,0,0.034
+order.JdbcOrderRepositoryTest,integration,7,0,0,0,0.430
+order.LastUnitTest,integration,100,0,0,0,3.125
+order.OrderHandlerTest,unit or handler,11,0,0,0,0.040
+order.OrderServiceTest,unit or handler,16,0,0,0,0.020
+order.OrderStepHandlerTest,unit or handler,7,0,0,0,0.039
+order.OrderStepsTest,unit or handler,4,0,0,0,0.006
+returns.JdbcReturnRepositoryTest,integration,9,0,0,0,0.715
+returns.LaptopWindowTest,unit or handler,4,0,0,0,0.004
+returns.OneRequestPerLineTest,unit or handler,6,0,0,0,0.007
+returns.RecordItemHandlerTest,unit or handler,18,0,0,0,0.112
+returns.RecordItemTest,unit or handler,13,0,0,0,0.012
+returns.ReturnDecisionHandlerTest,unit or handler,14,0,0,0,0.066
+returns.ReturnDecisionTest,unit or handler,16,0,0,0,0.019
+returns.ReturnEligibilityTest,unit or handler,4,0,0,0,0.002
+returns.ReturnHandlerTest,unit or handler,8,0,0,0,0.062
+returns.ReturnHistoryTest,unit or handler,6,0,0,0,0.004
+returns.ReturnListsTest,unit or handler,9,0,0,0,0.083
+returns.ReturnStepsDatabaseTest,integration,155,0,0,0,19.57
+returns.ReturnStepsTest,unit or handler,26,0,0,0,0.028
+returns.ReturnWindowTest,unit or handler,3,0,0,0,0.003
+user.AccessTest,unit or handler,3,0,0,0,0.010
+user.JdbcUserRepositoryTest,integration,2,0,0,0,0.853
+user.PasswordHasherTest,unit or handler,4,0,0,0,0.893
+user.SessionsTest,unit or handler,3,0,0,0,0.004
+user.SignInHandlerTest,unit or handler,4,0,0,0,0.800
+user.SignInServiceTest,unit or handler,4,0,0,0,1.406
+user.StaffOnlyTest,unit or handler,4,0,0,0,0.040
