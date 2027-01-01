@@ -1,6 +1,6 @@
 # DESIGN-01 Architecture note
 
-Card: DESIGN-01. Status: v19, for team review.
+Card: DESIGN-01. Status: v20, for team review.
 
 ## Diagrams and requirements
 
@@ -53,6 +53,20 @@ RETURN-05 follows the state diagram, and `ReturnStatusChange` is the class in th
 INVENTORY-01's `StockHandler` and `InventoryService` have the names in the overview diagram. The diagram's `ProductRepository` is two interfaces in the code: `ProductRepository` only reads, for the public catalogue, and `StockRepository` changes the stock. `JdbcProductRepository` implements both.
 
 REQUIREMENTS-04 also took out what the code never had: `Product` has no `description` (`V2__catalog.sql`), and there is no `DeliveryGateway`. Staff send the delivery service's message instead (D10), so the overview shows the delivery gateway as not built. Every other class in the overview is in the code. The overview doesn't draw every handler: the order steps are in D10, and the waiting list and the staff decisions in D11.
+
+### Check against v1.0.0
+
+On 2026-12-31 all six diagrams were compared with the code of `v1.0.0` (REPORT-02). The use case diagram, the request-return sequence and the state diagram match it. In the other three these differences are left. They don't change what the diagrams explain, so they are written down here instead of drawn again:
+
+| Diagram | It shows | The code |
+|---|---|---|
+| Class | `Payment` and `Delivery` as simulated classes | has neither as a class or a table. A payment is one call, `PaymentGateway.charge`, and the delivery time is `delivered_at` on the order |
+| Class | `totalAmount` on `Order` | doesn't save a total. `OrderService` adds up the lines when it charges the order |
+| Class | `markPaid`, `markShipped` and `markDelivered` on `Order` | changes the status in one place, `OrderTransaction.changeStatus` (D10), like the steps of a return |
+| Class | `Category` as a class | has a `category` table, but only the category's name on `Product`. `ReturnPolicy` goes by that name (D4) |
+| Place order | `reserveStock` answers with the updated rows, and `charge` with a receipt | `reserve` answers with the price, or with nothing when there isn't enough stock. `charge` answers nothing |
+| Place order | the name and stock of a short product noted inside the loop | reads them after the loop, so a product on two lines is named once, with the stock it had before the order (review of PR #68) |
+| Overview | only `ReturnService` using the `Clock` | `OrderService` uses it too, for the delivery time |
 
 ## Responsibilities
 
@@ -190,3 +204,4 @@ Each answer must come from the client or the instructor. The simulated client co
 | v17 | 2026-12-30 | UI-01, change CH-2: page 3 notes every short line in the loop and the 409 names each short product with its stock (SR-7) |
 | v18 | 2026-12-30 | UI-01, change CH-3: the pages in D2, and `PageHandler` on page 6 |
 | v19 | 2026-12-30 | UI-02, change CH-3: the staff page in D2, and both pages on page 6 |
+| v20 | 2027-01-01 | REPORT-02: all six diagrams compared with the code of `v1.0.0`, and the small differences that are left explained under [Check against v1.0.0](#check-against-v100) |
