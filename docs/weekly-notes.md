@@ -24,7 +24,7 @@ Numbers (2026-12-23 to 2026-12-29):
 Blocked cards and what they wait for: none marked. RELEASE-01 (#39) waits in Backlog for TEST-01 and RETURN-06, and REPORT-02 (#33) waits for RELEASE-01.
 
 Rule breaches noticed (card or PR, which rule, action):
-- Weekly notes: the notes of the checks on 2026-12-15 and 2026-12-22 only came to GitHub on 2026-12-29, because those weeks were busy. Action: both are written up.
+- Weekly notes: the notes for 2026-12-15 and 2026-12-22 weren't written after those checks, although the working agreement asks for them every week. Those weeks were busy. Action: both were written on 2026-12-29 and say so.
 - RETURN-01 (#11): in Ready since 12-20 and in In Progress since 12-28 while its blockers ORDER-03 and REQUIREMENTS-02 were open. Action: both are Done now, so the card stayed where it was ([comment](https://github.com/GKB-Ninja/TechOne/issues/11#issuecomment-8165258413)).
 - RETURN-05 (#15): in Ready since 12-20 while its blocker RETURN-01 was open. Action: moved back to Backlog on 12-29 until RETURN-01 was Done ([comment](https://github.com/GKB-Ninja/TechOne/issues/15#issuecomment-8165452120)).
 - REQUIREMENTS-02 (#5), REQUIREMENTS-03 (#19) and SETUP-05 (#35): moved to Ready at the 2026-12-15 check while their blockers were open. Found on 2026-12-29 while writing these notes. Nobody started one before its blockers were Done. With the two above, this happened on two occasions (12-15 and 12-20), so the working agreement asks for a changed rule or a new check; see decision 4.
@@ -107,7 +107,7 @@ Flow since the check: 5 cards done on 12-30 (TEST-01, RETURN-06, UI-01, UI-02, R
 
 ## Week 5, 2026-12-22
 
-*Written up on 2026-12-29 by Gökhan Koray Bülbül, from running notes, the team's WhatsApp group, the board and the pull requests.*
+*Written on 2026-12-29 by Gökhan Koray Bülbül, because nobody wrote the notes after the check. It is based on running notes, the team's WhatsApp group, the board, the pull requests and the card comments. The picture shows who attended. "Problem(s)" is what the history shows now, not a record of what was said.*
 
 Attendees: Beytullah Arslan, Gökhan Koray Bülbül, Kerem Özakça
 Absent: nobody
@@ -156,7 +156,7 @@ Problem(s) this week:
 - **Build image** failed twice (runs #100 and #105) because Maven Central didn't answer. Beytullah added an image cache in PR #54 (D-06).
 
 Decision(s), owner, and how we check it next week:
-1. Team members take turns playing the client, instead of Kerem every time. It started with session 2 on 12-19 ([client.md](client.md)). Next week: has someone else played the client? Owner: whoever arranges the next session.
+1. Team members take turns playing the client, instead of Kerem every time. It started with session 2 on 12-19 ([client.md](client.md)); this check records it, from Gökhan's running notes. Next week: has someone else played the client? Owner: whoever arranges the next session.
 
 During the check Beytullah pulled ORDER-03, the next critical-path card.
 
@@ -170,7 +170,7 @@ Board during the meeting:
 
 ## Week 4, 2026-12-15
 
-*Written up on 2026-12-29 by Gökhan Koray Bülbül, from running notes, the team's WhatsApp group, the board and the pull requests.*
+*Written on 2026-12-29 by Gökhan Koray Bülbül, because nobody wrote the notes after the check. It is based on running notes, the team's WhatsApp group, the board, the pull requests and the card comments. The picture shows who attended. "Problem(s)" is what the history shows now, not a record of what was said.*
 
 Attendees: Beytullah Arslan, Gökhan Koray Bülbül, Kerem Özakça
 Absent: nobody
