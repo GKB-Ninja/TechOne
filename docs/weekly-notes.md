@@ -99,7 +99,7 @@ Check of these decisions on 2026-12-31:
 2. Carried out, as changed on 12-30: RELEASE-01 was pulled a minute after UI-02 was Done.
 3. Nothing to check.
 4. It worked. The 4 cards moved to Ready since then (UI-01, UI-02, RELEASE-01, REPORT-02) had no open blocker.
-5. It worked. The 5 cards closed since then had every box ticked first.
+5. It worked. The 5 cards closed since then had every box ticked first. (Added on 2027-01-01: the last card didn't. REPORT-02 (#33) was closed by the merge of PR #73 at 04:15 while its boxes were still unticked, the same breach as on #4, #8 and #19. Action: all six were ticked afterwards ([comment](https://github.com/GKB-Ninja/TechOne/issues/33#issuecomment-8270347908)). The work was reviewed and approved before the merge, so nothing has to be undone. The project ends with this card, so there is no new check.)
 6. Settled in RELEASE-01: D-09 and D-10 are [known limitations](releases.md#known-limitations-of-v100).
 7. Settled: CR-12 became change [CH-2](change-log.md#ch-2-in-detail), merged on 12-30 (PR #68).
 
